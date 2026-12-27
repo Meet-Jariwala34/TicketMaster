@@ -1,5 +1,9 @@
 {
   "name": "@ticketing/catalog",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "@ticketing/platform": "*"
+  },
+  "main": "index.js"
 }

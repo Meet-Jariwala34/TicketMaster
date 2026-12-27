@@ -1,0 +1,98 @@
+import { Router } from 'express';
+import { rateLimit } from 'express-rate-limit';
+import { Problem } from '@ticketing/identity';
+import { withActor } from '@ticketing/platform/postgres/index.js';
+import * as hosts from '@ticketing/hosts';
+import * as catalog from '@ticketing/catalog';
+import { signedIn, requireRole } from '../../middleware/security.js';
+import { parse } from '../../middleware/input.js';
+import * as schema from './schemas.js';
+
+function databaseProblem(error) {
+  if (/^TM(400|403|404|409)$/.test(error.code) && /^[A-Z_]+$/.test(error.message)) {
+    return new Problem(Number(error.code.slice(2)), error.message);
+  }
+  if (error.code === '23505') return new Problem(409, 'ALREADY_EXISTS');
+  if (['23514','22007','22008','22009'].includes(error.code)) return new Problem(400, 'INVALID_INPUT');
+  return error;
+}
+
+export function management(pool, auth) {
+  const router = Router();
+  const session = signedIn(auth);
+  const writes = rateLimit({
+    windowMs: 60000, limit: 60, standardHeaders: 'draft-8', legacyHeaders: false,
+    handler: () => { throw new Problem(429, 'RATE_LIMITED'); }
+  });
+  for (const key of ['hostId', 'userId', 'venueId', 'eventId', 'performanceId']) {
+    router.param(key, (req, res, next, value) => {
+      parse(schema.id, value);
+      next();
+    });
+  }
+
+  // Guest routes deliberately ignore session cookies, even for the event owner.
+  function handle(work, status = 200) {
+    return async (req, res) => {
+      try {
+        const result = await withActor(pool, req.user?.id, db => work(db, req.params, req));
+        if (result === undefined) throw new Problem(404, 'NOT_FOUND');
+        if (status === 204) res.status(status).end();
+        else res.status(status).json(result);
+      } catch (error) {
+        throw databaseProblem(error);
+      }
+    };
+  }
+  const page = req => parse(schema.list, req.query);
+  const version = req => parse(schema.deleteVersion, req.query).expectedVersion;
+  const memberList = query => handle(async (db, {hostId}, req) => {
+    if (!await hosts.myHost(db, hostId)) return undefined;
+    return query(db, hostId, page(req));
+  });
+
+  router.get('/events/:eventId', handle((db, p) => catalog.publicEvent(db, p.eventId)));
+  router.get('/events/:eventId/performances', handle((db, p, req) => catalog.showtimes(db, p.eventId, page(req))));
+
+  router.get('/performances/:performanceId/seats', handle((db, p, req) =>
+    catalog.seats(db, p.performanceId, parse(schema.seatList, req.query))));
+
+  router.get('/me/hosts', session, handle((db, p, req) => hosts.myHosts(db, page(req))));
+  router.get('/hosts/:hostId', session, handle((db, p) => hosts.myHost(db, p.hostId)));
+  router.post('/hosts', writes, session, handle((db, p, req) =>
+    hosts.createHost(db, parse(schema.host, req.body)), 201));
+  router.patch('/hosts/:hostId', writes, session, handle((db, p, req) =>
+    hosts.updateHost(db, p.hostId, parse(schema.profile, req.body))));
+  router.post('/admin/hosts/:hostId/verify', writes, session, requireRole('admin'), handle((db, p, req) =>
+    hosts.verifyHost(db, p.hostId, parse(schema.review, req.body).reason)));
+  router.get('/hosts/:hostId/members', session, memberList(hosts.members));
+  router.put('/hosts/:hostId/members/:userId', writes, session, handle((db, p, req) =>
+    hosts.setRole(db, p.hostId, p.userId, parse(schema.member, req.body).role)));
+  router.delete('/hosts/:hostId/members/:userId', writes, session, handle((db, p) =>
+    hosts.setRole(db, p.hostId, p.userId, null), 204));
+
+  router.get('/hosts/:hostId/venues', session, memberList(catalog.venues));
+  router.post('/hosts/:hostId/venues', writes, session, handle((db, p, req) =>
+    catalog.createVenue(db, p.hostId, parse(schema.venue, req.body)), 201));
+  router.patch('/venues/:venueId', writes, session, handle((db, p, req) =>
+    catalog.editVenue(db, p.venueId, parse(schema.venuePatch, req.body))));
+  router.post('/venues/:venueId/halls', writes, session, handle((db, p, req) =>
+    catalog.addHall(db, p.venueId, parse(schema.hall, req.body)), 201));
+
+  router.get('/hosts/:hostId/events', session, memberList(catalog.events));
+  router.get('/hosts/:hostId/events/:eventId', session, handle((db, p) =>
+    catalog.managedEvent(db, p.hostId, p.eventId)));
+  router.post('/hosts/:hostId/events', writes, session, handle((db, p, req) =>
+    catalog.createEvent(db, p.hostId, parse(schema.event, req.body)), 201));
+  router.patch('/events/:eventId', writes, session, handle((db, p, req) =>
+    catalog.editEvent(db, p.eventId, parse(schema.eventPatch, req.body))));
+  router.post('/events/:eventId/performances', writes, session, handle((db, p, req) =>
+    catalog.schedule(db, p.eventId, parse(schema.performance, req.body)), 201));
+  router.delete('/events/:eventId/performances/:performanceId', writes, session, handle((db, p, req) =>
+    catalog.removePerformance(db, p.eventId, version(req), p.performanceId)));
+  router.delete('/events/:eventId', writes, session, handle((db, p, req) =>
+    catalog.archive(db, p.eventId, version(req))));
+  router.post('/events/:eventId/publish', writes, session, handle((db, p, req) =>
+    catalog.publish(db, p.eventId, parse(schema.version, req.body).expectedVersion)));
+  return router;
+}

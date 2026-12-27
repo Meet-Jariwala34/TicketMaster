@@ -1,3 +1,4 @@
+import { client } from './client.js';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { execFile } from 'node:child_process';
@@ -28,24 +29,8 @@ export async function checkAuth(t,owner,role,url) {
       return true;
     });
   });
-  const jar=new Map();
-  let csrf;
-  const cookies=()=>Array.from(jar,([k,v])=>k+'='+v).join('; ');
-  async function send(method,path,status,body,headers={}) {
-    const response=await fetch('http://127.0.0.1:'+server.address().port+'/api/v1'+path,{
-      method,headers:{cookie:cookies(),'content-type':'application/json','x-csrf-token':csrf||'',origin,...headers},
-      body:JSON.stringify(body)});
-    const value=response.status===204?{}:await response.json();
-    assert.equal(response.status,status,path+' '+(value.error||''));
-    assert.ok(response.headers.has('content-security-policy'));
-    for(const header of response.headers.getSetCookie()){
-      assert.match(header,/HttpOnly/);assert.match(header,/Secure/);assert.match(header,/SameSite=Lax/);
-      const [k,v]=header.split(';')[0].split('=');
-      if(v)jar.set(k,v);else jar.delete(k);
-    }
-    if(value.csrfToken)csrf=value.csrfToken;
-    return value;
-  }
+  const session=client(server,origin);
+  const {send,cookies}=session;
   const credentials={email:'sample@example.test',password:'Only for a test 123!'};
   let user;
   await t.test('guest boundaries, CSRF, origin and strict registration',async()=>{
@@ -73,7 +58,7 @@ export async function checkAuth(t,owner,role,url) {
     await send('GET','/admin/access',403);
   });
   await t.test('expired access, rotation and refresh reuse revoke the family',async()=>{
-    const previous={cookie:cookies(),'x-csrf-token':csrf};
+    const previous={cookie:cookies(),'x-csrf-token':session.csrf};
     await owner.query("UPDATE sessions SET access_until=now() WHERE user_id=$1",[user.id]);
     await send('GET','/me',401);
     await send('POST','/sessions/refresh',200);

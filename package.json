@@ -24,6 +24,7 @@
     "start": "node --env-file-if-exists=.env apps/api/src/server.js",
     "dev": "node --env-file-if-exists=.env --watch apps/api/src/server.js",
     "setup:local": "node infra/local/setup.js",
-    "test:setup": "node --test tests/unit/local-setup.test.js"
+    "test:setup": "node --test tests/unit/local-setup.test.js",
+    "host:verify": "node --env-file-if-exists=.env infra/local/verify-host.js"
   }
 }

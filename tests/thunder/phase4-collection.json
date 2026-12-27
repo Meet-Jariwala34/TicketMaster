@@ -1,0 +1,792 @@
+{
+  "client": "Thunder Client",
+  "collectionName": "TicketMaster Phase 4",
+  "collectionId": "1ff16bf1-a746-4491-81ef-a2efbf546392",
+  "dateExported": "2026-01-01T00:00:00.000Z",
+  "version": "1.2",
+  "folders": [],
+  "requests": [
+    {
+      "_id": "eecd1bf4-7995-44e2-9841-09c9a6caaaae",
+      "colId": "1ff16bf1-a746-4491-81ef-a2efbf546392",
+      "containerId": "",
+      "name": "01  Readiness  [200]",
+      "url": "{{baseUrl}}/health/ready",
+      "method": "GET",
+      "sortNum": 10000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "af038bba-1249-4c17-804f-aa52959a5562",
+      "colId": "1ff16bf1-a746-4491-81ef-a2efbf546392",
+      "containerId": "",
+      "name": "02  Copy csrfToken  [200]",
+      "url": "{{baseUrl}}/api/v1/csrf",
+      "method": "GET",
+      "sortNum": 20000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "8757f3ef-54b8-4644-95af-8fc12f438963",
+      "colId": "1ff16bf1-a746-4491-81ef-a2efbf546392",
+      "containerId": "",
+      "name": "03  Register a new organizer  [201]",
+      "url": "{{baseUrl}}/api/v1/users",
+      "method": "POST",
+      "sortNum": 30000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"name\": \"Aarya Shah\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "c429a35c-0ebd-423f-ab20-0b9a0baae0ab",
+      "colId": "1ff16bf1-a746-4491-81ef-a2efbf546392",
+      "containerId": "",
+      "name": "04  Login and replace csrfToken  [200]",
+      "url": "{{baseUrl}}/api/v1/sessions",
+      "method": "POST",
+      "sortNum": 40000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "91669700-4991-4e05-81bd-b71c9c3e136b",
+      "colId": "1ff16bf1-a746-4491-81ef-a2efbf546392",
+      "containerId": "",
+      "name": "05  Pending host — copy id into hostId  [201]",
+      "url": "{{baseUrl}}/api/v1/hosts",
+      "method": "POST",
+      "sortNum": 50000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"name\": \"Riverfront Live\",\n  \"kind\": \"organization\",\n  \"bio\": \"Independent shows in Surat.\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "e018610a-3aaa-48f1-94d9-11d35a3f8a26",
+      "colId": "1ff16bf1-a746-4491-81ef-a2efbf546392",
+      "containerId": "",
+      "name": "06  Check owner membership  [200]",
+      "url": "{{baseUrl}}/api/v1/me/hosts",
+      "method": "GET",
+      "sortNum": 60000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "a6bd47a2-d837-4fae-9500-c1aae1681d9f",
+      "colId": "1ff16bf1-a746-4491-81ef-a2efbf546392",
+      "containerId": "",
+      "name": "07  Reject owner self-verification  [403]",
+      "url": "{{baseUrl}}/api/v1/admin/hosts/{{hostId}}/verify",
+      "method": "POST",
+      "sortNum": 70000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "403"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"reason\": \"Attempted self verification\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "9ed45814-359f-429f-9b48-3f2f00689cec",
+      "colId": "1ff16bf1-a746-4491-81ef-a2efbf546392",
+      "containerId": "",
+      "name": "08  Create venue — copy mapId  [201]",
+      "url": "{{baseUrl}}/api/v1/hosts/{{hostId}}/venues",
+      "method": "POST",
+      "sortNum": 80000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"name\": \"Riverfront Auditorium\",\n  \"address\": \"12 Riverside Road\",\n  \"city\": \"Surat\",\n  \"countryCode\": \"IN\",\n  \"timeZone\": \"Asia/Kolkata\",\n  \"hall\": {\n    \"name\": \"Hall A\",\n    \"rows\": [\n      {\n        \"section\": \"Stalls\",\n        \"label\": \"A\",\n        \"count\": 8,\n        \"accessible\": [\n          1,\n          8\n        ]\n      },\n      {\n        \"section\": \"Stalls\",\n        \"label\": \"B\",\n        \"count\": 8\n      },\n      {\n        \"section\": \"Balcony\",\n        \"label\": \"C\",\n        \"count\": 6\n      }\n    ]\n  }\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "d327c1e4-f07a-46f0-a7a9-ed52521d0811",
+      "colId": "1ff16bf1-a746-4491-81ef-a2efbf546392",
+      "containerId": "",
+      "name": "09  Inspect hall and sections  [200]",
+      "url": "{{baseUrl}}/api/v1/hosts/{{hostId}}/venues",
+      "method": "GET",
+      "sortNum": 90000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "2fabaf6a-2a6b-4f7e-af24-9ee8a9893ff0",
+      "colId": "1ff16bf1-a746-4491-81ef-a2efbf546392",
+      "containerId": "",
+      "name": "10  Create draft — copy id into eventId  [201]",
+      "url": "{{baseUrl}}/api/v1/hosts/{{hostId}}/events",
+      "method": "POST",
+      "sortNum": 100000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"title\": \"Monsoon\",\n  \"category\": \"Concert\",\n  \"metadata\": {\n    \"performers\": [\n      \"Aarav & the Echoes\",\n      \"Mira Patel\"\n    ],\n    \"durationMinutes\": 120\n  }\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "3b104bf2-f0c7-4a03-b6fd-b4dff888f0a7",
+      "colId": "1ff16bf1-a746-4491-81ef-a2efbf546392",
+      "containerId": "",
+      "name": "11  Edit draft to version 2  [200]",
+      "url": "{{baseUrl}}/api/v1/events/{{eventId}}",
+      "method": "PATCH",
+      "sortNum": 110000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"expectedVersion\": 1,\n  \"title\": \"Monsoon Sessions\",\n  \"description\": \"An evening of live music on the riverfront.\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "c43df66c-fccc-403f-bbc7-7350cde47911",
+      "colId": "1ff16bf1-a746-4491-81ef-a2efbf546392",
+      "containerId": "",
+      "name": "12  Reject a stale draft edit  [409]",
+      "url": "{{baseUrl}}/api/v1/events/{{eventId}}",
+      "method": "PATCH",
+      "sortNum": 120000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"expectedVersion\": 1,\n  \"title\": \"Outdated name\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "822eb73e-2424-4c02-9f65-611c9f59ff21",
+      "colId": "1ff16bf1-a746-4491-81ef-a2efbf546392",
+      "containerId": "",
+      "name": "13  Hide private draft  [404]",
+      "url": "{{baseUrl}}/api/v1/events/{{eventId}}",
+      "method": "GET",
+      "sortNum": 130000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "404"
+        }
+      ]
+    },
+    {
+      "_id": "f92a9076-0ed3-4d65-a471-b90cf6b27baf",
+      "colId": "1ff16bf1-a746-4491-81ef-a2efbf546392",
+      "containerId": "",
+      "name": "14  Reject missing balcony price  [400]",
+      "url": "{{baseUrl}}/api/v1/events/{{eventId}}/performances",
+      "method": "POST",
+      "sortNum": 140000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"expectedVersion\": 2,\n  \"mapId\": \"{{mapId}}\",\n  \"startsAt\": \"2032-11-06T18:00:00+05:30\",\n  \"endsAt\": \"2032-11-06T20:00:00+05:30\",\n  \"salesOpenAt\": \"2026-01-01T00:00:00+05:30\",\n  \"salesCloseAt\": \"2032-11-06T17:45:00+05:30\",\n  \"currency\": \"INR\",\n  \"tiers\": [\n    {\n      \"section\": \"Stalls\",\n      \"priceMinor\": 50000\n    }\n  ]\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "d74a53bb-38c2-43ff-863f-bba463c76ba4",
+      "colId": "1ff16bf1-a746-4491-81ef-a2efbf546392",
+      "containerId": "",
+      "name": "15  18h show — copy id into performanceId  [201]",
+      "url": "{{baseUrl}}/api/v1/events/{{eventId}}/performances",
+      "method": "POST",
+      "sortNum": 150000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"expectedVersion\": 2,\n  \"mapId\": \"{{mapId}}\",\n  \"startsAt\": \"2032-11-06T18:00:00+05:30\",\n  \"endsAt\": \"2032-11-06T20:00:00+05:30\",\n  \"salesOpenAt\": \"2026-01-01T00:00:00+05:30\",\n  \"salesCloseAt\": \"2032-11-06T17:45:00+05:30\",\n  \"currency\": \"INR\",\n  \"tiers\": [\n    {\n      \"section\": \"Stalls\",\n      \"priceMinor\": 50000\n    },\n    {\n      \"section\": \"Balcony\",\n      \"priceMinor\": 75000\n    }\n  ]\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "3101cb2f-7d45-433b-8eb1-13f2d716a74a",
+      "colId": "1ff16bf1-a746-4491-81ef-a2efbf546392",
+      "containerId": "",
+      "name": "16  Reject overlapping show  [409]",
+      "url": "{{baseUrl}}/api/v1/events/{{eventId}}/performances",
+      "method": "POST",
+      "sortNum": 160000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"expectedVersion\": 3,\n  \"mapId\": \"{{mapId}}\",\n  \"startsAt\": \"2032-11-06T18:00:00+05:30\",\n  \"endsAt\": \"2032-11-06T20:00:00+05:30\",\n  \"salesOpenAt\": \"2026-01-01T00:00:00+05:30\",\n  \"salesCloseAt\": \"2032-11-06T17:45:00+05:30\",\n  \"currency\": \"INR\",\n  \"tiers\": [\n    {\n      \"section\": \"Stalls\",\n      \"priceMinor\": 50000\n    },\n    {\n      \"section\": \"Balcony\",\n      \"priceMinor\": 75000\n    }\n  ]\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "3dac0258-edfa-4b2c-8536-f1b0805b278b",
+      "colId": "1ff16bf1-a746-4491-81ef-a2efbf546392",
+      "containerId": "",
+      "name": "17  21h show — version 4  [201]",
+      "url": "{{baseUrl}}/api/v1/events/{{eventId}}/performances",
+      "method": "POST",
+      "sortNum": 170000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"expectedVersion\": 3,\n  \"mapId\": \"{{mapId}}\",\n  \"startsAt\": \"2032-11-06T21:00:00+05:30\",\n  \"endsAt\": \"2032-11-06T23:00:00+05:30\",\n  \"salesOpenAt\": \"2026-01-01T00:00:00+05:30\",\n  \"salesCloseAt\": \"2032-11-06T20:45:00+05:30\",\n  \"currency\": \"INR\",\n  \"tiers\": [\n    {\n      \"section\": \"Stalls\",\n      \"priceMinor\": 50000\n    },\n    {\n      \"section\": \"Balcony\",\n      \"priceMinor\": 75000\n    }\n  ]\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "b8b18ee3-94a9-4589-8cb9-8bc1e9a29b10",
+      "colId": "1ff16bf1-a746-4491-81ef-a2efbf546392",
+      "containerId": "",
+      "name": "18  Review draft and two showtimes  [200]",
+      "url": "{{baseUrl}}/api/v1/hosts/{{hostId}}/events/{{eventId}}",
+      "method": "GET",
+      "sortNum": 180000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "c984689c-6052-481c-a1e6-b3c5d0b93dc5",
+      "colId": "1ff16bf1-a746-4491-81ef-a2efbf546392",
+      "containerId": "",
+      "name": "19  Pending host blocked — run local verification now  [403]",
+      "url": "{{baseUrl}}/api/v1/events/{{eventId}}/publish",
+      "method": "POST",
+      "sortNum": 190000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "403"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"expectedVersion\": 4\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "e5ef34f7-85ea-4e9e-92bf-0a4c2c39cee4",
+      "colId": "1ff16bf1-a746-4491-81ef-a2efbf546392",
+      "containerId": "",
+      "name": "20  Confirm verified host  [200]",
+      "url": "{{baseUrl}}/api/v1/hosts/{{hostId}}",
+      "method": "GET",
+      "sortNum": 200000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "a3d293a1-3cad-4848-9655-7fdf117b1f2c",
+      "colId": "1ff16bf1-a746-4491-81ef-a2efbf546392",
+      "containerId": "",
+      "name": "21  Publish to version 5  [200]",
+      "url": "{{baseUrl}}/api/v1/events/{{eventId}}/publish",
+      "method": "POST",
+      "sortNum": 210000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"expectedVersion\": 4\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "8e4ee3e6-7864-42fa-8828-43119777096c",
+      "colId": "1ff16bf1-a746-4491-81ef-a2efbf546392",
+      "containerId": "",
+      "name": "22  Reject duplicate publication  [409]",
+      "url": "{{baseUrl}}/api/v1/events/{{eventId}}/publish",
+      "method": "POST",
+      "sortNum": 220000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"expectedVersion\": 4\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "e686ef40-a057-4836-9039-eced7abf6898",
+      "colId": "1ff16bf1-a746-4491-81ef-a2efbf546392",
+      "containerId": "",
+      "name": "23  Logout before public reads  [204]",
+      "url": "{{baseUrl}}/api/v1/sessions/current",
+      "method": "DELETE",
+      "sortNum": 230000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "204"
+        }
+      ]
+    },
+    {
+      "_id": "e58f486d-1e8f-4fe8-8f21-84da89149c98",
+      "colId": "1ff16bf1-a746-4491-81ef-a2efbf546392",
+      "containerId": "",
+      "name": "24  Public event details  [200]",
+      "url": "{{baseUrl}}/api/v1/events/{{eventId}}",
+      "method": "GET",
+      "sortNum": 240000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "c394bbb9-3754-4bf5-be56-2f4e891d7423",
+      "colId": "1ff16bf1-a746-4491-81ef-a2efbf546392",
+      "containerId": "",
+      "name": "25  Public showtimes and prices  [200]",
+      "url": "{{baseUrl}}/api/v1/events/{{eventId}}/performances",
+      "method": "GET",
+      "sortNum": 250000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "732050b4-6566-4a11-87d0-a0bcf5c1b83d",
+      "colId": "1ff16bf1-a746-4491-81ef-a2efbf546392",
+      "containerId": "",
+      "name": "26  Public seats and accessibility  [200]",
+      "url": "{{baseUrl}}/api/v1/performances/{{performanceId}}/seats",
+      "method": "GET",
+      "sortNum": 260000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "6767570a-e953-4f6e-9648-9a944400b50a",
+      "colId": "1ff16bf1-a746-4491-81ef-a2efbf546392",
+      "containerId": "",
+      "name": "27  Private studio requires login  [401]",
+      "url": "{{baseUrl}}/api/v1/hosts/{{hostId}}/events/{{eventId}}",
+      "method": "GET",
+      "sortNum": 270000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "401"
+        }
+      ]
+    }
+  ]
+}

@@ -2,23 +2,20 @@ import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
 import { Problem } from '@ticketing/identity';
-import { requireRole } from '../../middleware/security.js';
+import { parse } from '../../middleware/input.js';
+import { requireRole, signedIn as requireSession } from '../../middleware/security.js';
 
 const email=z.string().trim().toLowerCase().max(320).email();
 const password=z.string().min(12).max(128);
 function body(req,shape) {
-  const result=z.strictObject(shape).safeParse(req.body);
-  if (result.success) return result.data;
-  const error=new Problem(400,'INVALID_INPUT');
-  error.fields=result.error.issues.map(i=>({field:i.path.join('.')||'body',reason:i.code}));
-  throw error;
+  return parse(z.strictObject(shape), req.body);
 }
 
 export function routes(auth,security,deliver,log) {
   const router=Router();
   const limit=rateLimit({windowMs:60000,limit:20,standardHeaders:'draft-8',legacyHeaders:false,
     handler:()=>{throw new Problem(429,'RATE_LIMITED')}});
-  const signedIn=async(req,res,next)=>{req.user=await auth.user(req.tokens.access);next()};
+  const signedIn=requireSession(auth);
   router.get('/csrf',(req,res)=>res.json(security.issue(req,res)));
   router.post('/users',limit,async(req,res)=>{
     const id=await auth.register(body(req,{name:z.string().trim().min(1).max(120),email,password}));

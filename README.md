@@ -2,7 +2,11 @@
 
 [Visual review guide](docs/review.md) · [Database explorer preview](docs/database-preview.png)
 
-**Phase 3 · Express authentication and authorization.** [Run the API and review 20 Thunder Client requests](docs/auth.md). The database, session API and permission checks are implemented. The web UI, event management endpoints and background worker are still planned.
+**Phase 4 · Host management and event publishing.** [Run the 27 Thunder Client checks](docs/hosts.md) · [Desktop preview](docs/host-preview.png) · [Mobile preview](docs/host-preview-mobile.png)
+
+Organizers can manage staff, venues, seat maps, drafts and showtimes. Guests can inspect a published show, prices and availability. The local preview reads the Express API. Search, booking, payments, the React storefront and background consumers are planned.
+
+**Phase 3 · Express authentication and authorization.** [Review the 20 session and account requests](docs/auth.md).
 
 [Set up the database](docs/database.md) · [View the booking ERD](docs/erd.svg) · [Browse every table and index](docs/schema.md)
 

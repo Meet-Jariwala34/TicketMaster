@@ -6,7 +6,7 @@ Every scheduled performance owns an independent set of seats. The pair `(perform
 
 ![PostgreSQL booking relationships](erd.svg)
 
-The diagram shows the main purchase path. The [generated reference](schema.md) contains all 34 application tables, 44 foreign keys, three public views and their indexes. The migration history is separate.
+The diagram shows the main purchase path. The [generated reference](schema.md) contains all 34 application tables, 45 foreign keys, three public views and their indexes. The migration history is separate.
 
 ## Run locally
 
@@ -70,7 +70,7 @@ The database forces row-level security on all application tables. A policy for t
 
 For browser requests the future Express server must verify the session, check that the account is active, acquire one pooled client and begin a transaction. On that same client, bind the verified UUID using `SELECT set_config('ticketing.actor_id',$1,true)`. Omit the setting for anonymous visitors. Always commit or roll back before releasing the connection. The identity setting is trusted backend context. Anyone with arbitrary SQL access could set it. Keep database credentials server-side, parameterize SQL and never take the actor ID from the request body.
 
-Use separate, narrowly granted commands or roles for registration, authentication, publication, bookings and payment workers when those modules are implemented. The current restricted role intentionally cannot mutate those records directly. The example commands in the tests run as the fixture owner. They exercise database constraints. Production HTTP handlers come later.
+The Express API invokes narrowly granted functions for registration, authentication, [host management and event publication](hosts.md). Venue ownership is assigned to new venues when created. Existing unassigned venues require an operator to establish ownership. The local seed assigns River Cinema to River Arts. API integration tests use the restricted role. Booking and payment constraint tests use the fixture owner until those HTTP workflows are implemented.
 
 ### Storage contract for checkout
 
@@ -86,7 +86,7 @@ The first release assumes assigned seats, one performance and currency per order
 
 - The inventory primary key supports direct seat locking. Partial indexes on non-null hold and order IDs avoid an extra index entry for unused seats.
 - The active hold index orders deadlines for the expiry sweep. The same key ordering supports small batches when traffic spikes.
-- Buyer and host lists use stable time and ID pairs for cursor pagination. The public title index supports normalized prefix search. Elasticsearch handles more complex discovery.
+- Buyer history indexes use time and ID pairs. Host lists page by UUID and published performances by start time and ID. The public title index supports normalized prefix search. Elasticsearch handles more complex discovery.
 - Partial indexes keep pending provider events, retry jobs and dead letters separate from processed history. Uniqueness indexes protect ticket issuance and replay keys.
 - Many indexes enforce unique or foreign-key targets. They increase write and storage costs. Run `EXPLAIN (ANALYZE, BUFFERS)` on realistic data before adding secondary indexes. Partition append-only history only after measuring growth. Keep cross-partition uniqueness requirements explicit.
 

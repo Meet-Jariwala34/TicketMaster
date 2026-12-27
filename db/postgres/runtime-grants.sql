@@ -13,3 +13,14 @@ GRANT EXECUTE ON FUNCTION ticketing.auth_register(text,text,text), ticketing.aut
   ticketing.auth_login(text,text,bytea,bytea), ticketing.auth_user(bytea),
   ticketing.auth_rotate(bytea,bytea,bytea), ticketing.auth_logout(bytea,bytea),
   ticketing.auth_request_reset(text,bytea), ticketing.auth_reset(bytea,text) TO :runtime;
+
+-- No direct writes to host memberships, seat inventory, audit or outbox tables.
+GRANT SELECT ON ticketing.venues, ticketing.halls, ticketing.seat_maps,
+  ticketing.seats, ticketing.performances, ticketing.price_tiers TO :runtime;
+GRANT EXECUTE ON FUNCTION ticketing.create_host(jsonb), ticketing.update_host(uuid,jsonb),
+  ticketing.admin_verify_host(uuid,text), ticketing.manage_member(uuid,uuid,text),
+  ticketing.list_members(uuid,uuid,int), ticketing.create_venue(uuid,jsonb),
+  ticketing.add_hall(uuid,jsonb), ticketing.edit_venue(uuid,jsonb),
+  ticketing.new_event(uuid,jsonb), ticketing.edit_event(uuid,bigint,jsonb),
+  ticketing.schedule_performance(uuid,bigint,jsonb), ticketing.remove_performance(uuid,bigint,uuid),
+  ticketing.archive_draft(uuid,bigint), ticketing.publish_event(uuid,bigint) TO :runtime;
