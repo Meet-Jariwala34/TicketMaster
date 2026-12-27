@@ -655,10 +655,14 @@ Forced row-level security.
 | `provider_payment_id` | `text` | nullable |
 | `status` | `text` | required |
 | `created_at` | `timestamp with time zone` | required |
+| `checkout_url` | `text` | nullable |
+| `check_after` | `timestamp with time zone` | nullable |
+| `checks` | `integer` | required |
 
 - `FOREIGN KEY (order_id, amount_minor, currency) REFERENCES ticketing.orders(id, total_minor, currency)`
 
 ```sql
+CREATE INDEX checkout_due ON ticketing.payment_attempts USING btree (check_after, id) WHERE ((provider = 'stripe'::text) AND (status = 'pending'::text));
 CREATE UNIQUE INDEX one_payable_attempt ON ticketing.payment_attempts USING btree (order_id) WHERE (status = ANY (ARRAY['pending'::text, 'authorized'::text, 'captured'::text, 'refunded'::text]));
 CREATE UNIQUE INDEX payment_attempts_pkey ON ticketing.payment_attempts USING btree (id);
 CREATE UNIQUE INDEX payment_attempts_provider_provider_key_key ON ticketing.payment_attempts USING btree (provider, provider_key);
@@ -680,6 +684,7 @@ Forced row-level security.
 | `payload` | `jsonb` | required |
 | `received_at` | `timestamp with time zone` | required |
 | `processed_at` | `timestamp with time zone` | nullable |
+| `result` | `text` | nullable |
 
 ```sql
 CREATE INDEX payment_inbox_pending ON ticketing.payment_inbox USING btree (received_at) WHERE (processed_at IS NULL);
@@ -699,11 +704,14 @@ Forced row-level security.
 | `reason` | `text` | required |
 | `status` | `text` | required |
 | `created_at` | `timestamp with time zone` | required |
+| `check_after` | `timestamp with time zone` | nullable |
+| `checks` | `integer` | required |
 
 - `FOREIGN KEY (attempt_id) REFERENCES ticketing.payment_attempts(id)`
 
 ```sql
 CREATE UNIQUE INDEX refunds_attempt_id_key ON ticketing.refunds USING btree (attempt_id);
+CREATE INDEX refunds_due ON ticketing.refunds USING btree (check_after, id) WHERE (status = 'pending'::text);
 CREATE UNIQUE INDEX refunds_pkey ON ticketing.refunds USING btree (id);
 CREATE UNIQUE INDEX refunds_provider_key_key ON ticketing.refunds USING btree (provider_key);
 ```

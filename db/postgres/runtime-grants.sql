@@ -30,3 +30,7 @@ GRANT EXECUTE ON FUNCTION ticketing.discovery_rows(uuid[]) TO :runtime;
 GRANT EXECUTE ON FUNCTION ticketing.reserve_seats(uuid,uuid[],int,text,bytea),
   ticketing.start_checkout(uuid,text,bytea),ticketing.release_hold(uuid),
   ticketing.booking_details(uuid,boolean),ticketing.expire_booking_batch() TO :runtime;
+
+GRANT EXECUTE ON FUNCTION ticketing.begin_payment(uuid,text,text,bytea),
+  ticketing.payment_state(uuid,uuid), ticketing.accept_payment_event(text,jsonb),
+  ticketing.ticket_info(uuid), ticketing.match_passes(uuid,jsonb) TO :runtime;

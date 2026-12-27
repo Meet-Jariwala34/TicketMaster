@@ -1,3 +1,5 @@
+import { configuration } from '@ticketing/payments';
+import { webhook } from './routes/commerce/payments.js';
 import express from 'express';
 import { fileURLToPath } from 'node:url';
 import helmet from 'helmet';
@@ -12,7 +14,7 @@ import { browse } from './routes/browse/index.js';
 import { commerce } from './routes/commerce/index.js';
 import { management } from './routes/management/index.js';
 
-export async function createApp({pool,origin,secret,deliver,localPreview=false,searchEnv={},log=entry=>console.log(JSON.stringify(entry))}) {
+export async function createApp({pool,origin,secret,deliver,localPreview=false,searchEnv={},paymentEnv={},log=entry=>console.log(JSON.stringify(entry))}) {
   const app=express();
   const search=discovery({pool,secret,env:searchEnv,log});
   app.locals.closeSearch=search.close;
@@ -38,8 +40,10 @@ export async function createApp({pool,origin,secret,deliver,localPreview=false,s
     await pool.query('SELECT * FROM ticketing.auth_user(NULL)');
     res.json({status:'ready'});
   });
+  const payments=configuration(paymentEnv,origin);
+  if (payments) app.use('/api/v1/webhooks',webhook(pool,payments));
   app.use('/api/v1',cookieParser(),guard.middleware,express.json({limit:'16kb'}),routes(auth,guard,deliver,log),
-    browse(search),management(pool,auth),commerce(pool,auth));
+    browse(search),management(pool,auth),commerce(pool,auth,payments));
   app.use('/api/v1/me/favorites',savedEvents(pool,auth));
   app.use(()=>{throw new Problem(404,'NOT_FOUND')});
   app.use((err,req,res,next)=>{

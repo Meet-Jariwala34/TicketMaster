@@ -1,0 +1,73 @@
+{
+  "client": "Thunder Client",
+  "environmentName": "TicketMaster Phase 7 local",
+  "environmentId": "7f5100ae-93de-4adf-9d42-000000000100",
+  "dateExported": "2026-01-01T00:00:00.000Z",
+  "version": "1.0",
+  "variables": [
+    {
+      "name": "baseUrl",
+      "value": "http://127.0.0.1:8001"
+    },
+    {
+      "name": "eventId",
+      "value": "00000000-0000-4000-8000-000000000060"
+    },
+    {
+      "name": "performanceId",
+      "value": ""
+    },
+    {
+      "name": "secondPerformanceId",
+      "value": ""
+    },
+    {
+      "name": "email",
+      "value": "buyer7@example.test"
+    },
+    {
+      "name": "password",
+      "value": "Demo-only-fan-123!"
+    },
+    {
+      "name": "csrfToken",
+      "value": ""
+    },
+    {
+      "name": "attempt",
+      "value": "first"
+    },
+    {
+      "name": "holdId",
+      "value": ""
+    },
+    {
+      "name": "orderId",
+      "value": ""
+    },
+    {
+      "name": "attemptId",
+      "value": ""
+    },
+    {
+      "name": "lateHoldId",
+      "value": ""
+    },
+    {
+      "name": "lateOrderId",
+      "value": ""
+    },
+    {
+      "name": "lateAttemptId",
+      "value": ""
+    },
+    {
+      "name": "floorSeat",
+      "value": "00000000-0000-4000-8000-000000000631"
+    },
+    {
+      "name": "balconySeat",
+      "value": "00000000-0000-4000-8000-000000000643"
+    }
+  ]
+}

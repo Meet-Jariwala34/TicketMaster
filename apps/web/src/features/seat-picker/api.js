@@ -13,6 +13,9 @@ const errors = {
   SALES_CLOSED:'Sales are closed for this show.',
   FORBIDDEN:'A buyer account is required to reserve seats.',
   BOOKING_BUSY:'The box office is busy. Try again with the same selection.',
+  ORDER_INACTIVE:'This order is no longer payable. Check its current status.',
+  TICKET_KEY_MISMATCH:'Ticket verification is unavailable. Please contact support.',
+  EVENT_CONFLICT:'A different payment result already arrived. Refresh this order.',
   NOT_FOUND:'This event or reservation is unavailable.',
 };
 export async function api(path, {method='GET',data,csrf,key,signal}={}) {

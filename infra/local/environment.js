@@ -37,7 +37,7 @@ export function localRedisUrl(port = '6379') {
   return 'redis://127.0.0.1:' + port;
 }
 
-export function prepareLocalEnv(path = '.env', shell = process.env, discovery = false) {
+export function prepareLocalEnv(path = '.env', shell = process.env, discovery = false, payments = false) {
   const exists = existsSync(path);
   const original = exists ? readFileSync(path, 'utf8') : '';
   const source = original.replace(/^\uFEFF/, '');
@@ -75,6 +75,10 @@ export function prepareLocalEnv(path = '.env', shell = process.env, discovery = 
     });
     if (env.ELASTICSEARCH_API_KEY || env.SEARCH_INDEX) invalid('ELASTICSEARCH_URL','Use local services without a cloud key or custom index.');
   }
+  if (payments) {
+    Object.assign(defaults,{PAYMENT_MODE:'local',LOCAL_PAYMENT_WEBHOOK_SECRET:key(),TICKET_SIGNING_SECRET:key(),
+      PAYMENT_DATABASE_URL:url('ticketing_payments',key(),'ticketing_dev'),DB_PAYMENT_ROLE:'ticketing_payments'});
+  }
   const missing = {};
   for (const [name, fallback] of Object.entries(defaults)) {
     if (shell[name] === '' || (file[name] && shell[name] && file[name] !== shell[name])) {
@@ -98,6 +102,18 @@ export function prepareLocalEnv(path = '.env', shell = process.env, discovery = 
     if (worker.length<24 || env.SEARCH_DATABASE_URL!==url('ticketing_search',worker,'ticketing_dev')) {
       invalid('SEARCH_DATABASE_URL','Use a restricted local worker account.');
     }
+  }
+  if (payments) {
+    let worker;
+    try { worker=decodeURIComponent(new URL(env.PAYMENT_DATABASE_URL).password); }
+    catch { invalid('PAYMENT_DATABASE_URL','Invalid PostgreSQL URL.'); }
+    if (worker.length<24 || env.PAYMENT_DATABASE_URL!==url('ticketing_payments',worker,'ticketing_dev')
+      || env.DB_PAYMENT_ROLE!=='ticketing_payments') invalid('PAYMENT_DATABASE_URL','Use the local payments login.');
+    if (!['local','stripe'].includes(env.PAYMENT_MODE) || !/^http:\/\/127\.0\.0\.1:\d+$/.test(env.APP_ORIGIN))
+      invalid('PAYMENT_MODE','Use local or stripe on the development server at 127.0.0.1.');
+    const secrets=[env.LOCAL_PAYMENT_WEBHOOK_SECRET,env.TICKET_SIGNING_SECRET,env.SESSION_SECRET];
+    if (new Set(secrets).size!==3 || secrets.some(s=>s.length<32))
+      invalid('TICKET_SIGNING_SECRET','Use independent random signing keys of at least 32 characters.');
   }
   let password;
   try {

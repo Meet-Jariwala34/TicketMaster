@@ -6,6 +6,8 @@ import SeatMap from './SeatMap';
 import './booking.css';
 
 const params=new URLSearchParams(location.search);
+const orderId=params.get('order');
+const Checkout=React.lazy(()=>import('../checkout/Checkout'));
 
 export default function Booking({eventId}) {
   const [account,setAccount]=useState(null);
@@ -17,6 +19,11 @@ export default function Booking({eventId}) {
   const [generation,reset]=useState(0);
   useEffect(()=>{
     document.documentElement.classList.toggle('dark',localStorage.theme==='dark');
+    if (orderId) {
+      document.title='Order · TicketMaster';
+      session().then(setAccount).catch(error=>fail(message(error)));
+      return;
+    }
     const url='/events/'+encodeURIComponent(eventId);
     Promise.all([api(url),api(url+'/performances?limit=50'),session()])
       .then(([info,{items},auth])=>{
@@ -55,7 +62,13 @@ export default function Booking({eventId}) {
     <main className="wrap">
       <a className="back" href="./"><ArrowLeft size={16}/>All events</a>
       {error && <p className="warning" role="alert">{error}</p>}
-      {!show ? !error && <div className="skeleton"/> : <>
+      {orderId && account ? account.user ?
+        <React.Suspense fallback={<div className="skeleton"/>}>
+          <Checkout id={orderId} key={account.user.id} account={account} signIn={signIn}/>
+        </React.Suspense> : <section className="sheet">
+          <h2>Sign in to see your order</h2>
+          <button className="link mt-4" onClick={signIn}>Sign in to continue</button>
+        </section> : !show ? !error && <div className="skeleton"/> : <>
         <div className="event-head">
           <div>
             <div className="type">{event.category} · {event.hostName}</div>
@@ -182,7 +195,7 @@ function Performance({show,account,signIn,pending,wait}) {
       if (action==='release') {
         const result=await api('/holds/'+quote.id,{method:'DELETE',csrf});
         setQuote(null);
-        tell(result.status==='expired'?'The hold expired.':quote.orderId?'Order cancelled and seats released.':'Seats released.');
+        tell(result.status==='converted'?'This order was already confirmed. Check My orders.':result.status==='expired'?'The hold expired.':quote.orderId?'Order cancelled and seats released.':'Seats released.');
         await refresh();
         return;
       }
@@ -248,6 +261,7 @@ function Performance({show,account,signIn,pending,wait}) {
       <div className="total"><span>Total · {selected.length} {selected.length===1?'seat':'seats'}</span><b>{money(show.currency,total)}</b></div>
       {error && <p role="alert" className="warning">{error}</p>}
       {notice && <p role="status" className="mt-4">{notice}</p>}
+      {ordered && <a className="primary flex items-center" href={'?event='+quote.eventId+'&show='+show.id+'&order='+ordered}>Continue to payment</a>}
       {!ordered && <button className="primary" disabled={pending || syncing || !selected.length || !show.salesOpen}
         onClick={()=>act(quote?'order':'hold')}>
         {!quote && <LockKeyhole size={17}/>}
@@ -256,7 +270,7 @@ function Performance({show,account,signIn,pending,wait}) {
       {quote ? <button className="secondary" disabled={pending} onClick={()=>act('release')}>
         {ordered?'Cancel order and release seats':'Release seats'}
       </button> : <p className="muted text-xs text-center mt-3">Your hold starts after server confirmation.</p>}
-      {quote && !ordered && <p className="muted text-sm mt-3">Creating an order keeps the same deadline. Payment is not enabled yet.</p>}
+      {quote && !ordered && <p className="muted text-sm mt-3">Creating an order keeps the same deadline.</p>}
     </aside>
   </div>;
 }

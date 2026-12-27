@@ -18,8 +18,9 @@ async function connect(connectionString, setting) {
   }
 }
 
+const payments = process.argv.includes('--payments');
 const discovery = process.argv.includes('--discovery');
-const {env, password} = prepareLocalEnv('.env',process.env,discovery);
+const {env, password} = prepareLocalEnv('.env',process.env,discovery,payments);
 const services = discovery ? ['-f','infra/local/discovery.compose.yml'] : [];
 if (!process.argv.includes('--services-running')) execFileSync('docker', [
   'compose','--env-file','.env','-f','infra/local/postgres.compose.yml',...services,'up','-d','--wait'
@@ -38,6 +39,12 @@ try {
     await db.query('SET LOCAL search_path=ticketing,pg_catalog');
     await db.query(await readFile(new URL('../../db/postgres/seeds/booking.sql',import.meta.url),'utf8'));
     await db.query('COMMIT');
+  }
+  if (payments) {
+    const password=decodeURIComponent(new URL(env.PAYMENT_DATABASE_URL).password);
+    if (!(await db.query("SELECT FROM pg_roles WHERE rolname='ticketing_payments'")).rowCount)
+      await db.query('CREATE ROLE ticketing_payments LOGIN PASSWORD '+pg.escapeLiteral(password));
+    await grantRuntime(db,'ticketing_payments','payments');
   }
   if (discovery) {
     const password=decodeURIComponent(new URL(env.SEARCH_DATABASE_URL).password);

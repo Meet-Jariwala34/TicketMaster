@@ -1,0 +1,50 @@
+.checkout {max-width:940px;margin:16px auto 48px}
+.checkout h1 {margin:8px 0 22px}
+.pay-grid {display:grid;grid-template-columns:1fr 1.12fr;gap:24px;align-items:start}
+.pay-grid h2,.pass,.pass dd {overflow-wrap:anywhere}
+.gateway,.protection,.pass-brand,.pass-main p,.pass-actions {display:flex;align-items:center;gap:10px}
+.gateway {background:var(--page);border:1px solid var(--line);padding:18px;border-radius:14px;margin-top:24px;align-items:flex-start;gap:15px}
+.gateway svg,.protection svg {color:var(--accent);flex-shrink:0}
+.protection {font-size:13px;color:var(--muted);margin:22px 0;justify-content:center}
+.pass-actions {justify-content:space-between;margin-bottom:22px;flex-wrap:wrap}
+.pass-actions button {background:var(--surface);padding:10px 16px;border-radius:12px;border:1px solid var(--line)}
+.pass {display:grid;grid-template-columns:minmax(0,1fr) 230px;border-radius:22px;overflow:hidden;
+  margin-bottom:22px;box-shadow:0 5px 20px #24063c12;break-inside:avoid;print-color-adjust:exact}
+.pass-main {color:white;padding:26px 32px 24px;background:
+  repeating-radial-gradient(circle at 112% 130%,transparent 0 13px,#fff1 14px 15px,transparent 16px 22px),
+  radial-gradient(circle at 90% 95%,#d257a2,transparent 49%),linear-gradient(114deg,#26144b,#50209d 70%,#6436cc)}
+.pass-brand {font-size:17px;font-weight:800;letter-spacing:-.4px}
+.pass-brand span {margin-left:auto;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700}
+.pass-main h2 {font-size:clamp(28px,4vw,40px);margin:22px 0 12px}
+.pass-main p {font-size:15px;margin:6px 0}
+.pass-main p svg {width:18px;height:18px;flex-shrink:0}
+.pass-main dl {display:flex;gap:12%;margin-top:22px;border-top:1px solid #ffffff57;padding-top:16px}
+.pass-main dt {font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:650;color:#efe6ff}
+.pass-main dd {font-size:23px;font-weight:750;line-height:1.22;margin-top:4px}
+.pass-stub {position:relative;display:grid;justify-items:center;align-content:center;gap:10px;background:white;color:#372a47;border-left:2px dashed #ddd6e8}
+.pass-stub::before,.pass-stub::after {content:'';position:absolute;width:26px;height:26px;border-radius:50%;background:var(--page);left:-14px;top:-13px}
+.pass-stub::after {top:auto;bottom:-13px}
+.pass-stub span {letter-spacing:3px;font-size:13px;font-weight:700}
+@media screen and (max-width:740px) {
+  .pay-grid,.pass {grid-template-columns:minmax(0,1fr);gap:0}
+  .pay-grid {gap:14px}
+  .pay-grid .sheet {padding:21px}
+  .pass-main {padding:20px}
+  .pass-brand {font-size:15px;gap:5px}
+  .pass-brand span {font-size:10px;letter-spacing:.6px}
+  .pass-main p {font-size:14px}
+  .pass-stub {border:none;border-top:2px dashed #ddd6e8;padding:18px}
+  .pass-stub::after {top:-13px;left:auto;right:-13px}
+  .checkout {margin:6px 0 36px}
+  .checkout h1 {margin:8px 0 14px}
+  .pass-actions {margin-bottom:16px}
+}
+@media print {
+  header,.booking a.back,.pass-actions button,.booking dialog {display:none}
+  .booking .wrap {width:100%}
+  .checkout {margin:0}
+  .pass {grid-template-columns:minmax(0,1fr) 190px;box-shadow:none;border:1px solid #bbb}
+  .pass-main {background:white;color:#111}
+  .pass-main dt,.checkout .muted,.checkout h1 {color:#222}
+  .pass-stub::before,.pass-stub::after {display:none}
+}

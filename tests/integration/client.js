@@ -12,7 +12,9 @@ export function client(server, origin, cookiesAtStart = []) {
     assert.ok([status].flat().includes(response.status), method+' '+path+' '+response.status+' '+(value.error||''));
     assert.ok(response.headers.has('content-security-policy'));
     for(const header of response.headers.getSetCookie()){
-      assert.match(header,/HttpOnly/);assert.match(header,/Secure/);assert.match(header,/SameSite=Lax/);
+      assert.match(header,/HttpOnly/);if (origin.startsWith('https:')) assert.match(header,/Secure/);
+      else assert.doesNotMatch(header,/Secure/);
+      assert.match(header,/SameSite=Lax/);
       const [k,v]=header.split(';')[0].split('=');
       if(v)jar.set(k,v);else jar.delete(k);
     }
