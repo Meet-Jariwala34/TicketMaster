@@ -18,7 +18,7 @@ const {rows:[permissions]}=await pool.query(`SELECT
   has_function_privilege('ticketing.auth_lookup(text)','EXECUTE')
     AND coalesce(has_function_privilege(to_regprocedure('ticketing.discovery_rows(uuid[])'),'EXECUTE'),false) AS ready
   FROM pg_roles WHERE rolname=current_user AND NOT (rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb)`);
-if (!permissions?.ready || permissions.privileged) throw Error('Use a restricted runtime login and apply migrations and db:grant. For local Docker, run npm run setup:local.');
+if (!permissions?.ready || permissions.privileged) throw Error('Use a restricted runtime login and apply migrations and db:grant. Finish npm run setup:discovery for Phase 5 or npm run setup:local for PostgreSQL only.');
 
 function mailer() {
   if (env.SMTP_URL && env.MAIL_FROM) {

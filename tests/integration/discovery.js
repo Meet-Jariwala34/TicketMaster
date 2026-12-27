@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { once } from 'node:events';
 import assert from 'node:assert/strict';
+import {localRedisUrl} from '../../infra/local/environment.js';
 import pg from 'pg';
 import {client} from './client.js';
 import { createApp } from '../../apps/api/src/app.js';
@@ -13,7 +14,7 @@ import { project } from '@ticketing/discovery/adapters/postgres.js';
 export async function checkDiscovery(t,db,role,url) {
   const live = process.env.TEST_SEARCH_SERVICES==='1';
   const name = 'test_search_'+randomUUID().replaceAll('-','');
-  const env = {ELASTICSEARCH_URL:'http://127.0.0.1:9200',REDIS_URL:'redis://127.0.0.1:6379',
+  const env = {ELASTICSEARCH_URL:'http://127.0.0.1:9200',REDIS_URL:localRedisUrl(live ? process.env.LOCAL_REDIS_PORT || '6379' : undefined),
     SEARCH_INDEX:name};
   await db.query('CREATE ROLE '+name+' NOLOGIN');
   const poolFor = role => new pg.Pool({connectionString:url,options:'-c role='+role,max:4});

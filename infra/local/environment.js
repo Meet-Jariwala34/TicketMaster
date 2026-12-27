@@ -30,6 +30,13 @@ function fillBlanks(source, values) {
   return lines.join(eol) + eol;
 }
 
+export function localRedisUrl(port = '6379') {
+  if (!/^[1-9]\d{0,4}$/.test(port) || Number(port)>65535) {
+    invalid('LOCAL_REDIS_PORT','Use a port number from 1 to 65535.');
+  }
+  return 'redis://127.0.0.1:' + port;
+}
+
 export function prepareLocalEnv(path = '.env', shell = process.env, discovery = false) {
   const exists = existsSync(path);
   const original = exists ? readFileSync(path, 'utf8') : '';
@@ -64,7 +71,7 @@ export function prepareLocalEnv(path = '.env', shell = process.env, discovery = 
     Object.assign(defaults, {
       SEARCH_DATABASE_URL: url('ticketing_search',key(),'ticketing_dev'),
       ELASTICSEARCH_URL:'http://127.0.0.1:9200',
-      REDIS_URL:'redis://127.0.0.1:6379'
+      REDIS_URL:localRedisUrl(env.LOCAL_REDIS_PORT || '6379')
     });
     if (env.ELASTICSEARCH_API_KEY || env.SEARCH_INDEX) invalid('ELASTICSEARCH_URL','Use local services without a cloud key or custom index.');
   }
@@ -83,7 +90,7 @@ export function prepareLocalEnv(path = '.env', shell = process.env, discovery = 
   }
   if (discovery) {
     for (const name of ['ELASTICSEARCH_URL','REDIS_URL']) {
-      if (env[name]!==defaults[name]) invalid(name, 'Expected the local Compose URL.');
+      if (env[name]!==defaults[name]) invalid(name, 'Expected '+defaults[name]+' for local Compose.');
     }
     let worker;
     try { worker=decodeURIComponent(new URL(env.SEARCH_DATABASE_URL).password); }

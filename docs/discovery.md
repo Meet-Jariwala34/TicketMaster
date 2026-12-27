@@ -13,13 +13,13 @@ Start Docker Desktop. Stop any previous copy of the API with Ctrl+C in its own t
 ```powershell
 git status
 git fetch origin
-git switch --track origin/phase-5/discovery
+git switch phase-5/discovery
 npm ci
 npm run setup:discovery
 npm start
 ```
 
-If you already checked out this branch, use `git switch phase-5/discovery` and `git pull --ff-only`. On a merged checkout you can use the updated main branch. Run each command separately and let setup finish before starting the API.
+If the branch already exists, run `git pull --ff-only origin phase-5/discovery` after switching and before npm ci. On a merged checkout you can use the updated main branch. Run each command separately and let setup finish before starting the API.
 
 The first setup downloads Elasticsearch and Redis, so allow extra time and a few GB of disk space. It keeps your existing PostgreSQL volume and credentials, adds migration 011, provisions a limited search worker login, loads six demo events, indexes existing listings and builds the React page. Existing Phase 4 users and events stay in place. The local helper fills empty settings in the ignored root .env file. It will reject remote search credentials. No Cloudinary, payment, MongoDB or Cassandra keys are needed.
 
@@ -102,10 +102,19 @@ The benchmark warms the public API five times and measures 100 sequential loopba
 
 ### Recovery
 
+**Redis port already allocated** — Keep the other service running. Choose an unused host port such as 6380. In the ignored root `.env`, update the existing REDIS_URL and add LOCAL_REDIS_PORT if missing. Use one line per setting.
+
+```dotenv
+LOCAL_REDIS_PORT=6380
+REDIS_URL=redis://127.0.0.1:6380
+```
+
+Docker keeps 6379 inside the container. The API, worker and service tests use the selected host port. Rerun `npm run setup:discovery` and wait for it to succeed before starting the API. A failed Compose startup also prevents migrations and grants from running.
+
 - **Ready, but source is postgres** — PostgreSQL is serving a fallback. Check Docker Desktop, then open [local cluster health](http://127.0.0.1:9200/_cluster/health). Restart the worker and run `npm run search:reindex` after recovering a missing index.
-- **Cache bypass** — Continuation pages skip caching. If repeated first pages bypass Redis, check that port 6379 is available and Redis is healthy.
+- **Cache bypass** — Continuation pages skip caching. If repeated first pages bypass Redis, check that the selected Redis port is available and Redis is healthy.
 - **410 CURSOR_EXPIRED** — Repeat 10. Continue with exactly the same filters, sort and page size. An interrupted Elasticsearch continuation can return 503. Restart from page one if necessary.
-- **Elasticsearch fails to start** — Inspect its Docker logs and the resources available to Docker Desktop. Ensure ports 5432, 6379 and 9200 are free for this Compose project. The local Redis and Elasticsearch containers have no authentication and bind to loopback. Do not expose them on a public interface.
+- **Elasticsearch fails to start** — Inspect its Docker logs and the resources available to Docker Desktop. Ensure ports 5432, your Redis host port and 9200 are free for this Compose project. The local Redis and Elasticsearch containers have no authentication and bind to loopback. Do not expose them on a public interface.
 - **404 on the visual page** — Check `APP_ORIGIN`, restart the current branch's API and run `npm run build:discovery`. The Vite build uses no server .env file.
 
 Stop both Node processes with Ctrl+C in their terminals. Run the following command to stop the local containers while preserving their volumes.

@@ -99,3 +99,20 @@ test('discovery preserves existing credentials and rejects non-local services be
   assert.equal(new URL(env.SEARCH_DATABASE_URL).username,'ticketing_search');
   assert.equal(env.SEARCH_DATABASE_URL,setup({}).env.SEARCH_DATABASE_URL);
 });
+
+test('a different Redis host port works on Windows and keeps API settings', t => {
+  const file = fixture(t, 'LOCAL_REDIS_PORT=6380\r\nREDIS_URL=\r\nPORT=8001\r\n');
+  const {env} = prepareLocalEnv(file.path,{},true);
+  assert.equal(env.REDIS_URL,'redis://127.0.0.1:6380');
+  assert.equal(env.APP_ORIGIN,'http://127.0.0.1:8001');
+  assert.equal(prepareLocalEnv(file.path,{},true).env.REDIS_URL,env.REDIS_URL);
+});
+
+test('invalid Redis ports and conflicting URLs fail without changing the file', t => {
+  for (const setting of ['0','65536','12:6379','6380\nREDIS_URL=redis://127.0.0.1:6379']) {
+    const original='LOCAL_REDIS_PORT='+setting+'\n';
+    const file=fixture(t,original);
+    assert.throws(()=>prepareLocalEnv(file.path,{},true),/REDIS/);
+    assert.equal(file.read(),original);
+  }
+});
