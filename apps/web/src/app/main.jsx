@@ -116,10 +116,13 @@ class Boundary extends React.Component {
   static getDerivedStateFromError() { return {failed:true}; }
   render() { return this.state.failed ? <p className="empty">Unable to show these events. <a href="./">Restart search</a></p> : this.props.children; }
 }
+const Admin = React.lazy(()=>import('../features/admin/Admin'));
+const staff = new URLSearchParams(location.search).get('admin')==='1';
 const Booking = React.lazy(()=>import('../features/seat-picker/Booking'));
 const eventId = new URLSearchParams(location.search).get('event');
 createRoot(document.getElementById('root')).render(<Boundary>
-  {eventId ? <React.Suspense fallback={<p className="empty text-center">Loading seats…</p>}>
+  {staff ? <React.Suspense fallback={<p className="empty text-center">Opening workspace…</p>}><Admin/></React.Suspense> :
+  eventId ? <React.Suspense fallback={<p className="empty text-center">Loading seats…</p>}>
     <Booking eventId={eventId}/>
   </React.Suspense> : <Discover/>}
 </Boundary>);
