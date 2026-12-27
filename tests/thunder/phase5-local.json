@@ -1,0 +1,41 @@
+{
+  "client": "Thunder Client",
+  "environmentName": "TicketMaster Phase 5 local",
+  "environmentId": "72536963-d71e-412b-b7a9-43c0907b57e3",
+  "dateExported": "2026-01-01T00:00:00.000Z",
+  "version": "1.0",
+  "variables": [
+    {
+      "name": "baseUrl",
+      "value": "http://127.0.0.1:8001"
+    },
+    {
+      "name": "hostId",
+      "value": "00000000-0000-4000-8000-000000000015"
+    },
+    {
+      "name": "eventId",
+      "value": ""
+    },
+    {
+      "name": "localDate",
+      "value": ""
+    },
+    {
+      "name": "cursor",
+      "value": ""
+    },
+    {
+      "name": "email",
+      "value": "fan5@example.test"
+    },
+    {
+      "name": "password",
+      "value": "Demo-only-fan-123!"
+    },
+    {
+      "name": "csrfToken",
+      "value": ""
+    }
+  ]
+}

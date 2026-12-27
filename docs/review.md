@@ -26,6 +26,10 @@ Follow the [Thunder Client walkthrough](auth.md) and compare the HTTP results wi
 
 Follow the [27 requests and local preview walkthrough](hosts.md). Compare [the desktop](host-preview.png) and [phone](host-preview-mobile.png) previews with [the live database checks](../db/postgres/inspect-hosts.sql). Change the showtime to see the same physical seats under a different performance ID.
 
+## Phase 5 · Search, favorites and indexing
+
+Follow the [discovery walkthrough](discovery.md) for the React search page, 28 Thunder Client requests, [database checks](../db/postgres/inspect-discovery.sql) and a local latency benchmark. Compare [desktop](discovery.png) and [phone](discovery-mobile.png) layouts.
+
 ## Web phases · UI review plan
 
 Include a local start command, route list, desktop and phone screenshots, and a walkthrough for each working flow. Pair visible outcomes with API responses and database checks. Cover loading, empty, error, permission and keyboard states. For seat selection, verify that two browsers cannot both claim the same seat.

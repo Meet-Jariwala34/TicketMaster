@@ -1,5 +1,19 @@
 {
   "name": "@ticketing/web",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "6.0.0",
+    "lucide-react": "1.96.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "scripts": {
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "tailwindcss": "4.3.5",
+    "vite": "7.3.8"
+  }
 }

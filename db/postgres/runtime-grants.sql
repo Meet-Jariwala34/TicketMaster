@@ -24,3 +24,4 @@ GRANT EXECUTE ON FUNCTION ticketing.create_host(jsonb), ticketing.update_host(uu
   ticketing.new_event(uuid,jsonb), ticketing.edit_event(uuid,bigint,jsonb),
   ticketing.schedule_performance(uuid,bigint,jsonb), ticketing.remove_performance(uuid,bigint,uuid),
   ticketing.archive_draft(uuid,bigint), ticketing.publish_event(uuid,bigint) TO :runtime;
+GRANT EXECUTE ON FUNCTION ticketing.discovery_rows(uuid[]) TO :runtime;

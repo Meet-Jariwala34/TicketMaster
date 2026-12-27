@@ -4,6 +4,8 @@
   "type": "module",
   "dependencies": {
     "@ticketing/catalog": "*",
+    "@ticketing/discovery": "*",
+    "@ticketing/engagement": "*",
     "@ticketing/hosts": "*",
     "@ticketing/identity": "*",
     "@ticketing/platform": "*",

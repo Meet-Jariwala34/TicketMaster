@@ -97,7 +97,7 @@ These definitions are independent of the PostgreSQL migration runner. No credent
 | Store | Definition | Contract |
 | --- | --- | --- |
 | MongoDB | [Collection validators and expiry index](../db/mongodb/001_projections.js) | Run with mongosh against the selected application database. Public pages use event IDs. Private recommendation lists use buyer IDs and expire independently. Check expiry on read because TTL deletion is asynchronous. |
-| Elasticsearch | [Performance index mapping](../db/elasticsearch/performances-v1.json) | Create a versioned index using this JSON. Use one document per performance, its ID as the document ID, and a read alias for later swaps. Index published data only. |
+| Elasticsearch | [Event index mapping](../db/elasticsearch/events-v2.json) | [Phase 5](discovery.md) indexes public events with nested performance records. Hidden events are replaced by ID-only tombstones. The v1 mapping is an earlier design. |
 | Cassandra | [Activity table](../db/cassandra/001_activity.cql) | Apply in a preconfigured keyspace. Partition by event, UTC hour and deterministic shard. A provisional 30-day TTL limits raw analytics volume. Choose shard count from measured write traffic. |
 | Redis | Public cache key convention | Use versioned keys such as `event:v1:{eventId}:{locale}:{currency}` and a short TTL with jitter. Keep personalized data out of shared keys. Redis cannot grant seat ownership. |
 | Cloudinary | Asset references on profiles, hosts and events | Store approved asset identifiers. Validate media before publication. Keep credentials and originals outside PostgreSQL. |

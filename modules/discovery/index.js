@@ -1,0 +1,88 @@
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { listings, stillPublic } from './adapters/postgres.js';
+import { elastic } from './adapters/elastic.js';
+import { searchCache } from './adapters/cache.js';
+
+export class SearchError extends Error {
+  constructor(status, message) { super(message); this.status = status; }
+}
+
+// Cursors are short lived and bound to the filters, sort order and page size.
+function cursors(secret) {
+  const sign = value => createHmac('sha256', secret).update('discovery:v2:'+value).digest();
+  return {
+    encode(hash, position) {
+      if (!position) return null;
+      const data = Buffer.from(JSON.stringify({hash,expires:Date.now()+75000,position})).toString('base64url');
+      return data+'.'+sign(data).toString('base64url');
+    },
+    decode(hash, cursor) {
+      if (!cursor) return null;
+      const [data, signature] = cursor.split('.');
+      const mac = sign(data);
+      const received = Buffer.from(signature,'base64url');
+      if (received.length!==mac.length || !timingSafeEqual(mac, received)) throw new SearchError(400,'INVALID_CURSOR');
+      const value = JSON.parse(Buffer.from(data,'base64url'));
+      if (value.hash!==hash) throw new SearchError(400,'INVALID_CURSOR');
+      if (value.expires<=Date.now()) throw new SearchError(410,'CURSOR_EXPIRED');
+      return value.position;
+    }
+  };
+}
+
+export function discovery({pool, secret, env = {}, log = () => {}}) {
+  const index = elastic(env);
+  const cache = index && searchCache(env);
+  const codec = cursors(secret);
+  const pending = new Map();
+  let failures = 0, retryAt = 0, fallbackCount = 0;
+  async function resolve(q, position) {
+    const {ids,next} = await index.search(q,position);
+    const rows = await listings(pool,q,ids);
+    return {items:rows.map(({ranking,instant,...card})=>card), next};
+  }
+  async function candidates(q, hash, position) {
+    if (position) return {...await resolve(q,position),cache:'bypass'};
+    const entry = await cache?.read(hash);
+    if (entry?.result && await stillPublic(pool,entry.result.items)) {
+      return {...entry.result,cache:'hit'};
+    }
+    if (!pending.has(hash)) {
+      if (pending.size>=64) throw new SearchError(503,'SEARCH_BUSY');
+      const request = resolve(q).then(async result => {
+        if (entry) await cache.put(entry.entry,result);
+        return {...result,cache:entry ? 'miss' : 'bypass'};
+      });
+      pending.set(hash,request.finally(()=>pending.delete(hash)));
+    }
+    return pending.get(hash);
+  }
+  async function search({cursor,...q}) {
+    const hash = createHash('sha256').update(JSON.stringify(q)).digest('hex');
+    const position = codec.decode(hash,cursor);
+    let hit;
+    if (index && !position?.pg && retryAt<=Date.now()) {
+      try {
+        hit = await candidates(q,hash,position);
+        failures = 0;
+      } catch (error) {
+        if (error instanceof SearchError) throw error;
+        if (position && error.status===404) throw new SearchError(410,'CURSOR_EXPIRED');
+        if (++failures>=3) retryAt=Date.now()+5000;
+        log({event:'search_fallback', status:error.status || 'unavailable'});
+      }
+    }
+    if (hit) return {items:hit.items,nextCursor:codec.encode(hash,hit.next),source:'elasticsearch',cache:hit.cache};
+    if (position?.pit) throw new SearchError(503,'SEARCH_UNAVAILABLE');
+    if (fallbackCount>=4) throw new SearchError(503,'SEARCH_BUSY');
+    fallbackCount++;
+    try {
+      const rows = await listings(pool,q,null,position?.pg);
+      const last = rows[q.limit-1];
+      const next = rows.length>q.limit ? {pg:[last.ranking,last.instant,last.id]} : null;
+      const items = rows.slice(0,q.limit).map(({ranking,instant,...card})=>card);
+      return {items,nextCursor:codec.encode(hash,next),source:'postgres',cache:'bypass'};
+    } finally { fallbackCount--; }
+  }
+  return {search,close:()=>cache?.close()};
+}

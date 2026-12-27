@@ -103,6 +103,8 @@ async function run() {
   }
   find('#message').hidden = true;
   find('article').hidden = false;
-  select(items[0], find('#times button'));
+  const preferred = new URLSearchParams(location.search).get('show');
+  const index = Math.max(0, items.findIndex(item => item.id===preferred));
+  select(items[index], find('#times').children[index]);
 }
 run().catch(error => { find('#message').textContent = error.message; });

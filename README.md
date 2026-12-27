@@ -2,9 +2,13 @@
 
 [Visual review guide](docs/review.md) · [Database explorer preview](docs/database-preview.png)
 
+**Phase 5 · Event discovery and search.** [Start the app and try 28 Thunder Client requests](docs/discovery.md) · [Desktop](docs/discovery.png) · [Phone](docs/discovery-mobile.png)
+
+Search by artist, title, host, city, date, category and price. The React preview opens the matching show. Elasticsearch, Redis, the search worker and a PostgreSQL fallback are implemented. Booking and payment APIs remain planned.
+
 **Phase 4 · Host management and event publishing.** [Run the 27 Thunder Client checks](docs/hosts.md) · [Desktop preview](docs/host-preview.png) · [Mobile preview](docs/host-preview-mobile.png)
 
-Organizers can manage staff, venues, seat maps, drafts and showtimes. Guests can inspect a published show, prices and availability. The local preview reads the Express API. Search, booking, payments, the React storefront and background consumers are planned.
+Organizers can manage staff, venues, seat maps, drafts and showtimes. Guests can inspect a published show, prices and availability. The local seat preview reads the Express API.
 
 **Phase 3 · Express authentication and authorization.** [Review the 20 session and account requests](docs/auth.md).
 
