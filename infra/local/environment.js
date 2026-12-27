@@ -30,7 +30,7 @@ function fillBlanks(source, values) {
   return lines.join(eol) + eol;
 }
 
-export function prepareLocalEnv(path = '.env', shell = process.env) {
+export function prepareLocalEnv(path = '.env', shell = process.env, discovery = false) {
   const exists = existsSync(path);
   const original = exists ? readFileSync(path, 'utf8') : '';
   const source = original.replace(/^\uFEFF/, '');
@@ -60,6 +60,14 @@ export function prepareLocalEnv(path = '.env', shell = process.env) {
     APP_ORIGIN: 'http://127.0.0.1:' + (env.PORT || '3000'),
     LOCAL_RESET_MAILBOX: '1'
   };
+  if (discovery) {
+    Object.assign(defaults, {
+      SEARCH_DATABASE_URL: url('ticketing_search',key(),'ticketing_dev'),
+      ELASTICSEARCH_URL:'http://127.0.0.1:9200',
+      REDIS_URL:'redis://127.0.0.1:6379'
+    });
+    if (env.ELASTICSEARCH_API_KEY || env.SEARCH_INDEX) invalid('ELASTICSEARCH_URL','Use local services without a cloud key or custom index.');
+  }
   const missing = {};
   for (const [name, fallback] of Object.entries(defaults)) {
     if (shell[name] === '' || (file[name] && shell[name] && file[name] !== shell[name])) {
@@ -72,6 +80,17 @@ export function prepareLocalEnv(path = '.env', shell = process.env) {
   }
   for (const field of ['MIGRATION_DATABASE_URL', 'TEST_DATABASE_URL', 'DB_RUNTIME_ROLE']) {
     if (env[field] !== defaults[field]) invalid(field, 'Expected the local Compose setting.');
+  }
+  if (discovery) {
+    for (const name of ['ELASTICSEARCH_URL','REDIS_URL']) {
+      if (env[name]!==defaults[name]) invalid(name, 'Expected the local Compose URL.');
+    }
+    let worker;
+    try { worker=decodeURIComponent(new URL(env.SEARCH_DATABASE_URL).password); }
+    catch { invalid('SEARCH_DATABASE_URL','Invalid PostgreSQL URL.'); }
+    if (worker.length<24 || env.SEARCH_DATABASE_URL!==url('ticketing_search',worker,'ticketing_dev')) {
+      invalid('SEARCH_DATABASE_URL','Use a restricted local worker account.');
+    }
   }
   let password;
   try {

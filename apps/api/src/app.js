@@ -6,10 +6,15 @@ import { randomUUID } from 'node:crypto';
 import { identity, Problem } from '@ticketing/identity';
 import { security } from './middleware/security.js';
 import { routes } from './routes/auth/index.js';
+import { discovery } from '@ticketing/discovery';
+import { savedEvents } from './routes/browse/favorites.js';
+import { browse } from './routes/browse/index.js';
 import { management } from './routes/management/index.js';
 
-export async function createApp({pool,origin,secret,deliver,localPreview=false,log=entry=>console.log(JSON.stringify(entry))}) {
+export async function createApp({pool,origin,secret,deliver,localPreview=false,searchEnv={},log=entry=>console.log(JSON.stringify(entry))}) {
   const app=express();
+  const search=discovery({pool,secret,env:searchEnv,log});
+  app.locals.closeSearch=search.close;
   const auth=await identity(pool);
   const guard=security({origin,secret});
   app.disable('x-powered-by');
@@ -25,6 +30,7 @@ export async function createApp({pool,origin,secret,deliver,localPreview=false,l
   if (localPreview && origin.startsWith('http://127.0.0.1:')) {
     const preview = fileURLToPath(new URL('../../../infra/local/preview/', import.meta.url));
     app.use('/local/preview', express.static(preview, {etag:false}));
+    app.use('/local/discover', express.static(fileURLToPath(new URL('../../web/dist/',import.meta.url))));
   }
   app.get('/health/live',(req,res)=>res.json({status:'ok'}));
   app.get('/health/ready',async(req,res)=>{
@@ -32,7 +38,8 @@ export async function createApp({pool,origin,secret,deliver,localPreview=false,l
     res.json({status:'ready'});
   });
   app.use('/api/v1',cookieParser(),guard.middleware,express.json({limit:'16kb'}),routes(auth,guard,deliver,log),
-    management(pool,auth));
+    browse(search),management(pool,auth));
+  app.use('/api/v1/me/favorites',savedEvents(pool,auth));
   app.use(()=>{throw new Problem(404,'NOT_FOUND')});
   app.use((err,req,res,next)=>{
     if (res.headersSent) return next(err);

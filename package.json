@@ -25,6 +25,12 @@
     "dev": "node --env-file-if-exists=.env --watch apps/api/src/server.js",
     "setup:local": "node infra/local/setup.js",
     "test:setup": "node --test tests/unit/local-setup.test.js",
-    "host:verify": "node --env-file-if-exists=.env infra/local/verify-host.js"
+    "host:verify": "node --env-file-if-exists=.env infra/local/verify-host.js",
+    "setup:discovery": "node infra/local/setup.js --discovery && npm run search:reindex && npm run build:discovery",
+    "search:worker": "node --env-file-if-exists=.env apps/worker/src/server.js",
+    "search:reindex": "npm run search:worker -- --reindex --once",
+    "test:discovery": "node --env-file-if-exists=.env --test --test-name-pattern=\"Phase 5\" tests/integration/with-search.js",
+    "build:discovery": "npm run build -w apps/web",
+    "bench:search": "node --env-file-if-exists=.env tests/load/search.js"
   }
 }

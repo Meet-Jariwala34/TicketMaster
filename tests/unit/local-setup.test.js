@@ -11,7 +11,7 @@ function fixture(t, content) {
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const path = join(dir, '.env');
   if (content !== undefined) writeFileSync(path, content);
-  return { read: () => readFileSync(path, 'utf8'), run: (shell = {}) => prepareLocalEnv(path, shell) };
+  return { path, read: () => readFileSync(path, 'utf8'), run: (shell = {}) => prepareLocalEnv(path, shell) };
 }
 
 function checkLocal(source) {
@@ -85,4 +85,17 @@ test('unsafe settings fail before any edit and the message omits secrets', t => 
     assert.throws(() => file.run(), err => !err.message.includes('private'));
     assert.equal(file.read(), source);
   }
+});
+
+test('discovery preserves existing credentials and rejects non-local services before writing', t => {
+  const file = fixture(t, 'REDIS_URL=\r\nELASTICSEARCH_URL=\r\nPORT=8001\r\n');
+  const setup = shell => prepareLocalEnv(file.path,shell,true);
+  assert.throws(()=>setup({ELASTICSEARCH_URL:'https://example.test'}),/ELASTICSEARCH_URL/);
+  assert.throws(()=>setup({SEARCH_DATABASE_URL:'postgresql://private@localhost/dev'}),/SEARCH_DATABASE_URL/);
+  assert.throws(()=>setup({ELASTICSEARCH_API_KEY:'private'}),/ELASTICSEARCH_URL/);
+  const {env} = setup({});
+  assert.equal(env.APP_ORIGIN,'http://127.0.0.1:8001');
+  assert.equal(env.REDIS_URL,'redis://127.0.0.1:6379');
+  assert.equal(new URL(env.SEARCH_DATABASE_URL).username,'ticketing_search');
+  assert.equal(env.SEARCH_DATABASE_URL,setup({}).env.SEARCH_DATABASE_URL);
 });

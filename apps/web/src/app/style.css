@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme:light;
+  --page:#f8f8fc; --surface:white; --ink:#211931; --muted:#635e70; --line:#e5e3ed;
+  --accent:#6736c5; --light:#eee7ff; --button:#5426b3; --hover:#faf8ff;
+  font-family:"DM Sans Variable",system-ui,sans-serif;
+}
+:root.dark {
+  color-scheme:dark;
+  --page:#15121f; --surface:#211d30; --ink:#f9f6ff; --muted:#c5bdd3; --line:#393249;
+  --accent:#c7aaff; --light:#3e3060; --button:#6941ba; --hover:#302843;
+}
+body {margin:0;background:var(--page);color:var(--ink)}
+.wrap {width:min(1136px,92vw);margin:auto}
+header {background:var(--surface);border-bottom:1px solid var(--line)}
+header .wrap {height:72px}
+.brand,.mode,button,.extra label,.bar label,.sort,.open {display:flex;align-items:center;gap:8px}
+.brand {font-size:23px;letter-spacing:-1px;font-weight:850}
+.brand svg {color:var(--accent);stroke-width:2.6}
+.local,.type {text-transform:uppercase;font-size:11px;font-weight:800;letter-spacing:1.5px}
+.local,.muted,.bar label,.extra label,footer {color:var(--muted)}
+.mode {justify-content:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line)}
+.mode svg,.extra svg {width:18px}
+button,select {cursor:pointer}
+button:hover {background:var(--hover)}
+:focus-visible,.bar label:focus-within {outline:3px solid var(--accent);outline-offset:3px}
+h1 {margin:37px 0 21px;font-size:clamp(32px,4.5vw,50px);line-height:1.12;letter-spacing:-.055em;font-weight:850}
+.bar {display:grid;grid-template-columns:1fr minmax(180px,24%) auto;gap:12px}
+.bar label,.extra label,.filter,.more {border:1px solid var(--line);border-radius:13px;background:var(--surface);padding:0 18px;min-height:55px}
+input,select {color:var(--ink);min-width:0}
+.bar input {width:100%;outline:none}
+input::placeholder {color:var(--muted);opacity:1}
+.filter,.more {font-weight:650}
+.filter[aria-expanded=true],.filter:hover,.more:hover {background:var(--light);color:var(--accent)}
+.extra {display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.extra label {font-size:14px;min-height:48px}
+.extra input {max-width:135px;padding-left:6px}
+.toolbar,.chips {display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.toolbar {justify-content:space-between;margin:22px 0 26px}
+.chips button,.sort {font-weight:650;font-size:14px}
+.chips button {border:1px solid var(--line);background:var(--surface);padding:9px 15px;border-radius:100px}
+.chips button:hover {border-color:var(--accent)}
+.chips button[aria-pressed=true] {background:var(--button);color:white;border-color:var(--button)}
+.sort select {appearance:none;padding:10px 19px 10px 0}
+.sort option {background:var(--surface)}
+.sort svg:last-child {pointer-events:none;margin-left:-24px}
+.reset {font-weight:700;font-size:14px;color:var(--accent);margin:-9px 0 20px}
+.card,.skeleton {border:1px solid var(--line);background:var(--surface);border-radius:20px;overflow:hidden;min-width:0;box-shadow:0 3px 8px #1b132705}
+.card {transition:transform 180ms,box-shadow 180ms}
+.card:hover {transform:translateY(-3px);box-shadow:0 12px 28px #1a0d3412}
+.badge {position:absolute;top:15px;left:15px;background:#fff;color:#181429;display:grid;place-items:center;font-size:21px;font-weight:800;border-radius:11px;width:50px;padding:8px 0;line-height:1;box-shadow:0 2px 5px #0001}
+.badge span {color:#582fba;text-transform:uppercase;font-size:11px;font-weight:800;letter-spacing:.07em;margin-bottom:4px}
+.open,.type {color:var(--accent);font-weight:750}
+.open {font-size:14px;gap:4px}
+.bottom {padding-top:14px;margin-top:16px;border-top:1px solid var(--line)}
+.more,.empty button {margin:28px auto 0}
+.empty {font-size:20px;font-weight:700;padding:60px 0}
+.empty button,.empty a {color:var(--accent);font-size:16px}
+.skeleton {aspect-ratio:1/1.04;background:linear-gradient(100deg,var(--surface) 35%,var(--line) 50%,var(--surface) 65%);background-size:300%;animation:shimmer 1.8s linear infinite}
+@keyframes shimmer {to {background-position:150%}}
+footer {font-size:14px;text-align:center;padding:28px 0 40px}
+@media(max-width:760px) {
+  .brand {font-size:20px}
+  .brand svg {width:26px}
+  .local {font-size:9px;letter-spacing:.08em}
+  header .wrap {height:62px}
+  h1 {margin:24px 0 16px}
+  .bar {grid-template-columns:minmax(0,1fr) auto;gap:9px}
+  .bar .search {grid-column:1/-1}
+  .bar label,.filter,.extra label {padding:0 12px;min-height:47px}
+  .extra label {justify-content:space-between;flex:1 0 100%}
+  .toolbar {margin:15px 0;align-items:start}
+  .chips {gap:7px}
+  .chips button {font-size:13px;padding:9px 12px;gap:6px}
+  .sort {padding-left:5px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}.card:hover{transform:none}}

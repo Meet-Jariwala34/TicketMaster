@@ -16,7 +16,7 @@ pool.on('error',()=>console.error(JSON.stringify({event:'pool_error'})));
 const {rows:[permissions]}=await pool.query(`SELECT
   has_table_privilege('ticketing.credentials','SELECT') AS privileged,
   has_function_privilege('ticketing.auth_lookup(text)','EXECUTE')
-    AND coalesce(has_function_privilege(to_regprocedure('ticketing.publish_event(uuid,bigint)'),'EXECUTE'),false) AS ready
+    AND coalesce(has_function_privilege(to_regprocedure('ticketing.discovery_rows(uuid[])'),'EXECUTE'),false) AS ready
   FROM pg_roles WHERE rolname=current_user AND NOT (rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb)`);
 if (!permissions?.ready || permissions.privileged) throw Error('Use a restricted runtime login and apply migrations and db:grant. For local Docker, run npm run setup:local.');
 
@@ -33,7 +33,7 @@ function mailer() {
     await writeFile('.local-mail/'+randomUUID()+'.json',JSON.stringify({to,token}),{mode:0o600,flag:'wx'});
   };
 }
-const app=await createApp({pool,origin,secret:env.SESSION_SECRET,deliver:mailer(),localPreview:!production});
+const app=await createApp({pool,origin,secret:env.SESSION_SECRET,deliver:mailer(),localPreview:!production,searchEnv:env});
 // Keep plaintext HTTP local. Production requires a same-host HTTPS reverse proxy.
 const host = '127.0.0.1';
 // Express 5 also invokes this callback when binding the socket fails.
@@ -44,6 +44,7 @@ const server = app.listen(port, host, error => {
       : 'Could not start the HTTP listener. Check the port and local permissions.';
     console.error(JSON.stringify({event:'listen_failed', code:error.code, host, port, message}));
     process.exitCode = 1;
+    app.locals.closeSearch();
     void pool.end();
     return;
   }
@@ -56,4 +57,4 @@ const server = app.listen(port, host, error => {
 server.requestTimeout=15000;
 server.headersTimeout=10000;
 server.setTimeout(30000,socket=>socket.destroy());
-for(const signal of ['SIGTERM','SIGINT']) process.once(signal,()=>server.close(()=>pool.end()));
+for(const signal of ['SIGTERM','SIGINT']) process.once(signal,()=>server.close(()=>{app.locals.closeSearch(); void pool.end();}));

@@ -1,0 +1,33 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0,
+    "analysis": {
+      "tokenizer": {"words": {"type": "pattern", "pattern": "[^\\p{L}\\p{N}]+"}},
+      "analyzer": {"names": {"type": "custom", "tokenizer": "words", "filter": ["lowercase"]}}
+    }
+  },
+  "mappings": {
+    "dynamic": "strict",
+    "properties": {
+      "id": {"type": "keyword"},
+      "visible": {"type": "boolean"},
+      "names": {"type": "text", "analyzer": "names", "index_prefixes": {"min_chars": 1, "max_chars": 15}},
+      "host": {"type": "text", "analyzer": "names", "index_prefixes": {"min_chars": 1, "max_chars": 15}},
+      "hostId": {"type": "keyword"},
+      "category": {"type": "keyword"},
+      "trend": {"type": "integer"},
+      "shows": {
+        "type": "nested",
+        "properties": {
+          "city": {"type": "keyword"},
+          "currency": {"type": "keyword"},
+          "prices": {"type": "long"},
+          "day": {"type": "keyword"},
+          "start": {"type": "date"},
+          "close": {"type": "date"}
+        }
+      }
+    }
+  }
+}

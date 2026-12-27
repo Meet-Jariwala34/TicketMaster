@@ -1,0 +1,852 @@
+{
+  "client": "Thunder Client",
+  "collectionName": "TicketMaster Phase 5",
+  "collectionId": "d4de8bb9-1383-42b3-bf60-5948867e5eaa",
+  "dateExported": "2026-01-01T00:00:00.000Z",
+  "version": "1.2",
+  "folders": [],
+  "requests": [
+    {
+      "_id": "b02ab9cc-922b-463a-8fe9-6cef6ef45795",
+      "colId": "d4de8bb9-1383-42b3-bf60-5948867e5eaa",
+      "containerId": "",
+      "name": "01  Readiness  [200]",
+      "url": "{{baseUrl}}/health/ready",
+      "method": "GET",
+      "sortNum": 10000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "df7ee6fc-179b-4171-bacb-b15e7b65ea14",
+      "colId": "d4de8bb9-1383-42b3-bf60-5948867e5eaa",
+      "containerId": "",
+      "name": "02  Trending without login  [200]",
+      "url": "{{baseUrl}}/api/v1/events?sort=trending&limit=6",
+      "method": "GET",
+      "sortNum": 20000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "sort",
+          "value": "trending",
+          "isPath": false
+        },
+        {
+          "name": "limit",
+          "value": "6",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "1a568dd3-9761-4061-8710-12252186a50d",
+      "colId": "d4de8bb9-1383-42b3-bf60-5948867e5eaa",
+      "containerId": "",
+      "name": "03  Title — save first id and date as eventId and localDate  [200]",
+      "url": "{{baseUrl}}/api/v1/events?q=Afterglow&host=Daylight",
+      "method": "GET",
+      "sortNum": 30000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "q",
+          "value": "Afterglow",
+          "isPath": false
+        },
+        {
+          "name": "host",
+          "value": "Daylight",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "cc9fb763-a884-4e97-9676-a63ed53e0e40",
+      "colId": "d4de8bb9-1383-42b3-bf60-5948867e5eaa",
+      "containerId": "",
+      "name": "04  Repeat immediately — check Redis hit  [200]",
+      "url": "{{baseUrl}}/api/v1/events?q=Afterglow&host=Daylight",
+      "method": "GET",
+      "sortNum": 40000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "q",
+          "value": "Afterglow",
+          "isPath": false
+        },
+        {
+          "name": "host",
+          "value": "Daylight",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "32b8caa8-5f89-471d-b52a-dc7bfc32846c",
+      "colId": "d4de8bb9-1383-42b3-bf60-5948867e5eaa",
+      "containerId": "",
+      "name": "05  Artist word prefixes  [200]",
+      "url": "{{baseUrl}}/api/v1/events?q=mir%20se&category=concert",
+      "method": "GET",
+      "sortNum": 50000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "q",
+          "value": "mir%20se",
+          "isPath": false
+        },
+        {
+          "name": "category",
+          "value": "concert",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "dd487f94-7712-4347-b8a3-48fff6382b61",
+      "colId": "d4de8bb9-1383-42b3-bf60-5948867e5eaa",
+      "containerId": "",
+      "name": "06  Host and city  [200]",
+      "url": "{{baseUrl}}/api/v1/events?host=dayl&city=surat",
+      "method": "GET",
+      "sortNum": 60000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "host",
+          "value": "dayl",
+          "isPath": false
+        },
+        {
+          "name": "city",
+          "value": "surat",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "96b5a81e-7a28-442f-afa1-1246786a1367",
+      "colId": "d4de8bb9-1383-42b3-bf60-5948867e5eaa",
+      "containerId": "",
+      "name": "07  Venue-local date  [200]",
+      "url": "{{baseUrl}}/api/v1/events?q=Afterglow&host=Daylight&date={{localDate}}",
+      "method": "GET",
+      "sortNum": 70000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "q",
+          "value": "Afterglow",
+          "isPath": false
+        },
+        {
+          "name": "host",
+          "value": "Daylight",
+          "isPath": false
+        },
+        {
+          "name": "date",
+          "value": "{{localDate}}",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "d7a55b4d-a060-418b-b72b-bc31d4b949bf",
+      "colId": "d4de8bb9-1383-42b3-bf60-5948867e5eaa",
+      "containerId": "",
+      "name": "08  Find the 750 INR balcony tier  [200]",
+      "url": "{{baseUrl}}/api/v1/events?q=Afterglow&host=Daylight&currency=INR&minPriceMinor=75000&maxPriceMinor=75000",
+      "method": "GET",
+      "sortNum": 80000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "q",
+          "value": "Afterglow",
+          "isPath": false
+        },
+        {
+          "name": "host",
+          "value": "Daylight",
+          "isPath": false
+        },
+        {
+          "name": "currency",
+          "value": "INR",
+          "isPath": false
+        },
+        {
+          "name": "minPriceMinor",
+          "value": "75000",
+          "isPath": false
+        },
+        {
+          "name": "maxPriceMinor",
+          "value": "75000",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "81f15bd0-b9f3-44c8-9635-18260d4e66e0",
+      "colId": "d4de8bb9-1383-42b3-bf60-5948867e5eaa",
+      "containerId": "",
+      "name": "09  Empty price interval between real tiers  [200]",
+      "url": "{{baseUrl}}/api/v1/events?q=Afterglow&host=Daylight&minPriceMinor=60000&maxPriceMinor=65000",
+      "method": "GET",
+      "sortNum": 90000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "q",
+          "value": "Afterglow",
+          "isPath": false
+        },
+        {
+          "name": "host",
+          "value": "Daylight",
+          "isPath": false
+        },
+        {
+          "name": "minPriceMinor",
+          "value": "60000",
+          "isPath": false
+        },
+        {
+          "name": "maxPriceMinor",
+          "value": "65000",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "f34d6c49-3931-4ce5-8ea1-93468e707d26",
+      "colId": "d4de8bb9-1383-42b3-bf60-5948867e5eaa",
+      "containerId": "",
+      "name": "10  First page — save nextCursor as cursor  [200]",
+      "url": "{{baseUrl}}/api/v1/events?hostId={{hostId}}&limit=2",
+      "method": "GET",
+      "sortNum": 100000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "hostId",
+          "value": "{{hostId}}",
+          "isPath": false
+        },
+        {
+          "name": "limit",
+          "value": "2",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "db826b3b-d844-453a-928c-8114b9ae10d9",
+      "colId": "d4de8bb9-1383-42b3-bf60-5948867e5eaa",
+      "containerId": "",
+      "name": "11  Next page — compare event IDs  [200]",
+      "url": "{{baseUrl}}/api/v1/events?hostId={{hostId}}&limit=2&cursor={{cursor}}",
+      "method": "GET",
+      "sortNum": 110000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "hostId",
+          "value": "{{hostId}}",
+          "isPath": false
+        },
+        {
+          "name": "limit",
+          "value": "2",
+          "isPath": false
+        },
+        {
+          "name": "cursor",
+          "value": "{{cursor}}",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "a2d7e504-da8c-4e59-bc2c-0bdb21f6cd18",
+      "colId": "d4de8bb9-1383-42b3-bf60-5948867e5eaa",
+      "containerId": "",
+      "name": "12  Reject cursor with changed sort  [400]",
+      "url": "{{baseUrl}}/api/v1/events?hostId={{hostId}}&limit=2&sort=trending&cursor={{cursor}}",
+      "method": "GET",
+      "sortNum": 120000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "hostId",
+          "value": "{{hostId}}",
+          "isPath": false
+        },
+        {
+          "name": "limit",
+          "value": "2",
+          "isPath": false
+        },
+        {
+          "name": "sort",
+          "value": "trending",
+          "isPath": false
+        },
+        {
+          "name": "cursor",
+          "value": "{{cursor}}",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ]
+    },
+    {
+      "_id": "00d45687-b35d-4fdf-83c9-606afcf8d25b",
+      "colId": "d4de8bb9-1383-42b3-bf60-5948867e5eaa",
+      "containerId": "",
+      "name": "13  Invalid date  [400]",
+      "url": "{{baseUrl}}/api/v1/events?date=2027-02-30",
+      "method": "GET",
+      "sortNum": 130000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "date",
+          "value": "2027-02-30",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ]
+    },
+    {
+      "_id": "3b1fa528-9a37-4b88-b8e9-c8f92567a9b1",
+      "colId": "d4de8bb9-1383-42b3-bf60-5948867e5eaa",
+      "containerId": "",
+      "name": "14  Invalid price range  [400]",
+      "url": "{{baseUrl}}/api/v1/events?minPriceMinor=90000&maxPriceMinor=200",
+      "method": "GET",
+      "sortNum": 140000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "minPriceMinor",
+          "value": "90000",
+          "isPath": false
+        },
+        {
+          "name": "maxPriceMinor",
+          "value": "200",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ]
+    },
+    {
+      "_id": "9ae0787f-9b99-4951-af4e-5619e3d269b1",
+      "colId": "d4de8bb9-1383-42b3-bf60-5948867e5eaa",
+      "containerId": "",
+      "name": "15  Reject oversized page  [400]",
+      "url": "{{baseUrl}}/api/v1/events?limit=51",
+      "method": "GET",
+      "sortNum": 150000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "limit",
+          "value": "51",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ]
+    },
+    {
+      "_id": "9faa0cff-6cdb-45e5-b1d1-ef7a03561594",
+      "colId": "d4de8bb9-1383-42b3-bf60-5948867e5eaa",
+      "containerId": "",
+      "name": "16  Draft stays private  [200]",
+      "url": "{{baseUrl}}/api/v1/events?q=Central%20Preview",
+      "method": "GET",
+      "sortNum": 160000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "q",
+          "value": "Central%20Preview",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "77cbf148-5832-4851-9986-01c612e3c367",
+      "colId": "d4de8bb9-1383-42b3-bf60-5948867e5eaa",
+      "containerId": "",
+      "name": "17  Public details  [200]",
+      "url": "{{baseUrl}}/api/v1/events/{{eventId}}",
+      "method": "GET",
+      "sortNum": 170000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "395ca8a8-93d2-454b-8b64-a6f85c83fb7d",
+      "colId": "d4de8bb9-1383-42b3-bf60-5948867e5eaa",
+      "containerId": "",
+      "name": "18  Favorites require login  [401]",
+      "url": "{{baseUrl}}/api/v1/me/favorites",
+      "method": "GET",
+      "sortNum": 180000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "401"
+        }
+      ]
+    },
+    {
+      "_id": "ea1811d6-fb81-40a0-bf9d-d0242ef2926f",
+      "colId": "d4de8bb9-1383-42b3-bf60-5948867e5eaa",
+      "containerId": "",
+      "name": "19  Copy csrfToken  [200]",
+      "url": "{{baseUrl}}/api/v1/csrf",
+      "method": "GET",
+      "sortNum": 190000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "110a1f9c-3e74-4dc8-94c1-f4e06db1fac4",
+      "colId": "d4de8bb9-1383-42b3-bf60-5948867e5eaa",
+      "containerId": "",
+      "name": "20  Register a new fan  [201]",
+      "url": "{{baseUrl}}/api/v1/users",
+      "method": "POST",
+      "sortNum": 200000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"name\": \"Sam Fan\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "01186808-8f9f-439d-a2d4-24461d283332",
+      "colId": "d4de8bb9-1383-42b3-bf60-5948867e5eaa",
+      "containerId": "",
+      "name": "21  Sign in and replace csrfToken  [200]",
+      "url": "{{baseUrl}}/api/v1/sessions",
+      "method": "POST",
+      "sortNum": 210000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "f2e41e16-0b66-42ba-a536-06a9cebed07c",
+      "colId": "d4de8bb9-1383-42b3-bf60-5948867e5eaa",
+      "containerId": "",
+      "name": "22  Save the event and check worker  [200]",
+      "url": "{{baseUrl}}/api/v1/me/favorites/{{eventId}}",
+      "method": "PUT",
+      "sortNum": 220000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "75a0429d-82e2-4f8b-b6e3-c50979201932",
+      "colId": "d4de8bb9-1383-42b3-bf60-5948867e5eaa",
+      "containerId": "",
+      "name": "23  Save again without duplicating  [200]",
+      "url": "{{baseUrl}}/api/v1/me/favorites/{{eventId}}",
+      "method": "PUT",
+      "sortNum": 230000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "73715e1c-bb7b-4bc0-bea4-cc072e2104fb",
+      "colId": "d4de8bb9-1383-42b3-bf60-5948867e5eaa",
+      "containerId": "",
+      "name": "24  My favorites  [200]",
+      "url": "{{baseUrl}}/api/v1/me/favorites",
+      "method": "GET",
+      "sortNum": 240000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "ff802009-4152-45e4-b0bc-2887e50186ae",
+      "colId": "d4de8bb9-1383-42b3-bf60-5948867e5eaa",
+      "containerId": "",
+      "name": "25  Remove favorite  [200]",
+      "url": "{{baseUrl}}/api/v1/me/favorites/{{eventId}}",
+      "method": "DELETE",
+      "sortNum": 250000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "1817f404-e221-4a41-a5c0-2d570a59b2d9",
+      "colId": "d4de8bb9-1383-42b3-bf60-5948867e5eaa",
+      "containerId": "",
+      "name": "26  Verify empty list  [200]",
+      "url": "{{baseUrl}}/api/v1/me/favorites",
+      "method": "GET",
+      "sortNum": 260000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "6bbb763c-3f7e-4de8-8093-c26207f5369d",
+      "colId": "d4de8bb9-1383-42b3-bf60-5948867e5eaa",
+      "containerId": "",
+      "name": "27  Sign out  [204]",
+      "url": "{{baseUrl}}/api/v1/sessions/current",
+      "method": "DELETE",
+      "sortNum": 270000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "204"
+        }
+      ]
+    },
+    {
+      "_id": "4944786a-1ec7-41de-9fe4-111613b58137",
+      "colId": "d4de8bb9-1383-42b3-bf60-5948867e5eaa",
+      "containerId": "",
+      "name": "28  Search still works after logout  [200]",
+      "url": "{{baseUrl}}/api/v1/events?q=Afterglow&host=Daylight",
+      "method": "GET",
+      "sortNum": 280000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "q",
+          "value": "Afterglow",
+          "isPath": false
+        },
+        {
+          "name": "host",
+          "value": "Daylight",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    }
+  ]
+}

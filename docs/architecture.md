@@ -19,7 +19,7 @@ Keep a public response identical for every visitor who shares its cache key. Inc
 1. A member of the organization signs in. The API checks their permission for that organization and validates the venue, time zone, currency and seating plan.
 2. Catalog creates a draft event and scheduled performances. Booking builds a unique set of inventory rows for each performance from a versioned seat map. Large imports can run as jobs. Publish only after checking seat counts and prices.
 3. Commit publication and an outbox row in the same PostgreSQL transaction. An outbox is a durable record of work that must follow a committed change.
-4. A worker builds public documents and updates search. Use separate delivery records per destination so one failed index update can retry independently. Ignore older versions, including updates arriving after an unpublish. Purge affected cache keys and monitor the oldest undelivered change.
+4. The [Phase 5 worker](discovery.md) builds public documents and updates search. Use separate delivery records per destination so one failed index update can retry independently. Ignore older versions, including updates arriving after an unpublish. Purge affected cache keys and monitor the oldest undelivered change.
 5. The host sees the committed change immediately in their dashboard. Public discovery may lag. Show indexing status and keep a direct link to the listing.
 
 ### One event can have many performances
@@ -47,7 +47,7 @@ Store instants in UTC and the venue's IANA time zone separately. Filter a local 
 | `identity` | Users, verified contacts, password hashes, sessions, refresh families, reset tokens, profiles, interests, roles | One account can be a buyer and staff member. Keep personal fields private by default. Collect age only where needed. |
 | `hosts` | Organizations, members, assigned roles, host profiles and media references | A host can be an individual or a company. Scope each staff action to a specific organization. |
 | `catalog` | Events, talent, locations, venues, halls, seat maps, performances, price tiers, sale windows | One event belongs to a host. A performance references the event and a venue plan. Store media IDs and editorial metadata with the listing. |
-| `discovery` | Public event summaries, searchable performance records, trending aggregates and recommendation lists | Only published fields enter the public index. Use one document per performance for city, date and price filters so all conditions match the same showtime. Group by event when needed. |
+| `discovery` | Public event summaries, searchable performance records, trending aggregates and recommendation lists | Only published fields enter the public index. Phase 5 uses an event document with nested performances. Match city, local date and price inside one nested performance and page through distinct events. |
 | `engagement` | Favorites, moderated event and host reviews, permitted activity events | Unique favorite per user and event. Recompute ratings from approved reviews. Separate anonymous analytics from account data. |
 | `booking` | Performance seats, holds, hold items, orders, order items, tickets, request keys | One current inventory row per performance and seat. An order belongs to the authenticated buyer. Preserve the accepted item prices. |
 | `payments` | Payment attempts, provider event inbox, refunds, ledger entries and payouts | A payment belongs to an order. Use integer minor units and currency codes. Derive payment history from entries. Avoid storing card details. |

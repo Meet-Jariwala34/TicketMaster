@@ -49,14 +49,14 @@ export async function migrate(db) {
   });
 }
 
-export async function grantRuntime(db, name) {
+export async function grantRuntime(db, name, worker = false) {
   if (!/^[a-z][a-z0-9_]{0,62}$/.test(name ?? '') || name === 'public') throw Error('Invalid DB_RUNTIME_ROLE');
   await transaction(db, async () => {
     const { rows } = await db.query(`SELECT 1 FROM pg_roles r WHERE r.rolname = $1
       AND NOT (r.rolsuper OR r.rolbypassrls OR r.rolcreaterole OR r.rolcreatedb)
       AND NOT pg_has_role(r.oid, (SELECT nspowner FROM pg_namespace WHERE nspname='ticketing'), 'MEMBER')`, [name]);
     if (!rows.length) throw Error('Expected an existing unprivileged role separate from the schema owner');
-    await db.query((await read('runtime-grants.sql')).replaceAll(':runtime', '"' + name + '"'));
+    await db.query((await read(worker ? 'search-grants.sql' : 'runtime-grants.sql')).replaceAll(':runtime', '"' + name + '"'));
   });
 }
 
@@ -76,6 +76,7 @@ async function main() {
   try {
     if (action === 'migrate') console.log('Applied migrations', await migrate(db));
     else if (action === 'grant') await grantRuntime(db, process.env.DB_RUNTIME_ROLE);
+    else if (action === "grant-search") await grantRuntime(db,process.env.DB_SEARCH_ROLE,true);
     else if (action === 'seed') {
       const {rows:[{name}]} = await db.query('SELECT current_database() AS name');
       if (!name.endsWith('_dev') && !name.endsWith('_test')) throw Error('Use a database ending in _dev or _test for demo data');

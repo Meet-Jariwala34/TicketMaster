@@ -1,5 +1,9 @@
 {
   "name": "@ticketing/worker",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "@ticketing/discovery": "*",
+    "pg": "8.23.1"
+  }
 }

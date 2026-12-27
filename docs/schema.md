@@ -369,6 +369,7 @@ CREATE UNIQUE INDEX performances_id_map_id_key ON ticketing.performances USING b
 CREATE INDEX performances_map_time ON ticketing.performances USING btree (map_id, starts_at);
 CREATE INDEX performances_on_sale ON ticketing.performances USING btree (starts_at, id) WHERE (status = 'on_sale'::text);
 CREATE UNIQUE INDEX performances_pkey ON ticketing.performances USING btree (id);
+CREATE INDEX upcoming_public_shows ON ticketing.performances USING btree (starts_at, event_id) WHERE (status = ANY (ARRAY['on_sale'::text, 'paused'::text]));
 ```
 
 ### price_tiers
@@ -405,6 +406,7 @@ Forced row-level security.
 ```sql
 CREATE INDEX favorites_page ON ticketing.favorites USING btree (user_id, created_at DESC, event_id DESC);
 CREATE UNIQUE INDEX favorites_pkey ON ticketing.favorites USING btree (user_id, event_id);
+CREATE INDEX recent_favorites ON ticketing.favorites USING btree (event_id, created_at DESC);
 ```
 
 ### reviews

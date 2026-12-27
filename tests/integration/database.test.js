@@ -27,7 +27,7 @@ before(async () => {
   pool = new pg.Pool({ connectionString: url.href, max: 16, connectionTimeoutMillis: 10000 });
   owner = await pool.connect();
   assert.equal((await owner.query('SELECT current_database() AS db')).rows[0].db,name);
-  assert.equal((await migrate(owner)).length,10);
+  assert.equal((await migrate(owner)).length,11);
   await grantRuntime(owner,role);
   await owner.query('SET search_path=ticketing,pg_catalog');
   await seed(owner);
@@ -287,6 +287,13 @@ test('Host studio with the restricted API role', async t => {
   const url = new URL(process.env.TEST_DATABASE_URL);
   url.pathname = '/' + name;
   await checkHosts(t, owner, role, url.href);
+});
+
+test('Phase 5 public discovery and isolated search worker',async t=>{
+  const {checkDiscovery}=await import('./discovery.js');
+  const url=new URL(process.env.TEST_DATABASE_URL);
+  url.pathname='/'+name;
+  await checkDiscovery(t,owner,role,url.href);
 });
 
 test('migration replay stops if an applied checksum has changed',async () => {
