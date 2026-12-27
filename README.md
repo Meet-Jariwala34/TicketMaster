@@ -1,0 +1,131 @@
+# Ticketing · Project structure
+
+**Stage 1 · Folder scaffold and architecture proposal.** This repository contains private npm workspaces, folder placeholders and design notes. Application code, dependencies, database migrations and deployments come later. The examples below name future files.
+
+Start with **one repository, one React application, one Express API and one background worker**. This is a modular monolith. Server modules share a release and can coordinate through local function calls. A seat hold needs a short database transaction. A poster upload, search update or email can finish independently.
+
+## Folder tree
+
+Braces group sibling folders. Each folder under `apps/`, `modules/` and `packages/` has a private `package.json`. Empty folders use `.gitkeep` so the structure survives a Git checkout.
+
+```text
+ticketing/
+├── apps/                               Processes to build and run
+│   ├── web/src/                         React, React Router, Vite and Tailwind CSS
+│   │   ├── app/                         Router, providers, layouts and error boundaries
+│   │   ├── routes/{public,buyer,host,admin}/
+│   │   ├── features/
+│   │   │   ├── auth/                    Sign-in, sign-up and reset
+│   │   │   ├── discovery/               Search, filters and trending lists
+│   │   │   ├── event-details/           Reviews, lineup, venues and showtimes
+│   │   │   ├── seat-picker/             Seat map and accessible seat list
+│   │   │   ├── checkout/                Hold timer, quote and payment status
+│   │   │   ├── my-tickets/              Orders and issued tickets
+│   │   │   ├── host-studio/             Event editor, show scheduling and sales
+│   │   │   └── admin/                   Moderation, support and reporting
+│   │   └── lib/                         HTTP client, query cache and browser helpers
+│   ├── api/src/                         Node.js and Express
+│   │   ├── middleware/                  Sessions, CSRF, request limits and errors
+│   │   └── routes/{browse,auth,commerce,management,webhooks}/
+│   └── worker/src/
+│       ├── jobs/                        Search indexing, notifications and payment recovery
+│       └── schedules/                   Expiry sweeps, reconciliation and recurring work
+├── modules/                            Business rules shared by API and worker
+│   ├── identity/                        Accounts, credentials, sessions and permissions
+│   ├── hosts/                           Organizations, profiles and staff membership
+│   ├── catalog/                         Events, venues, performances and pricing
+│   ├── discovery/                       Search, public event views and recommendations
+│   ├── engagement/                      Reviews, favorites and activity records
+│   ├── booking/                         Inventory, holds, orders and ticket issuance
+│   ├── payments/                        Payment attempts, webhooks, ledger and refunds
+│   └── admin/                           Audited actions, tasks, promotions and reports
+├── packages/                           Shared tools with narrow responsibilities
+│   ├── contracts/{http,messages}/        Request, response and job schemas
+│   ├── ui/{components,tokens}/           Accessible components, colors and spacing
+│   └── platform/{config,postgres,redis,queue,telemetry}/
+├── db/                                 Versioned database definitions
+│   ├── postgres/{migrations,seeds}/      Tables, constraints, indexes, RLS and fixtures
+│   ├── mongodb/                         Event and recommendation document indexes
+│   ├── elasticsearch/                    Mappings, analyzers and index aliases
+│   └── cassandra/                        Activity tables, retention and partition keys
+├── infra/
+│   ├── local/                           Local development services
+│   ├── gateway/                         TLS, rate limits, routing and load balancing
+│   ├── deploy/{base,staging,production}/
+│   ├── monitoring/                      Dashboards, alerts and uptime checks
+│   └── backups/                         Backup policy, restore jobs and drills
+├── tests/
+│   ├── {contracts,integration,e2e,load}/
+│   └── README.md                        Acceptance checks by feature number
+├── docs/{architecture.md,booking.md,features.md}
+├── .github/workflows/                  Build, test, release and rollback automation
+├── .env.example                        Server variable names, with no secrets
+├── .gitignore
+├── package.json                         npm workspace root
+└── README.md
+```
+
+## Why split the code this way?
+
+| Decision | Benefit | Cost or boundary |
+| --- | --- | --- |
+| One npm workspace repository, JavaScript ES modules, Node.js 24 LTS as the starting runtime | A single change can update a request schema, its handler, the React form and their tests. npm comes with Node. | Keep packages private. Use import checks in CI so the browser cannot pull in payment code or secrets. |
+| Three runnable apps | The web build can go to a CDN. API instances take short requests. Workers can retry slow jobs without keeping a browser waiting. | Jobs can arrive more than once. Make each effect safe to repeat. |
+| Eight server modules in one initial backend | A seat and its order can change together in one PostgreSQL transaction. Each team can find the rules for its feature. | Keep table writes inside the owning module. Cross-module workflows call public functions and pass one transaction. |
+| Routes and features in React | A route decides which screen to show. Features can appear on several screens, for example the event card on search and favorites. | Route-level authorization improves the interface. The API must check the same permission independently. |
+| Separate contracts, UI and platform libraries | The client and API can agree on field names, the UI can share focus states, and all server processes can reuse connection limits. | Only browser-safe HTTP contracts and UI belong in the web bundle. Each database query belongs with its business module. |
+| Versioned database and infrastructure folders | Review a new query beside its index, permissions, migration and deployment settings. Reuse base configuration in staging and production. | Keep actual data, database dumps and credentials outside the repo. |
+| Local unit tests and shared test suites | Put small rule tests beside the rule. Use the top-level suites when several modules, a real database or a browser must work together. | A mocked repository cannot demonstrate that concurrent buyers compete safely. |
+
+## Why these libraries?
+
+- **React, React Router and Vite** let us reuse event components while loading the host editor and admin tools only on their routes. Add server rendering or prerendering for public event URLs if search indexing and link previews require it.
+- **Tailwind CSS** uses the tokens in `packages/ui` for mobile layouts, dark mode, contrast and focus styles. This keeps the buyer checkout and host editor consistent.
+- **TanStack Query** shares pending reads between components, cancels obsolete searches and can undo a failed favorite action. Keep selected seats in the UI and confirmed holds on the server.
+- **Node.js and Express** support the requested JavaScript stack and handle many simultaneous I/O requests. Keep route handlers short and limit expensive work such as image decoding and concurrent password hashes to preserve response times.
+- **Zod and node-postgres (pg)** let the API validate runtime inputs, bind SQL parameters and explicitly control the transaction and row locks used during checkout. Pin a single pool client for the entire transaction.
+
+## Where code goes inside a module
+
+Every module has three folders. Add files when a use case needs them. The proposed booking module illustrates the first seat reservation.
+
+```text
+modules/booking/
+├── domain/
+│   ├── hold.js                         Allowed state changes, expiry and quantity rules
+│   └── hold.test.js                    Unit tests for those rules
+├── use-cases/
+│   ├── create-hold.js                  All-or-nothing transaction and replay behavior
+│   └── confirm-order.js                Checks payment and ownership before issuing
+├── adapters/
+│   └── postgres-inventory.js           Parameterized SQL, row locks and mapping
+├── index.js                            Public functions used by other workspaces
+└── package.json
+```
+
+- **Domain** holds plain JavaScript rules. Pass the observed database time into expiry checks so tests can control it.
+- **Use cases** decide what must happen together. They call the database or payment interfaces supplied by the app.
+- **Adapters** translate those calls into SQL, search queries or provider SDK operations. Put a Cloudinary adapter in `catalog` and a provider adapter in `payments`. Promote only genuinely shared client setup to `platform`.
+- **Entrypoints** wire the pieces together. Express handles the HTTP exchange. A worker receives a job and invokes the same use case. Neither entrypoint should reproduce the state machine.
+
+For example, `apps/web/src/features/seat-picker/` sends a request described in `packages/contracts/http/`. A handler under `apps/api/src/routes/commerce/` validates it and passes the signed-in buyer to `modules/booking/use-cases/create-hold.js`. The inventory adapter locks rows defined by `db/postgres/migrations/`. Test the whole path from `tests/integration/`.
+
+## First screen and first release
+
+On a phone, show a location selector and date filters above event cards. Keep filters in the URL. A detail page groups performances by venue and local start time. Let visitors inspect seats before signing in. Preserve their selection across sign-in and recheck it on return. Start the countdown only when the server confirms a hold. Keep the total and checkout action visible without obscuring keyboard focus. Distinguish available, selected and taken seats by label and shape as well as color.
+
+Build in this order. Each step has a concrete test.
+
+1. **Publish and browse.** A host publishes one event with two performances. A guest can find it by city and date. Another host cannot edit it.
+2. **Reserve.** Two signed-in users race for the same seat. Exactly one obtains it. The same seat at the second performance remains available.
+3. **Pay and issue.** Use a payment sandbox. Retry checkout, replay a webhook, then test a late charge. Check for one order, one valid ticket per sold seat and a verifiable refund path.
+4. **Operate.** Exercise host reports, admin audit, alerts, restores and rollback in staging. Test a popular release separately from everyday traffic before splitting any deployment.
+
+## Detailed design
+
+- [Architecture, data model, APIs and capacity estimates](docs/architecture.md)
+- [Booking transactions, payment failures and concurrency tests](docs/booking.md)
+- [All 70 requested features by number, folder and reason](docs/features.md)
+- [An acceptance check for each feature](tests/README.md)
+
+To inspect the workspace names with Node and npm installed, run `npm pkg get name --workspaces` from this directory. There is no start script at this stage.

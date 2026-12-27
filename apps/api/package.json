@@ -1,0 +1,5 @@
+{
+  "name": "@ticketing/api",
+  "private": true,
+  "type": "module"
+}

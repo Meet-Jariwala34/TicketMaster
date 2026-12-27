@@ -1,0 +1,5 @@
+{
+  "name": "@ticketing/web",
+  "private": true,
+  "type": "module"
+}

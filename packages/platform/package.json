@@ -1,0 +1,5 @@
+{
+  "name": "@ticketing/platform",
+  "private": true,
+  "type": "module"
+}

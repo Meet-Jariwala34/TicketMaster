@@ -1,0 +1,13 @@
+{
+  "name": "ticketing",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "modules/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  }
+}
