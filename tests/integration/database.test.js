@@ -27,7 +27,7 @@ before(async () => {
   pool = new pg.Pool({ connectionString: url.href, max: 16, connectionTimeoutMillis: 10000 });
   owner = await pool.connect();
   assert.equal((await owner.query('SELECT current_database() AS db')).rows[0].db,name);
-  assert.equal((await migrate(owner)).length,14);
+  assert.equal((await migrate(owner)).length,15);
   await grantRuntime(owner,role);
   await owner.query('SET search_path=ticketing,pg_catalog');
   await seed(owner);
@@ -315,6 +315,13 @@ test('Phase 8 administration, session elevation and reporting',async t=>{
   const url=new URL(process.env.TEST_DATABASE_URL);
   url.pathname='/'+name;
   await checkAdmin(t,owner,role,url.href);
+});
+
+test('Phase 8.5 host reporting and booking privacy',async t=>{
+  const {checkStudio}=await import('./studio.js');
+  const url=new URL(process.env.TEST_DATABASE_URL);
+  url.pathname='/'+name;
+  await checkStudio(t,owner,role,url.href);
 });
 
 test('migration replay stops if an applied checksum has changed',async () => {

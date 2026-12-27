@@ -40,6 +40,8 @@
     "test:payments": "node --env-file-if-exists=.env --test --test-name-pattern=\"Phase 7\" tests/integration/database.test.js",
     "setup:admin": "npm run setup:payments",
     "admin:grant": "node --env-file-if-exists=.env infra/local/grant-admin.js",
-    "test:admin": "node --env-file-if-exists=.env --test --test-name-pattern=\"Phase 8\" tests/integration/database.test.js"
+    "test:admin": "node --env-file-if-exists=.env --test --test-name-pattern=\"Phase 8\" tests/integration/database.test.js",
+    "setup:host": "npm run setup:payments",
+    "test:host": "node --env-file-if-exists=.env --test --test-name-pattern=\"Phase 8.5|Host studio\" tests/integration/database.test.js"
   }
 }

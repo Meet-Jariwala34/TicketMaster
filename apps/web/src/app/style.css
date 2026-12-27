@@ -76,3 +76,11 @@ footer {font-size:14px;text-align:center;padding:28px 0 40px}
   .sort {padding-left:5px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}.card:hover{transform:none}}
+.host-link {font-weight:750;font-size:14px;color:var(--accent)}
+.host-link:hover {text-decoration:underline}
+@media(max-width:460px){
+  header .wrap:has(.host-link) {width:95%;gap:5px}
+  header .wrap:has(.host-link) .brand {font-size:17px;gap:3px}
+  header .wrap:has(.host-link) .gap-4 {gap:6px}
+  .host-link {font-size:12px}
+}

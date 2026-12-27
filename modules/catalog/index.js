@@ -57,7 +57,9 @@ export async function managedEvent(db, hostId, eventId) {
   const { rows } = await db.query(`
     SELECT ${eventFields}, e.version::int, ARRAY(
       SELECT to_jsonb(show) FROM (
-        SELECT ${showFields} FROM performances p WHERE p.event_id=e.id AND p.status<>'cancelled'
+        SELECT ${showFields},v.name AS venue,room.name AS hall,v.time_zone AS "timeZone"
+        FROM performances p JOIN seat_maps plan ON plan.id=p.map_id JOIN halls room ON room.id=plan.hall_id
+        JOIN venues v ON v.id=room.venue_id WHERE p.event_id=e.id AND p.status<>'cancelled'
         ORDER BY p.starts_at,p.id LIMIT 50
       ) show
     ) AS performances
@@ -107,4 +109,17 @@ export async function seats(db, performanceId, { cursor, limit, section }) {
     FROM public_performances p WHERE p.id=$1`, [performanceId, cursor, section, limit+1]);
   if (!show) return undefined;
   return { ...page(show.items, limit), priceVersion:show.price_version };
+}
+
+// Only fetch row geometry when the host opens an existing hall.
+export async function planRows(db,hostId,mapId) {
+  const {rows}=await db.query(`
+    SELECT s.section,s.row_label AS label,count(*)::int AS count,
+      coalesce(array_agg(s.seat_label ORDER BY s.seat_label) FILTER (WHERE s.accessible),'{}') AS accessible
+    FROM seats s JOIN seat_maps m ON m.id=s.map_id JOIN halls h ON h.id=m.hall_id
+    JOIN venues v ON v.id=h.venue_id JOIN hosts org ON org.id=v.host_id
+    JOIN host_members hm ON hm.host_id=org.id AND hm.user_id=actor_id()
+    WHERE s.map_id=$2 AND org.id=$1 AND org.status<>'suspended'
+    GROUP BY s.section,s.row_label ORDER BY s.section,s.row_label`,[hostId,mapId]);
+  return rows.length?{rows}:undefined;
 }

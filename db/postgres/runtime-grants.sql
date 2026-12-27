@@ -39,3 +39,5 @@ GRANT EXECUTE ON FUNCTION ticketing.begin_payment(uuid,text,text,bytea),
 REVOKE EXECUTE ON FUNCTION ticketing.admin_verify_host(uuid,text) FROM :runtime;
 GRANT EXECUTE ON FUNCTION ticketing.staff_request(bytea,text,jsonb),
   ticketing.host_sales(uuid,jsonb) TO :runtime;
+GRANT EXECUTE ON FUNCTION ticketing.host_event_report(uuid,uuid),
+  ticketing.host_bookings(uuid,uuid,uuid,int) TO :runtime;

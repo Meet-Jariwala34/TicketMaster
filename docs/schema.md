@@ -763,6 +763,7 @@ Forced row-level security.
 - `FOREIGN KEY (payout_id) REFERENCES ticketing.payouts(id)`
 
 ```sql
+CREATE INDEX ledger_attempt_effects ON ticketing.ledger_entries USING btree (attempt_id) WHERE (attempt_id IS NOT NULL);
 CREATE INDEX ledger_by_host ON ticketing.ledger_entries USING btree (host_id, currency, created_at DESC, id DESC);
 CREATE UNIQUE INDEX ledger_entries_effect_key_key ON ticketing.ledger_entries USING btree (effect_key);
 CREATE UNIQUE INDEX ledger_entries_pkey ON ticketing.ledger_entries USING btree (id);

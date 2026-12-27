@@ -24,7 +24,7 @@ export function management(pool, auth) {
     windowMs: 60000, limit: 60, standardHeaders: 'draft-8', legacyHeaders: false,
     handler: () => { throw new Problem(429, 'RATE_LIMITED'); }
   });
-  for (const key of ['hostId', 'userId', 'venueId', 'eventId', 'performanceId']) {
+  for (const key of ['hostId', 'userId', 'venueId', 'mapId', 'eventId', 'performanceId']) {
     router.param(key, (req, res, next, value) => {
       parse(schema.id, value);
       next();
@@ -57,6 +57,12 @@ export function management(pool, auth) {
   router.get('/performances/:performanceId/seats', handle((db, p, req) =>
     catalog.seats(db, p.performanceId, parse(schema.seatList, req.query))));
 
+  router.get('/hosts/:hostId/overview', session, handle((db,p) => hosts.overview(db,p.hostId)));
+  router.get('/hosts/:hostId/events/:eventId/report', session, handle((db,p) =>
+    hosts.eventReport(db,p.hostId,p.eventId)));
+  router.get('/hosts/:hostId/performances/:performanceId/bookings', session, handle((db,p,req) =>
+    hosts.bookings(db,p.hostId,p.performanceId,page(req))));
+
   router.get('/me/hosts', session, handle((db, p, req) => hosts.myHosts(db, page(req))));
   router.get('/hosts/:hostId', session, handle((db, p) => hosts.myHost(db, p.hostId)));
   router.post('/hosts', writes, session, handle((db, p, req) =>
@@ -69,6 +75,8 @@ export function management(pool, auth) {
   router.delete('/hosts/:hostId/members/:userId', writes, session, handle((db, p) =>
     hosts.setRole(db, p.hostId, p.userId, null), 204));
 
+  router.get('/hosts/:hostId/maps/:mapId', session, handle((db,p) =>
+    catalog.planRows(db,p.hostId,p.mapId)));
   router.get('/hosts/:hostId/venues', session, memberList(catalog.venues));
   router.post('/hosts/:hostId/venues', writes, session, handle((db, p, req) =>
     catalog.createVenue(db, p.hostId, parse(schema.venue, req.body)), 201));

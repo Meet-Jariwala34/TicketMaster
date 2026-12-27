@@ -69,7 +69,7 @@ function Discover() {
     <header><div className="wrap flex items-center justify-between">
       <a className="brand" href="./"><Ticket className="-rotate-12" size={32}/>TicketMaster</a>
       <div className="flex items-center gap-4">
-        <span className="local">Local preview</span>
+        <a href="?host=1" className="host-link">Become a host</a>
         <button className="mode" aria-label={dark?'Light mode':'Dark mode'} onClick={()=>toggle(!dark)}>{dark?<Sun/>:<Moon/>}</button>
       </div>
     </div></header>
@@ -116,12 +116,15 @@ class Boundary extends React.Component {
   static getDerivedStateFromError() { return {failed:true}; }
   render() { return this.state.failed ? <p className="empty">Unable to show these events. <a href="./">Restart search</a></p> : this.props.children; }
 }
+const Studio = React.lazy(()=>import('../features/host/Studio'));
+const hosting = new URLSearchParams(location.search).get('host')==='1';
 const Admin = React.lazy(()=>import('../features/admin/Admin'));
 const staff = new URLSearchParams(location.search).get('admin')==='1';
 const Booking = React.lazy(()=>import('../features/seat-picker/Booking'));
 const eventId = new URLSearchParams(location.search).get('event');
 createRoot(document.getElementById('root')).render(<Boundary>
-  {staff ? <React.Suspense fallback={<p className="empty text-center">Opening workspace…</p>}><Admin/></React.Suspense> :
+  {hosting ? <React.Suspense fallback={<p className="empty text-center">Opening host studio…</p>}><Studio/></React.Suspense> :
+  staff ? <React.Suspense fallback={<p className="empty text-center">Opening workspace…</p>}><Admin/></React.Suspense> :
   eventId ? <React.Suspense fallback={<p className="empty text-center">Loading seats…</p>}>
     <Booking eventId={eventId}/>
   </React.Suspense> : <Discover/>}

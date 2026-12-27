@@ -29,3 +29,25 @@ export async function members(db, hostId, { cursor, limit }) {
   const { rows } = await db.query('SELECT * FROM list_members($1,$2,$3)', [hostId, cursor, limit+1]);
   return page(rows, limit, 'userId');
 }
+
+export const eventReport = (db, hostId, eventId) =>
+  command(db, 'SELECT host_event_report($1,$2) AS result', [hostId, eventId]);
+
+export async function bookings(db, hostId, performanceId, {cursor,limit}) {
+  const {rows} = await db.query('SELECT * FROM host_bookings($1,$2,$3,$4)',
+    [hostId,performanceId,cursor,limit+1]);
+  return page(rows,limit);
+}
+
+export async function overview(db, hostId) {
+  const host = await myHost(db,hostId);
+  if (!host || host.status==='suspended') return undefined;
+  const {rows:[totals]} = await db.query(`
+    SELECT count(*) FILTER (WHERE status='draft')::int drafts,
+      count(*) FILTER (WHERE status='published')::int published,
+      (SELECT count(*)::int FROM venues WHERE host_id=$1) venues
+    FROM events WHERE host_id=$1 AND EXISTS (
+      SELECT FROM host_members WHERE host_id=$1 AND user_id=actor_id()
+    )`,[hostId]);
+  return totals;
+}

@@ -1,0 +1,386 @@
+{
+  "client": "Thunder Client",
+  "collectionName": "TicketMaster Phase 8.5 Host studio",
+  "collectionId": "85d100ae-93de-4adf-9d42-000000000100",
+  "dateExported": "2026-12-27T00:00:00.000Z",
+  "version": "1.2",
+  "folders": [],
+  "requests": [
+    {
+      "_id": "85d100ae-93de-4adf-9d42-000000000001",
+      "colId": "85d100ae-93de-4adf-9d42-000000000100",
+      "containerId": "",
+      "name": "01  Guest denied  [401]",
+      "url": "{{baseUrl}}/api/v1/me/hosts",
+      "method": "GET",
+      "sortNum": 10000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "401"
+        }
+      ]
+    },
+    {
+      "_id": "85d100ae-93de-4adf-9d42-000000000002",
+      "colId": "85d100ae-93de-4adf-9d42-000000000100",
+      "containerId": "",
+      "name": "02  Save csrfToken  [200]",
+      "url": "{{baseUrl}}/api/v1/csrf",
+      "method": "GET",
+      "sortNum": 20000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "85d100ae-93de-4adf-9d42-000000000003",
+      "colId": "85d100ae-93de-4adf-9d42-000000000100",
+      "containerId": "",
+      "name": "03  Sign in as the browser host and replace csrfToken  [200]",
+      "url": "{{baseUrl}}/api/v1/sessions",
+      "method": "POST",
+      "sortNum": 30000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "85d100ae-93de-4adf-9d42-000000000004",
+      "colId": "85d100ae-93de-4adf-9d42-000000000100",
+      "containerId": "",
+      "name": "04  Copy your hostId  [200]",
+      "url": "{{baseUrl}}/api/v1/me/hosts",
+      "method": "GET",
+      "sortNum": 40000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "85d100ae-93de-4adf-9d42-000000000005",
+      "colId": "85d100ae-93de-4adf-9d42-000000000100",
+      "containerId": "",
+      "name": "05  Check verification and membership  [200]",
+      "url": "{{baseUrl}}/api/v1/hosts/{{hostId}}",
+      "method": "GET",
+      "sortNum": 50000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "85d100ae-93de-4adf-9d42-000000000006",
+      "colId": "85d100ae-93de-4adf-9d42-000000000100",
+      "containerId": "",
+      "name": "06  Count venues and events  [200]",
+      "url": "{{baseUrl}}/api/v1/hosts/{{hostId}}/overview",
+      "method": "GET",
+      "sortNum": 60000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "85d100ae-93de-4adf-9d42-000000000007",
+      "colId": "85d100ae-93de-4adf-9d42-000000000100",
+      "containerId": "",
+      "name": "07  Check hall sections  [200]",
+      "url": "{{baseUrl}}/api/v1/hosts/{{hostId}}/venues",
+      "method": "GET",
+      "sortNum": 70000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "85d100ae-93de-4adf-9d42-000000000008",
+      "colId": "85d100ae-93de-4adf-9d42-000000000100",
+      "containerId": "",
+      "name": "08  Copy eventId  [200]",
+      "url": "{{baseUrl}}/api/v1/hosts/{{hostId}}/events",
+      "method": "GET",
+      "sortNum": 80000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "85d100ae-93de-4adf-9d42-000000000009",
+      "colId": "85d100ae-93de-4adf-9d42-000000000100",
+      "containerId": "",
+      "name": "09  Copy performanceId  [200]",
+      "url": "{{baseUrl}}/api/v1/hosts/{{hostId}}/events/{{eventId}}",
+      "method": "GET",
+      "sortNum": 90000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "85d100ae-93de-4adf-9d42-000000000010",
+      "colId": "85d100ae-93de-4adf-9d42-000000000100",
+      "containerId": "",
+      "name": "10  Check event occupancy and net sales  [200]",
+      "url": "{{baseUrl}}/api/v1/hosts/{{hostId}}/events/{{eventId}}/report",
+      "method": "GET",
+      "sortNum": 100000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "85d100ae-93de-4adf-9d42-000000000011",
+      "colId": "85d100ae-93de-4adf-9d42-000000000100",
+      "containerId": "",
+      "name": "11  Inspect completed bookings  [200]",
+      "url": "{{baseUrl}}/api/v1/hosts/{{hostId}}/performances/{{performanceId}}/bookings?limit=10",
+      "method": "GET",
+      "sortNum": 110000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "85d100ae-93de-4adf-9d42-000000000012",
+      "colId": "85d100ae-93de-4adf-9d42-000000000100",
+      "containerId": "",
+      "name": "12  Reject unbounded page  [400]",
+      "url": "{{baseUrl}}/api/v1/hosts/{{hostId}}/performances/{{performanceId}}/bookings?limit=999",
+      "method": "GET",
+      "sortNum": 120000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ]
+    },
+    {
+      "_id": "85d100ae-93de-4adf-9d42-000000000013",
+      "colId": "85d100ae-93de-4adf-9d42-000000000100",
+      "containerId": "",
+      "name": "13  Inspect host ledger  [200]",
+      "url": "{{baseUrl}}/api/v1/hosts/{{hostId}}/sales?currency=INR&from={{day}}&to={{day}}",
+      "method": "GET",
+      "sortNum": 130000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "85d100ae-93de-4adf-9d42-000000000014",
+      "colId": "85d100ae-93de-4adf-9d42-000000000100",
+      "containerId": "",
+      "name": "14  Owner team list  [200]",
+      "url": "{{baseUrl}}/api/v1/hosts/{{hostId}}/members",
+      "method": "GET",
+      "sortNum": 140000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "85d100ae-93de-4adf-9d42-000000000015",
+      "colId": "85d100ae-93de-4adf-9d42-000000000100",
+      "containerId": "",
+      "name": "15  Sign out  [204]",
+      "url": "{{baseUrl}}/api/v1/sessions/current",
+      "method": "DELETE",
+      "sortNum": 150000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "204"
+        }
+      ]
+    },
+    {
+      "_id": "85d100ae-93de-4adf-9d42-000000000016",
+      "colId": "85d100ae-93de-4adf-9d42-000000000100",
+      "containerId": "",
+      "name": "16  Report protected after sign-out  [401]",
+      "url": "{{baseUrl}}/api/v1/hosts/{{hostId}}/events/{{eventId}}/report",
+      "method": "GET",
+      "sortNum": 160000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "401"
+        }
+      ]
+    },
+    {
+      "_id": "85d100ae-93de-4adf-9d42-000000000017",
+      "colId": "85d100ae-93de-4adf-9d42-000000000100",
+      "containerId": "",
+      "name": "17  Published listing still public  [200]",
+      "url": "{{baseUrl}}/api/v1/events/{{eventId}}",
+      "method": "GET",
+      "sortNum": 170000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,7 @@
-name: Admin review
+name: Admin and host review
 on:
   push:
-    branches: [phase-8/admin]
+    branches: [phase-8/admin, phase-8.5/host-portal]
   workflow_dispatch:
 
 permissions:
@@ -46,12 +46,15 @@ jobs:
           PGPASSWORD: ci_disposable_database
         run: |
           psql -h 127.0.0.1 -U ticketing_owner -d ticketing_dev -X -v ON_ERROR_STOP=1 -f db/postgres/inspect-admin.sql
+          psql -h 127.0.0.1 -U ticketing_owner -d ticketing_dev -X -v ON_ERROR_STOP=1 -f db/postgres/inspect-studio.sql
           npm run test:admin
       - name: Test staff flows in Chrome
         run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node --env-file=.env tests/e2e/admin.cjs
+      - name: Test host portal in Chrome
+        run: HOST_BROWSER=1 NODE_PATH="$RUNNER_TEMP/browser/node_modules" npm run test:host
       - uses: actions/upload-artifact@v4
         with:
           name: phase-8-screens
-          path: test-results/admin-*.png
+          path: test-results/*.png
           if-no-files-found: error
           retention-days: 14
