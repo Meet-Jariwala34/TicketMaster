@@ -153,6 +153,47 @@ export async function checkAdmin(t,db,role,url) {
     await admin('PATCH',path,200,{action:'resume',expectedVersion:paused.version,reason});
   });
 
+  await t.test('replay the exported Thunder Client walkthrough against Express',async()=>{
+    const {requests}=JSON.parse(await readFile(new URL('../thunder/phase8-collection.json',import.meta.url),'utf8'));
+    const {variables}=JSON.parse(await readFile(new URL('../thunder/phase8-local.json',import.meta.url),'utf8'));
+    const env=Object.fromEntries(variables.map(({name,value})=>[name,value]));
+    env.day=new Date().toISOString().slice(0,10);
+    env.password=randomUUID();
+    const expand=text=>text.replace(/\{\{(\w+)\}\}/g,(_,name)=>{
+      assert.ok(env[name],'Missing variable '+name);
+      return env[name];
+    });
+    const thunder=client(server,origin);
+    let feeId;
+    for (const [index,request] of requests.entries()) {
+      const step=index+1;
+      const url=expand(request.url).slice(env.baseUrl.length);
+      const status=Number(request.tests[0].value);
+      if (step===1) {
+        const ready=await fetch('http://127.0.0.1:'+server.address().port+url);
+        assert.equal(ready.status,status);
+        assert.equal((await ready.json()).status,'ready');
+        continue;
+      }
+      const headers=Object.fromEntries(request.headers.map(({name,value})=>[name.toLowerCase(),expand(value)]));
+      if (request.method!=='GET') assert.equal(headers['x-csrf-token'],env.csrfToken);
+      const result=await thunder.send(request.method,url.slice('/api/v1'.length),status,
+        request.body?JSON.parse(expand(request.body.raw)):undefined,headers);
+      if(result.csrfToken) env.csrfToken=result.csrfToken;
+      if(step===6) {
+        const {rows:[{id}]}=await db.query('SELECT id FROM users WHERE email=$1',[env.email]);
+        await db.query("INSERT INTO user_roles VALUES($1,'admin')",[id]);
+        await db.query('UPDATE sessions SET revoked_at=now() WHERE user_id=$1',[id]);
+      }
+      if(step===11) env.code=mail.get(env.email);
+      const variable=({16:'buyerId',19:'hostId',22:'eventId',25:'taskId'})[step];
+      if(variable) env[variable]=result.id;
+      if(step===28) feeId=result.id;
+      if(step===29) assert.equal(result.id,feeId);
+      if(step===32) assert.equal(result.totals.profit,'7500');
+    }
+  });
+
   await t.test('session rotation removes approval and expiry is enforced',async()=>{
     await admin('POST','/sessions/refresh',200,{});
     await admin('GET','/admin/tasks',403);

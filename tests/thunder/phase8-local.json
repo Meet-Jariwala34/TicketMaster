@@ -1,0 +1,65 @@
+{
+  "client": "Thunder Client",
+  "environmentName": "TicketMaster Phase 8 local",
+  "environmentId": "8f5100ae-93de-4adf-9d42-000000000100",
+  "dateExported": "2026-12-27T00:00:00.000Z",
+  "version": "1.0",
+  "variables": [
+    {
+      "name": "baseUrl",
+      "value": "http://127.0.0.1:8001"
+    },
+    {
+      "name": "email",
+      "value": "staff8@example.test"
+    },
+    {
+      "name": "password",
+      "value": ""
+    },
+    {
+      "name": "csrfToken",
+      "value": ""
+    },
+    {
+      "name": "code",
+      "value": ""
+    },
+    {
+      "name": "buyerEmail",
+      "value": "invited8@example.test"
+    },
+    {
+      "name": "buyerId",
+      "value": ""
+    },
+    {
+      "name": "hostId",
+      "value": ""
+    },
+    {
+      "name": "eventId",
+      "value": ""
+    },
+    {
+      "name": "taskId",
+      "value": ""
+    },
+    {
+      "name": "offerCode",
+      "value": "WEEKEND8"
+    },
+    {
+      "name": "day",
+      "value": ""
+    },
+    {
+      "name": "feeKey",
+      "value": "8f5100ae-93de-4adf-9d42-000000000300"
+    },
+    {
+      "name": "costKey",
+      "value": "8f5100ae-93de-4adf-9d42-000000000301"
+    }
+  ]
+}

@@ -1,0 +1,1158 @@
+{
+  "client": "Thunder Client",
+  "collectionName": "TicketMaster Phase 8",
+  "collectionId": "8f5100ae-93de-4adf-9d42-000000000101",
+  "dateExported": "2026-12-27T00:00:00.000Z",
+  "version": "1.2",
+  "folders": [],
+  "requests": [
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000001",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "01  Readiness  [200]",
+      "url": "{{baseUrl}}/health/ready",
+      "method": "GET",
+      "sortNum": 10000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000002",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "02  Guest denied  [401]",
+      "url": "{{baseUrl}}/api/v1/admin/users",
+      "method": "GET",
+      "sortNum": 20000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "401"
+        }
+      ]
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000003",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "03  Save csrfToken  [200]",
+      "url": "{{baseUrl}}/api/v1/csrf",
+      "method": "GET",
+      "sortNum": 30000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000004",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "04  Create test staff account as buyer  [201]",
+      "url": "{{baseUrl}}/api/v1/users",
+      "method": "POST",
+      "sortNum": 40000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"name\": \"Local Operator\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000005",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "05  Sign in and replace csrfToken  [200]",
+      "url": "{{baseUrl}}/api/v1/sessions",
+      "method": "POST",
+      "sortNum": 50000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000006",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "06  Buyer denied then run admin grant  [403]",
+      "url": "{{baseUrl}}/api/v1/admin/challenge",
+      "method": "POST",
+      "sortNum": 60000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "403"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{}",
+        "form": []
+      }
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000007",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "07  Previous login revoked  [401]",
+      "url": "{{baseUrl}}/api/v1/me",
+      "method": "GET",
+      "sortNum": 70000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "401"
+        }
+      ]
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000008",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "08  Sign in again and replace csrfToken  [200]",
+      "url": "{{baseUrl}}/api/v1/sessions",
+      "method": "POST",
+      "sortNum": 80000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000009",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "09  Check admin role  [200]",
+      "url": "{{baseUrl}}/api/v1/me",
+      "method": "GET",
+      "sortNum": 90000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000010",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "10  Role alone cannot read reports  [403]",
+      "url": "{{baseUrl}}/api/v1/admin/users",
+      "method": "GET",
+      "sortNum": 100000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "403"
+        }
+      ]
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000011",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "11  Send staff code and save code from local mailbox  [202]",
+      "url": "{{baseUrl}}/api/v1/admin/challenge",
+      "method": "POST",
+      "sortNum": 110000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "202"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{}",
+        "form": []
+      }
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000012",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "12  Verify code  [200]",
+      "url": "{{baseUrl}}/api/v1/admin/challenge/verify",
+      "method": "POST",
+      "sortNum": 120000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"code\": \"{{code}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000013",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "13  Code cannot be reused  [403]",
+      "url": "{{baseUrl}}/api/v1/admin/challenge/verify",
+      "method": "POST",
+      "sortNum": 130000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "403"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"code\": \"{{code}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000014",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "14  User directory  [200]",
+      "url": "{{baseUrl}}/api/v1/admin/users?limit=2",
+      "method": "GET",
+      "sortNum": 140000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000015",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "15  Block role injection  [400]",
+      "url": "{{baseUrl}}/api/v1/admin/users",
+      "method": "POST",
+      "sortNum": 150000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"name\": \"New buyer\",\n  \"email\": \"{{buyerEmail}}\",\n  \"role\": \"admin\",\n  \"reason\": \"Local operations review\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000016",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "16  Create buyer and save buyerId  [201]",
+      "url": "{{baseUrl}}/api/v1/admin/users",
+      "method": "POST",
+      "sortNum": 160000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"name\": \"New buyer\",\n  \"email\": \"{{buyerEmail}}\",\n  \"reason\": \"Local operations review\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000017",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "17  Suspend buyer  [200]",
+      "url": "{{baseUrl}}/api/v1/admin/users/{{buyerId}}",
+      "method": "PATCH",
+      "sortNum": 170000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"action\": \"suspend\",\n  \"reason\": \"Local operations review\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000018",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "18  Restore buyer  [200]",
+      "url": "{{baseUrl}}/api/v1/admin/users/{{buyerId}}",
+      "method": "PATCH",
+      "sortNum": 180000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"action\": \"restore\",\n  \"reason\": \"Local operations review\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000019",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "19  Add host and save hostId  [201]",
+      "url": "{{baseUrl}}/api/v1/admin/hosts",
+      "method": "POST",
+      "sortNum": 190000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"name\": \"Weekend Productions\",\n  \"ownerId\": \"{{buyerId}}\",\n  \"kind\": \"organization\",\n  \"reason\": \"Local operations review\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000020",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "20  Verify host  [200]",
+      "url": "{{baseUrl}}/api/v1/admin/hosts/{{hostId}}/verify",
+      "method": "POST",
+      "sortNum": 200000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"reason\": \"Local operations review\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000021",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "21  Duplicate verification blocked  [409]",
+      "url": "{{baseUrl}}/api/v1/admin/hosts/{{hostId}}/verify",
+      "method": "POST",
+      "sortNum": 210000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"reason\": \"Local operations review\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000022",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "22  Create draft and save eventId  [201]",
+      "url": "{{baseUrl}}/api/v1/admin/events",
+      "method": "POST",
+      "sortNum": 220000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"name\": \"Weekend Live\",\n  \"hostId\": \"{{hostId}}\",\n  \"category\": \"Concert\",\n  \"reason\": \"Local operations review\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000023",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "23  Update draft  [200]",
+      "url": "{{baseUrl}}/api/v1/admin/events/{{eventId}}",
+      "method": "PATCH",
+      "sortNum": 230000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"action\": \"rename\",\n  \"name\": \"Weekend Live 2\",\n  \"expectedVersion\": 1,\n  \"reason\": \"Local operations review\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000024",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "24  Stale archive blocked  [409]",
+      "url": "{{baseUrl}}/api/v1/admin/events/{{eventId}}",
+      "method": "PATCH",
+      "sortNum": 240000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"action\": \"archive\",\n  \"expectedVersion\": 1,\n  \"reason\": \"Local operations review\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000025",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "25  Create task and save taskId  [201]",
+      "url": "{{baseUrl}}/api/v1/admin/tasks",
+      "method": "POST",
+      "sortNum": 250000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"name\": \"Review venue documents\",\n  \"reason\": \"Local operations review\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000026",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "26  Complete task  [200]",
+      "url": "{{baseUrl}}/api/v1/admin/tasks/{{taskId}}",
+      "method": "PATCH",
+      "sortNum": 260000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"action\": \"done\",\n  \"reason\": \"Local operations review\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000027",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "27  Record planned offer  [201]",
+      "url": "{{baseUrl}}/api/v1/admin/offers",
+      "method": "POST",
+      "sortNum": 270000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"code\": \"{{offerCode}}\",\n  \"eventId\": \"{{eventId}}\",\n  \"discountBps\": 1000,\n  \"startsAt\": \"2030-01-01T00:00:00Z\",\n  \"endsAt\": \"2030-02-01T00:00:00Z\",\n  \"reason\": \"Local operations review\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000028",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "28  Record INR 125 fee  [201]",
+      "url": "{{baseUrl}}/api/v1/admin/entries",
+      "method": "POST",
+      "sortNum": 280000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Idempotency-Key",
+          "value": "{{feeKey}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"hostId\": \"{{hostId}}\",\n  \"kind\": \"fee\",\n  \"amountMinor\": 12500,\n  \"currency\": \"INR\",\n  \"reason\": \"Host service fee\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000029",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "29  Replay fee with same ID  [201]",
+      "url": "{{baseUrl}}/api/v1/admin/entries",
+      "method": "POST",
+      "sortNum": 290000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Idempotency-Key",
+          "value": "{{feeKey}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"hostId\": \"{{hostId}}\",\n  \"kind\": \"fee\",\n  \"amountMinor\": 12500,\n  \"currency\": \"INR\",\n  \"reason\": \"Host service fee\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000030",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "30  Reject changed fee with same key  [409]",
+      "url": "{{baseUrl}}/api/v1/admin/entries",
+      "method": "POST",
+      "sortNum": 300000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Idempotency-Key",
+          "value": "{{feeKey}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"hostId\": \"{{hostId}}\",\n  \"kind\": \"fee\",\n  \"amountMinor\": 13000,\n  \"currency\": \"INR\",\n  \"reason\": \"Host service fee\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000031",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "31  Record INR 50 cost  [201]",
+      "url": "{{baseUrl}}/api/v1/admin/entries",
+      "method": "POST",
+      "sortNum": 310000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Idempotency-Key",
+          "value": "{{costKey}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"hostId\": \"{{hostId}}\",\n  \"kind\": \"cost\",\n  \"amountMinor\": 5000,\n  \"currency\": \"INR\",\n  \"reason\": \"Printing expenses\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000032",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "32  Check profit 7500 minor units  [200]",
+      "url": "{{baseUrl}}/api/v1/admin/reports?currency=INR&from={{day}}&to={{day}}&hostId={{hostId}}",
+      "method": "GET",
+      "sortNum": 320000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000033",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "33  Host report requires membership  [404]",
+      "url": "{{baseUrl}}/api/v1/hosts/{{hostId}}/sales?currency=INR&from={{day}}&to={{day}}",
+      "method": "GET",
+      "sortNum": 330000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "404"
+        }
+      ]
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000034",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "34  Review audit history  [200]",
+      "url": "{{baseUrl}}/api/v1/admin/audit?limit=20",
+      "method": "GET",
+      "sortNum": 340000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000035",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "35  Refresh and replace csrfToken  [200]",
+      "url": "{{baseUrl}}/api/v1/sessions/refresh",
+      "method": "POST",
+      "sortNum": 350000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{}",
+        "form": []
+      }
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000036",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "36  New session requires verification  [403]",
+      "url": "{{baseUrl}}/api/v1/admin/tasks",
+      "method": "GET",
+      "sortNum": 360000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "403"
+        }
+      ]
+    },
+    {
+      "_id": "8f5100ae-93de-4adf-9d42-000000000037",
+      "colId": "8f5100ae-93de-4adf-9d42-000000000101",
+      "containerId": "",
+      "name": "37  Sign out  [204]",
+      "url": "{{baseUrl}}/api/v1/sessions/current",
+      "method": "DELETE",
+      "sortNum": 370000,
+      "created": "2026-12-27T00:00:00.000Z",
+      "modified": "2026-12-27T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "204"
+        }
+      ]
+    }
+  ]
+}
