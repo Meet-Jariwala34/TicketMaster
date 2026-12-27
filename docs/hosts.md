@@ -61,7 +61,7 @@ In your second PowerShell terminal replace the placeholder with the **hostId fro
 npm run host:verify -- YOUR_HOST_ID
 ```
 
-Wait for `"status":"verified"`. The command uses the local Docker development owner, targets only ticketing_dev and records an audit entry. An actual review uses an independent administrator and a reason. The runtime login cannot call the local approval function.
+Wait for `"status":"verified"`. The command uses the local Docker development owner, targets only ticketing_dev and records an audit entry. An actual review uses an independent administrator with a [verified staff session](admin.md) and a reason. The runtime login cannot call the local approval function.
 
 | # | Request | Expected response |
 |---|---|---|

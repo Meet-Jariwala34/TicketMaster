@@ -2,6 +2,10 @@
 
 [Visual review guide](docs/review.md) · [Database explorer preview](docs/database-preview.png)
 
+**Phase 8 · Administration and financial reporting.** [Open the staff walkthrough and 37 Thunder Client requests](docs/admin.md) · [SQL checks](db/postgres/inspect-admin.sql)
+
+Use `npm run setup:admin` and `npm start`, then visit `/local/discover/?admin=1` on your configured local origin. The [review guide](docs/admin.md) includes local access provisioning, screenshots and a ledger reconciliation exercise.
+
 **Phase 7 · Payments, webhooks and QR tickets.** [Run checkout and 36 Thunder Client requests](docs/payments.md) · [SQL checks](db/postgres/inspect-payments.sql)
 
 Use the local simulator or optional Stripe test Checkout to try payments. The worker verifies each order against its seat ownership, issues one ticket per seat and compensates late captures. No live charges are enabled.

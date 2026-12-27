@@ -124,6 +124,10 @@ Forced row-level security.
 | `expires_at` | `timestamp with time zone` | required |
 | `revoked_at` | `timestamp with time zone` | nullable |
 | `access_until` | `timestamp with time zone` | required |
+| `admin_code` | `bytea` | nullable |
+| `admin_deadline` | `timestamp with time zone` | nullable |
+| `admin_attempts` | `smallint` | required |
+| `admin_until` | `timestamp with time zone` | nullable |
 
 - `FOREIGN KEY (user_id) REFERENCES ticketing.users(id) ON DELETE CASCADE`
 
@@ -762,6 +766,7 @@ Forced row-level security.
 CREATE INDEX ledger_by_host ON ticketing.ledger_entries USING btree (host_id, currency, created_at DESC, id DESC);
 CREATE UNIQUE INDEX ledger_entries_effect_key_key ON ticketing.ledger_entries USING btree (effect_key);
 CREATE UNIQUE INDEX ledger_entries_pkey ON ticketing.ledger_entries USING btree (id);
+CREATE INDEX ledger_period ON ticketing.ledger_entries USING btree (currency, created_at);
 ```
 
 ### outbox

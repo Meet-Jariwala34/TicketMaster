@@ -55,8 +55,3 @@ jobs:
           path: test-results/admin-*.png
           if-no-files-found: error
           retention-days: 14
-      - name: Export synthetic desktop and mobile screenshots for the review guide
-        run: |
-          for view in desktop mobile; do
-            base64 -w 2048 "test-results/admin-$view.png" | sed "s/^/review-$view /"
-          done
