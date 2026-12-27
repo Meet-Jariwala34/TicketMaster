@@ -1,6 +1,8 @@
 # Ticketing · Project structure
 
-**Stage 1 · Folder scaffold and architecture proposal.** This repository contains private npm workspaces, folder placeholders and design notes. Application code, dependencies, database migrations and deployments come later. The examples below name future files.
+**Phase 2 · Database design and executable migrations.** PostgreSQL now has schema migrations, a local dataset, permissions, and integration tests. React, the Express endpoints and the worker remain planned.
+
+[Set up the database](docs/database.md) · [View the booking ERD](docs/erd.svg) · [Browse every table and index](docs/schema.md)
 
 Start with **one repository, one React application, one Express API and one background worker**. This is a modular monolith. Server modules share a release and can coordinate through local function calls. A seat hold needs a short database transaction. A poster upload, search update or email can finish independently.
 
@@ -46,7 +48,7 @@ ticketing/
 ├── db/                                 Versioned database definitions
 │   ├── postgres/{migrations,seeds}/      Tables, constraints, indexes, RLS and fixtures
 │   ├── mongodb/                         Event and recommendation document indexes
-│   ├── elasticsearch/                    Mappings, analyzers and index aliases
+│   ├── elasticsearch/                    Performance search mapping
 │   └── cassandra/                        Activity tables, retention and partition keys
 ├── infra/
 │   ├── local/                           Local development services
@@ -57,7 +59,7 @@ ticketing/
 ├── tests/
 │   ├── {contracts,integration,e2e,load}/
 │   └── README.md                        Acceptance checks by feature number
-├── docs/{architecture.md,booking.md,features.md}
+├── docs/                                 Architecture, database reference and ERD
 ├── .github/workflows/                  Build, test, release and rollback automation
 ├── .env.example                        Server variable names, with no secrets
 ├── .gitignore

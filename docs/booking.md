@@ -19,38 +19,12 @@ These are illustrative IDs. Use stable catalog IDs in production. The server obt
 
 ## Persistent safeguards
 
-The following SQL illustrates the required constraints. It is a design excerpt for future migrations. Referenced tables and foreign keys must be defined in those migrations.
+The [implemented schema](schema.md) has one inventory row per performance and seat. Its generated state comes from the nullable hold and order references. The deadline lives on the hold, so all seats in a group expire together. The [database guide](database.md) describes the trigger order and which checks remain in the application.
 
-```sql
-CREATE TABLE performance_seats (
-    performance_id uuid NOT NULL,
-    seat_id uuid NOT NULL,
-    state text NOT NULL CHECK (state IN ('available', 'held', 'sold')),
-    hold_id uuid,
-    expires_at timestamptz,
-    order_id uuid,
-    PRIMARY KEY (performance_id, seat_id),
-    CHECK (
-        (state = 'available' AND hold_id IS NULL AND expires_at IS NULL AND order_id IS NULL)
-        OR (state = 'held' AND hold_id IS NOT NULL AND expires_at IS NOT NULL AND order_id IS NULL)
-        OR (state = 'sold' AND hold_id IS NULL AND expires_at IS NULL AND order_id IS NOT NULL)
-    )
-);
-
-CREATE UNIQUE INDEX one_valid_ticket_per_seat
-    ON tickets (performance_id, seat_id)
-    WHERE status = 'valid';
-
-CREATE UNIQUE INDEX one_order_per_hold ON orders (hold_id);
-CREATE UNIQUE INDEX one_provider_event ON payment_inbox (provider, provider_event_id);
-CREATE UNIQUE INDEX one_provider_payment ON payment_attempts (provider, provider_payment_id);
-CREATE UNIQUE INDEX one_request_result ON request_keys (buyer_id, operation, request_key);
-```
-
-- Create inventory before the sale opens. Enforce composite foreign keys tying each inventory row to the correct performance plan and each ticket to a sold order item. Require non-null business keys and constrain ticket states.
-- The inventory primary key provides one row to lock. **The primary key alone cannot stop a second writer from overwriting an owner.** Check state and expected owner while holding that lock, and verify the affected count on every update.
-- Keep scanned tickets tied to sold inventory. A refund alone cannot silently put a seat back on sale. If resale after cancellation is allowed, revoke the previous ticket and release the seat in the same controlled transaction.
-- For unnumbered general admission, use a capacity row per performance and section. Atomically decrement remaining capacity only where it is at least the requested quantity. Track each allocation and release exactly once. Avoid a read-then-write counter in Redis.
+- The inventory primary key provides one row to lock. Check ownership and eligibility after the lock is acquired. Verify the affected count on every update.
+- The database cross-checks performance, seat map, tier, quoted seats, buyer, currency and order with composite foreign keys.
+- A unique partial index allows at most one valid or scanned ticket for a performance seat. In the first version, sold inventory is terminal. Refunds do not automatically reopen the seat.
+- General admission without assigned seats is a future extension. It would need a separate section capacity model or one anonymous inventory slot per admission.
 
 ## Hold transaction
 
@@ -60,15 +34,15 @@ CREATE UNIQUE INDEX one_request_result ON request_keys (buyer_id, operation, req
 4. Fetch the requested inventory rows on the primary in deterministic order. Bind typed parameters. Missing rows, duplicate IDs or seats outside the plan invalidate the request.
 
 ```sql
-SELECT seat_id, state, hold_id, expires_at
-FROM performance_seats
-WHERE performance_id = $1 AND seat_id = ANY($2::uuid[])
-ORDER BY seat_id
-FOR UPDATE;
+SELECT s.seat_id, s.state, s.hold_id
+FROM ticketing.performance_seats s
+WHERE s.performance_id = $1 AND s.seat_id = ANY($2::uuid[])
+ORDER BY s.seat_id
+FOR UPDATE OF s;
 ```
 
-5. After acquiring locks, read the database wall clock using `clock_timestamp()`. Compare against one captured value. PostgreSQL `now()` is fixed at transaction start and can be stale after waiting. Accept only `available` or `held` rows whose deadline has passed. If any seat is unavailable, leave all inventory unchanged and return `409 SEAT_UNAVAILABLE`. Persist a deterministic failure against the key if that is the replay contract.
-6. Create one hold and immutable item quotes. A configurable five-minute hold is an initial product assumption. Assign every seat the same hold ID and deadline. Guard the update with the same eligibility conditions and require the affected count to equal the distinct requested count. Roll back the entire transaction on a mismatch.
+5. After locking inventory, reload any referenced holds and their deadlines. Then read the database wall clock using `clock_timestamp()`. Compare against one captured value. PostgreSQL `now()` is fixed at transaction start and can be stale after waiting. Accept only `available` or `held` rows whose deadline has passed. If any seat is unavailable, leave all inventory unchanged and return `409 SEAT_UNAVAILABLE`. Persist a deterministic failure against the key if that is the replay contract.
+6. Create one hold and immutable item quotes. A configurable five-minute hold is an initial product assumption. Link every seat to the same hold and its deadline. Guard the update with the same eligibility conditions and require the affected count to equal the distinct requested count. Roll back the entire transaction on a mismatch.
 7. Save the replay result and an availability outbox event together with the hold. Commit before responding. Set short lock and statement timeouts. Distinguish a busy database from a confirmed seat conflict. A caller uncertain of the outcome retries with the same key.
 
 A sweep job can release expired holds in batches. It may modify only rows still owned by the expired hold and still past their deadline. A new buyer can reclaim an expired seat under lock even if a worker is down. An old timer or message cannot release a replacement hold. Expired holds are ineligible for confirmation even if no sweep has run.
@@ -106,7 +80,9 @@ Late charge  payment received after loss of ownership ──► refund pending �
 
 This flow assumes a provider that supports idempotency and status lookup. For providers with separate authorization and capture, introduce an explicit capture-pending allocation and recovery policy before enabling them. Keep the payment adapter behind the payments module. Never store raw card numbers or security codes.
 
-## Tests to implement before live sales
+## End-to-end targets before live sales
+
+The [database tests](../tests/integration/database.test.js) cover the storage layer. Full HTTP, worker, load and provider scenarios below remain separate milestones.
 
 | Suite | Scenario | Required result |
 | --- | --- | --- |
