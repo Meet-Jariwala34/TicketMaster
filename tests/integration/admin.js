@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
@@ -18,7 +19,7 @@ export async function checkAdmin(t,db,role,url) {
   const reason='Phase eight integration review';
   async function account(name,role) {
     const {send}=client(server,origin);
-    const login={email:name+'@example.test',password:'Local ticketing 123!'};
+    const login={email:'phase8-'+name+'@example.test',password:'Local ticketing 123!'};
     await send('GET','/csrf',200);
     const {id}=await send('POST','/users',201,{name,...login});
     if(role) await db.query('INSERT INTO user_roles VALUES ($1,$2)',[id,role]);
@@ -130,6 +131,26 @@ export async function checkAdmin(t,db,role,url) {
     assert.equal(scoped.totals.net,result.totals.net);
     assert.ok(!('profit' in scoped.totals) && !('costs' in scoped.days[0]));
     assert.equal((await admin('GET','/admin/audit?q='+a.id,200)).items.length,1);
+  });
+
+  await t.test('an unexpired reservation blocks moderation until release',async()=>{
+    const seed=await readFile(new URL('../../db/postgres/seeds/booking.sql',import.meta.url),'utf8');
+    // Separate the demo from earlier phases that already sold seats.
+    const isolated=seed.replaceAll('00000000-0000-4000-8000-00000000006','80000000-0000-4000-8000-00000000006')
+      .replaceAll('00000000-0000-4000-8000-0000000006','80000000-0000-4000-8000-0000000006');
+    await db.query(isolated);
+    const event='80000000-0000-4000-8000-000000000060';
+    const {items:[show]}=await buyer.send('GET','/events/'+event+'/performances',200);
+    const {items:[seat]}=await buyer.send('GET','/performances/'+show.id+'/seats',200);
+    const hold=await buyer.send('POST','/holds',201,{performanceId:show.id,seatIds:[seat.id],expectedPriceVersion:1},
+      {'Idempotency-Key':randomUUID()});
+    const path='/admin/events/'+event;
+    const pause={action:'pause',expectedVersion:4,reason};
+    assert.equal((await admin('PATCH',path,409,pause)).error,'ACTIVE_HOLDS');
+    await admin('PATCH','/admin/users/'+buyer.id,409,{action:'suspend',reason});
+    await buyer.send('DELETE','/holds/'+hold.id,200);
+    const paused=await admin('PATCH',path,200,pause);
+    await admin('PATCH',path,200,{action:'resume',expectedVersion:paused.version,reason});
   });
 
   await t.test('session rotation removes approval and expiry is enforced',async()=>{
