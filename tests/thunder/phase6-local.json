@@ -1,0 +1,49 @@
+{
+  "client": "Thunder Client",
+  "environmentName": "TicketMaster Phase 6 local",
+  "environmentId": "197f5011-0ce1-496d-bf1d-eab92d390c2f",
+  "dateExported": "2026-01-01T00:00:00.000Z",
+  "version": "1.0",
+  "variables": [
+    {
+      "name": "baseUrl",
+      "value": "http://127.0.0.1:8001"
+    },
+    {
+      "name": "eventId",
+      "value": "00000000-0000-4000-8000-000000000060"
+    },
+    {
+      "name": "performanceId",
+      "value": ""
+    },
+    {
+      "name": "secondPerformanceId",
+      "value": ""
+    },
+    {
+      "name": "email",
+      "value": "buyer6@example.test"
+    },
+    {
+      "name": "password",
+      "value": "Demo-only-fan-123!"
+    },
+    {
+      "name": "csrfToken",
+      "value": ""
+    },
+    {
+      "name": "attempt",
+      "value": "first"
+    },
+    {
+      "name": "holdId",
+      "value": ""
+    },
+    {
+      "name": "orderId",
+      "value": ""
+    }
+  ]
+}

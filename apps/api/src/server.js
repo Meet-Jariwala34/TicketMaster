@@ -16,9 +16,11 @@ pool.on('error',()=>console.error(JSON.stringify({event:'pool_error'})));
 const {rows:[permissions]}=await pool.query(`SELECT
   has_table_privilege('ticketing.credentials','SELECT') AS privileged,
   has_function_privilege('ticketing.auth_lookup(text)','EXECUTE')
-    AND coalesce(has_function_privilege(to_regprocedure('ticketing.discovery_rows(uuid[])'),'EXECUTE'),false) AS ready
+    AND coalesce(has_function_privilege(to_regprocedure('ticketing.discovery_rows(uuid[])'),'EXECUTE'),false)
+    AND coalesce(has_function_privilege(to_regprocedure('ticketing.reserve_seats(uuid,uuid[],integer,text,bytea)'),'EXECUTE'),false)
+    AND coalesce(has_function_privilege(to_regprocedure('ticketing.start_checkout(uuid,text,bytea)'),'EXECUTE'),false) AS ready
   FROM pg_roles WHERE rolname=current_user AND NOT (rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb)`);
-if (!permissions?.ready || permissions.privileged) throw Error('Use a restricted runtime login and apply migrations and db:grant. Finish npm run setup:discovery for Phase 5 or npm run setup:local for PostgreSQL only.');
+if (!permissions?.ready || permissions.privileged) throw Error('Use a restricted runtime login and apply migrations and db:grant. Run npm run setup:booking for local Phase 6.');
 
 function mailer() {
   if (env.SMTP_URL && env.MAIL_FROM) {

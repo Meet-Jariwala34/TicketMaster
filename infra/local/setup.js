@@ -33,6 +33,12 @@ try {
     await db.query('CREATE ROLE ticketing_api NOLOGIN');
   await grantRuntime(db,'ticketing_api');
   await seed(db);
+  if (process.argv.includes('--booking')) {
+    await db.query('BEGIN');
+    await db.query('SET LOCAL search_path=ticketing,pg_catalog');
+    await db.query(await readFile(new URL('../../db/postgres/seeds/booking.sql',import.meta.url),'utf8'));
+    await db.query('COMMIT');
+  }
   if (discovery) {
     const password=decodeURIComponent(new URL(env.SEARCH_DATABASE_URL).password);
     if (!(await db.query("SELECT FROM pg_roles WHERE rolname='ticketing_search'")).rowCount) {

@@ -9,7 +9,7 @@ function price(currency,minor) {
 export function EventCard({event}) {
   const date = new Date(event.startsAt);
   const format = options => date.toLocaleString('en-IN',{...options,timeZone:event.timeZone});
-  return <a className="card" href={'/local/preview/?event='+event.id+'&show='+event.performanceId}>
+  return <a className="card" href={'/local/discover/?event='+event.id+'&show='+event.performanceId}>
     <div className="relative overflow-hidden">
       <Poster event={event}/>
       <time className="badge" dateTime={event.startsAt}>

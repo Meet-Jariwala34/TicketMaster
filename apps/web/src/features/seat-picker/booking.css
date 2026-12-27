@@ -1,0 +1,86 @@
+.booking button:disabled {cursor:default}
+.booking button:disabled:not(.chair) {opacity:.58}
+.booking .link,.booking .back {color:var(--accent);font-weight:700;font-size:14px}
+.booking .back {display:inline-flex;gap:6px;align-items:center;margin:24px 0 20px}
+.booking .signout {font-size:14px;color:var(--muted);font-weight:600}
+.booking .event-head {display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:28px}
+.booking h1 {font-size:clamp(32px,4vw,46px);margin:6px 0 12px;overflow-wrap:anywhere}
+.booking h2 {font-weight:800;letter-spacing:-.04em;font-size:23px;line-height:1.2}
+.meta,.meta span,.showtimes,.keyline,.keyline span,.chair-row,.timer,.total,.item {display:flex;align-items:center}
+.meta {gap:6px 20px;flex-wrap:wrap;color:var(--muted);font-size:15px}
+.meta span {gap:7px}
+.meta svg {width:17px;height:17px;color:var(--accent);flex-shrink:0}
+.showtimes {flex-shrink:0;max-width:50%;overflow:auto;padding:6px;gap:12px}
+.showtimes button {display:block;white-space:nowrap;font-weight:750;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:12px 18px;text-align:left}
+.showtimes button[aria-pressed=true] {color:var(--accent);border-color:var(--accent);background:var(--light);box-shadow:0 0 0 1px var(--accent)}
+.showtimes small {display:block;font-size:12px;font-weight:500;margin-bottom:3px}
+.booking-grid {display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:24px;padding-bottom:40px;align-items:start}
+.sheet,.box-dialog {background:var(--surface);color:var(--ink);border-radius:20px;border:1px solid var(--line);padding:28px;min-width:0;box-shadow:0 3px 8px #20153205}
+.receipt {position:sticky;top:16px;overflow-wrap:anywhere}
+.keyline {flex-wrap:wrap;gap:8px 18px;color:var(--muted);font-size:13px;margin:18px 0 34px}
+.keyline span {gap:6px}
+.keyline i {width:15px;height:15px;border-radius:5px 5px 3px 3px;border:1px solid var(--accent);background:var(--light)}
+.stage-view {max-width:78%;margin:0 auto;text-align:center;color:var(--muted);font-weight:750;font-size:11px;letter-spacing:3px;text-transform:uppercase}
+.stage-view::before {content:'';display:block;height:22px;border-radius:50%;border-top:5px solid var(--accent);background:linear-gradient(to bottom,var(--light),transparent)}
+.chairs {overflow:auto;padding:0 4px 8px;scrollbar-width:thin}
+.chairs h3 {text-align:center;font-size:13px;margin:23px 0 10px;font-weight:700;color:var(--muted)}
+.chair-row {margin:0 auto 9px;gap:clamp(5px,.67vw,10px);width:max-content}
+.chair-row strong {color:var(--muted);font-size:13px;text-align:center;min-width:18px}
+.chair {display:grid;place-items:center;width:clamp(34px,3.25vw,44px);height:clamp(32px,3vw,40px);font-size:14px;font-weight:650;color:var(--accent);background:var(--light);border:1px solid color-mix(in srgb,var(--accent) 54%,transparent);border-bottom-width:3px;border-radius:12px 12px 6px 6px}
+.chair.aisle {margin-left:clamp(10px,2vw,32px)}
+.chair svg {width:18px;height:18px}
+.chair:not(:disabled):hover {border-color:var(--accent);background:var(--surface)}
+.chair.picked,.keyline i.picked,.chair.picked:hover {background:var(--button);color:white;border-color:var(--button)}
+.chair.unavailable,.chair.unavailable:hover,.keyline i.unavailable {background:var(--line);color:var(--muted);border-color:transparent}
+.selection {margin:22px 0;padding:18px 0;border-block:1px dashed var(--line);font-size:15px}
+.item {gap:12px}
+.item+.item {margin-top:12px}
+.item strong {font-size:13px;text-align:center;background:var(--light);color:var(--accent);border-radius:7px;padding:6px 9px}
+.item span {color:var(--muted);flex:1}
+.total {justify-content:space-between;gap:10px;font-weight:650}
+.total b {font-size:23px;letter-spacing:-.04em}
+.booking .primary,.booking .secondary {width:100%;border-radius:12px;font-weight:700;justify-content:center;min-height:48px}
+.booking .primary {margin-top:20px;color:white;background:var(--button)}
+.booking .primary:hover:not(:disabled) {filter:brightness(1.12)}
+.booking .secondary {margin-top:14px;color:var(--accent);border:1px solid var(--line)}
+.timer,.order-note {padding:12px 14px;border-radius:12px;color:var(--accent);background:var(--light);margin-top:18px;font-weight:650;gap:9px}
+.timer b {margin-left:auto;font-size:21px;font-variant-numeric:tabular-nums}
+.order-note {background:var(--page);color:var(--ink);font-size:14px}
+.order-note p {color:var(--muted);font-weight:500}
+.warning {color:#ad2335;font-weight:600;font-size:14px;margin-top:14px}
+.dark .warning {color:#ffadab}
+.box-dialog {width:min(440px,94vw);margin:auto;max-height:92vh}
+.box-dialog::backdrop {background:#18132c99;backdrop-filter:blur(4px)}
+.box-dialog label {display:block;margin-top:14px;font-weight:600}
+.box-dialog input {display:block;width:100%;margin-top:6px;padding:11px;border:1px solid var(--line);background:var(--page);border-radius:10px}
+.box-dialog .muted {font-size:14px}
+.order-line {padding:14px 0;border-top:1px solid var(--line)}
+.order-line button {font-weight:650}
+@media(max-width:1000px){
+  .booking-grid {grid-template-columns:minmax(0,1fr)}
+  .booking .event-head {align-items:start;flex-direction:column;gap:12px;margin-bottom:16px}
+  .showtimes {max-width:100%;margin-left:-4px}
+}
+@media(max-width:620px){
+  .booking .brand {font-size:17px;gap:4px}
+  .booking .signout,.booking .link {font-size:13px}
+  .booking .back {margin:14px 0}
+  .booking h2 {font-size:19px}
+  .sheet {padding:18px 12px;border-radius:16px}
+  .receipt {padding:18px}
+  .meta {font-size:13px}
+  .showtimes {gap:8px}
+  .showtimes button {padding:9px 7px}
+  .showtimes small {font-size:11px}
+  .keyline {gap:6px 10px;font-size:11px;margin:12px 0 20px}
+  .keyline span {gap:4px}
+  .keyline i {width:11px;height:11px}
+  .chair-row {gap:clamp(2px,1vw,6px);margin-bottom:6px}
+  .chair-row strong {font-size:11px;min-width:10px}
+  .chair {width:clamp(24px,6.35vw,34px);height:clamp(28px,7.3vw,34px);font-size:12px;border-radius:8px 8px 4px 4px}
+  .chair.aisle {margin-left:2vw}
+  .chair svg {width:15px}
+  .chairs {padding:0 2px 4px}
+  .chairs h3 {margin:13px 0 8px}
+  .booking-grid {gap:14px}
+}

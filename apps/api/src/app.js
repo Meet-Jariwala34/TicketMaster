@@ -9,6 +9,7 @@ import { routes } from './routes/auth/index.js';
 import { discovery } from '@ticketing/discovery';
 import { savedEvents } from './routes/browse/favorites.js';
 import { browse } from './routes/browse/index.js';
+import { commerce } from './routes/commerce/index.js';
 import { management } from './routes/management/index.js';
 
 export async function createApp({pool,origin,secret,deliver,localPreview=false,searchEnv={},log=entry=>console.log(JSON.stringify(entry))}) {
@@ -38,7 +39,7 @@ export async function createApp({pool,origin,secret,deliver,localPreview=false,s
     res.json({status:'ready'});
   });
   app.use('/api/v1',cookieParser(),guard.middleware,express.json({limit:'16kb'}),routes(auth,guard,deliver,log),
-    browse(search),management(pool,auth));
+    browse(search),management(pool,auth),commerce(pool,auth));
   app.use('/api/v1/me/favorites',savedEvents(pool,auth));
   app.use(()=>{throw new Problem(404,'NOT_FOUND')});
   app.use((err,req,res,next)=>{

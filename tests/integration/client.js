@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
-export function client(server, origin) {
-  const jar=new Map();
+export function client(server, origin, cookiesAtStart = []) {
+  const jar=new Map(cookiesAtStart);
   let csrf;
   const cookies=()=>Array.from(jar,([k,v])=>k+'='+v).join('; ');
   async function send(method,path,status,body,headers={}) {

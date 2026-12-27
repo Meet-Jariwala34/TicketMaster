@@ -2,6 +2,10 @@
 
 [Folder guide](../README.md) · [Architecture](architecture.md) · [Feature index](features.md)
 
+[Try the Phase 6 implementation](reservations.md) · [PostgreSQL functions](../db/postgres/migrations/012_booking.sql) · [HTTP tests](../tests/integration/booking.js)
+
+Phase 6 implements seat selection, quotes, holds, release, expiry, pending orders and private history. The payment and ticket issuance steps below describe the next phase.
+
 **Invariant.** For a given performance and seat, at most one buyer may hold the seat at a time, and at most one valid ticket may exist. PostgreSQL enforces ownership on the primary. Every API instance and worker must follow the same rules, including scheduled cleanup, cancellations and administrative changes.
 
 ## What the browser sends
@@ -15,7 +19,7 @@ X-CSRF-Token: <session-bound-token>
 {"performanceId":"P1","seatIds":["A12","A13"],"expectedPriceVersion":7}
 ```
 
-These are illustrative IDs. Use stable catalog IDs in production. The server obtains the buyer from the session, checks purchase limits and derives venue, host, currency, fees and taxes from the performance. Reject stale prices with a fresh quote for explicit approval. A successful response contains the hold ID, server time, expiration, itemized price, currency and total. The browser never sets the payment amount.
+These are illustrative IDs. Use the UUIDs from the public showtime and seat APIs. The server obtains the buyer from the session, checks purchase limits and derives venue, host, currency, fees and taxes from the performance. On a stale price, return `409 PRICE_CHANGED`. The buyer reviews updated prices before retrying. A successful response contains the hold ID, server time, expiration, itemized price, currency and total. The browser never sets the payment amount.
 
 ## Persistent safeguards
 
@@ -29,8 +33,8 @@ The [implemented schema](schema.md) has one inventory row per performance and se
 ## Hold transaction
 
 1. Authenticate the buyer, validate a bounded list of distinct seats for one performance and sort IDs. Require a fresh idempotency key per intended operation. Store a canonical request fingerprint so the key cannot be reused for a different selection.
-2. Begin a short transaction. Claim the unique request key. For an identical retry return the recorded outcome or signal that work is in progress. Reject a mismatched replay. Replaying a successful hold must never extend its lifetime.
-3. Check publication, sales window, price version and account limits under appropriate locks. A shared lock on the performance can allow independent buyers while excluding cancellation. Lock a per-buyer limit record if enforcing a quantity cap. Use a consistent lock order across all write paths.
+2. Begin a short transaction. Lock the buyer row and verify the active buyer role. Claim the unique request key. For an identical retry return the recorded outcome or signal that work is in progress. Reject a mismatched replay. Replaying a successful hold must never extend its lifetime.
+3. Check publication, sales window, price version and account limits under appropriate locks. A shared lock on the performance can allow independent buyers while excluding cancellation. Count active, unexpired holds and converted seats for the buyer against the eight-seat cap for that performance. Use a consistent lock order across all write paths.
 4. Fetch the requested inventory rows on the primary in deterministic order. Bind typed parameters. Missing rows, duplicate IDs or seats outside the plan invalidate the request.
 
 ```sql
@@ -41,17 +45,17 @@ ORDER BY s.seat_id
 FOR UPDATE OF s;
 ```
 
-5. After locking inventory, reload any referenced holds and their deadlines. Then read the database wall clock using `clock_timestamp()`. Compare against one captured value. PostgreSQL `now()` is fixed at transaction start and can be stale after waiting. Accept only `available` or `held` rows whose deadline has passed. If any seat is unavailable, leave all inventory unchanged and return `409 SEAT_UNAVAILABLE`. Persist a deterministic failure against the key if that is the replay contract.
-6. Create one hold and immutable item quotes. A configurable five-minute hold is an initial product assumption. Link every seat to the same hold and its deadline. Guard the update with the same eligibility conditions and require the affected count to equal the distinct requested count. Roll back the entire transaction on a mismatch.
+5. After locking inventory, reload any referenced holds and their deadlines. Then read the database wall clock using `clock_timestamp()`. Compare against one captured value. PostgreSQL `now()` is fixed at transaction start and can be stale after waiting. Accept only `available` or `held` rows whose deadline has passed. If any seat is unavailable, leave all inventory unchanged and return `409 SEAT_UNAVAILABLE`. Failures roll back the request key. Successful receipts are retained for at least 24 hours.
+6. Create one hold and immutable item quotes. The initial five-minute limit is shortened if sales close or the show starts sooner. Link every seat to the same hold and its deadline. Keep the inventory locked, exclude sold seats and require the affected count to equal the distinct requested count. Roll back the entire transaction on a mismatch.
 7. Save the replay result and an availability outbox event together with the hold. Commit before responding. Set short lock and statement timeouts. Distinguish a busy database from a confirmed seat conflict. A caller uncertain of the outcome retries with the same key.
 
-A sweep job can release expired holds in batches. It may modify only rows still owned by the expired hold and still past their deadline. A new buyer can reclaim an expired seat under lock even if a worker is down. An old timer or message cannot release a replacement hold. Expired holds are ineligible for confirmation even if no sweep has run.
+The expiry worker releases expired holds in batches of 100. It may modify only rows still owned by the expired hold and still past their deadline. A new buyer can reclaim an expired seat under lock even if a worker is down. An old timer or message cannot release a replacement hold. Expired holds are ineligible for confirmation even if no sweep has run.
 
 ### Why the second buyer loses
 
 | Time | Buyer 1 | Buyer 2 |
 | --- | --- | --- |
-| 0 ms | Sees P1 / A12 available | Sees the same cached result |
+| 0 ms | Sees P1 / A12 available | Sees the same availability |
 | 2 ms | Locks P1 / A12 | Requests the same row and waits |
 | 8 ms | Writes hold H1 and commits | Acquires the lock and sees H1 |
 | 9 ms | Receives a hold and deadline | Receives 409 if H1 is still live |
@@ -82,7 +86,7 @@ This flow assumes a provider that supports idempotency and status lookup. For pr
 
 ## End-to-end targets before live sales
 
-The [database tests](../tests/integration/database.test.js) cover the storage layer. Full HTTP, worker, load and provider scenarios below remain separate milestones.
+The [database tests](../tests/integration/database.test.js) cover the storage layer. The [Phase 6 tests](../tests/integration/booking.js) add API races, account boundaries, idempotency, pending orders and cleanup. Provider and production load scenarios remain future work.
 
 | Suite | Scenario | Required result |
 | --- | --- | --- |

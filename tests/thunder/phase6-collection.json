@@ -1,0 +1,914 @@
+{
+  "client": "Thunder Client",
+  "collectionName": "TicketMaster Phase 6",
+  "collectionId": "9266ea21-abd1-4d25-992b-0b62ebafbf9b",
+  "dateExported": "2026-01-01T00:00:00.000Z",
+  "version": "1.2",
+  "folders": [],
+  "requests": [
+    {
+      "_id": "ff50e1e6-4d79-41b5-b734-b20861963165",
+      "colId": "9266ea21-abd1-4d25-992b-0b62ebafbf9b",
+      "containerId": "",
+      "name": "01  Readiness  [200]",
+      "url": "{{baseUrl}}/health/ready",
+      "method": "GET",
+      "sortNum": 10000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "942bad2d-6e0f-4886-ac0b-0a4fb3b99b18",
+      "colId": "9266ea21-abd1-4d25-992b-0b62ebafbf9b",
+      "containerId": "",
+      "name": "02  Save first and second show IDs as performanceId and secondPerformanceId  [200]",
+      "url": "{{baseUrl}}/api/v1/events/{{eventId}}/performances",
+      "method": "GET",
+      "sortNum": 20000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "88aa5fa8-d51f-49bb-abb1-63577b25c3b0",
+      "colId": "9266ea21-abd1-4d25-992b-0b62ebafbf9b",
+      "containerId": "",
+      "name": "03  Check A2 and E1 and price version  [200]",
+      "url": "{{baseUrl}}/api/v1/performances/{{performanceId}}/seats",
+      "method": "GET",
+      "sortNum": 30000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "e86bdf60-c70f-4b91-a278-c6e25504385d",
+      "colId": "9266ea21-abd1-4d25-992b-0b62ebafbf9b",
+      "containerId": "",
+      "name": "04  Copy csrfToken  [200]",
+      "url": "{{baseUrl}}/api/v1/csrf",
+      "method": "GET",
+      "sortNum": 40000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "12cd58c5-b8aa-443d-a53f-3bcc09f791d2",
+      "colId": "9266ea21-abd1-4d25-992b-0b62ebafbf9b",
+      "containerId": "",
+      "name": "05  Guests cannot reserve  [401]",
+      "url": "{{baseUrl}}/api/v1/holds",
+      "method": "POST",
+      "sortNum": 50000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Idempotency-Key",
+          "value": "phase6-{{attempt}}-guest"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "401"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"performanceId\": \"{{performanceId}}\",\n  \"seatIds\": [\n    \"00000000-0000-4000-8000-000000000602\",\n    \"00000000-0000-4000-8000-000000000641\"\n  ],\n  \"expectedPriceVersion\": 1\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "b4a03243-6305-4eb7-ae71-487a7a9eb5f5",
+      "colId": "9266ea21-abd1-4d25-992b-0b62ebafbf9b",
+      "containerId": "",
+      "name": "06  Register buyer  [201]",
+      "url": "{{baseUrl}}/api/v1/users",
+      "method": "POST",
+      "sortNum": 60000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"name\": \"Aarya\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "bac6ff53-0451-4bb7-b51a-e35435789ff6",
+      "colId": "9266ea21-abd1-4d25-992b-0b62ebafbf9b",
+      "containerId": "",
+      "name": "07  Sign in and replace csrfToken  [200]",
+      "url": "{{baseUrl}}/api/v1/sessions",
+      "method": "POST",
+      "sortNum": 70000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "aa6a6441-76e9-4978-9c9e-ece536dd003e",
+      "colId": "9266ea21-abd1-4d25-992b-0b62ebafbf9b",
+      "containerId": "",
+      "name": "08  Missing idempotency key  [400]",
+      "url": "{{baseUrl}}/api/v1/holds",
+      "method": "POST",
+      "sortNum": 80000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"performanceId\": \"{{performanceId}}\",\n  \"seatIds\": [\n    \"00000000-0000-4000-8000-000000000602\",\n    \"00000000-0000-4000-8000-000000000641\"\n  ],\n  \"expectedPriceVersion\": 1\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "2a46834a-7484-4685-81ef-09ea0554afb1",
+      "colId": "9266ea21-abd1-4d25-992b-0b62ebafbf9b",
+      "containerId": "",
+      "name": "09  Reject duplicate seat  [400]",
+      "url": "{{baseUrl}}/api/v1/holds",
+      "method": "POST",
+      "sortNum": 90000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Idempotency-Key",
+          "value": "phase6-{{attempt}}-repeat"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"performanceId\": \"{{performanceId}}\",\n  \"seatIds\": [\n    \"00000000-0000-4000-8000-000000000602\",\n    \"00000000-0000-4000-8000-000000000602\"\n  ],\n  \"expectedPriceVersion\": 1\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "14b4f0af-6726-4a28-aa14-4d31ca2bc8f0",
+      "colId": "9266ea21-abd1-4d25-992b-0b62ebafbf9b",
+      "containerId": "",
+      "name": "10  Reject wrong price version  [409]",
+      "url": "{{baseUrl}}/api/v1/holds",
+      "method": "POST",
+      "sortNum": 100000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Idempotency-Key",
+          "value": "phase6-{{attempt}}-stale"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"performanceId\": \"{{performanceId}}\",\n  \"seatIds\": [\n    \"00000000-0000-4000-8000-000000000602\",\n    \"00000000-0000-4000-8000-000000000641\"\n  ],\n  \"expectedPriceVersion\": 2\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "8f76bb8b-370f-4f3a-b80f-1a7c80f91c89",
+      "colId": "9266ea21-abd1-4d25-992b-0b62ebafbf9b",
+      "containerId": "",
+      "name": "11  Reject buyer-supplied total  [400]",
+      "url": "{{baseUrl}}/api/v1/holds",
+      "method": "POST",
+      "sortNum": 110000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Idempotency-Key",
+          "value": "phase6-{{attempt}}-amount"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"performanceId\": \"{{performanceId}}\",\n  \"seatIds\": [\n    \"00000000-0000-4000-8000-000000000602\",\n    \"00000000-0000-4000-8000-000000000641\"\n  ],\n  \"expectedPriceVersion\": 1,\n  \"totalMinor\": 1\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "d07adb85-ce95-4a23-9fbd-b17cf26f5ca5",
+      "colId": "9266ea21-abd1-4d25-992b-0b62ebafbf9b",
+      "containerId": "",
+      "name": "12  Hold A2 and E1 and save id as holdId  [201]",
+      "url": "{{baseUrl}}/api/v1/holds",
+      "method": "POST",
+      "sortNum": 120000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Idempotency-Key",
+          "value": "phase6-{{attempt}}-reserve"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"performanceId\": \"{{performanceId}}\",\n  \"seatIds\": [\n    \"00000000-0000-4000-8000-000000000602\",\n    \"00000000-0000-4000-8000-000000000641\"\n  ],\n  \"expectedPriceVersion\": 1\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "b2f32be0-90a4-40a5-8ee9-c9cb4c4526ff",
+      "colId": "9266ea21-abd1-4d25-992b-0b62ebafbf9b",
+      "containerId": "",
+      "name": "13  Retry reversed seat order with the same key  [201]",
+      "url": "{{baseUrl}}/api/v1/holds",
+      "method": "POST",
+      "sortNum": 130000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Idempotency-Key",
+          "value": "phase6-{{attempt}}-reserve"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"performanceId\": \"{{performanceId}}\",\n  \"seatIds\": [\n    \"00000000-0000-4000-8000-000000000641\",\n    \"00000000-0000-4000-8000-000000000602\"\n  ],\n  \"expectedPriceVersion\": 1\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "ce74d3f1-e284-4af8-a785-fb8baed1f746",
+      "colId": "9266ea21-abd1-4d25-992b-0b62ebafbf9b",
+      "containerId": "",
+      "name": "14  Same key with a changed seat set  [409]",
+      "url": "{{baseUrl}}/api/v1/holds",
+      "method": "POST",
+      "sortNum": 140000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Idempotency-Key",
+          "value": "phase6-{{attempt}}-reserve"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"performanceId\": \"{{performanceId}}\",\n  \"seatIds\": [\n    \"00000000-0000-4000-8000-000000000602\"\n  ],\n  \"expectedPriceVersion\": 1\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "319b6f17-b9e9-4e7a-88dd-7c4bf085c0a9",
+      "colId": "9266ea21-abd1-4d25-992b-0b62ebafbf9b",
+      "containerId": "",
+      "name": "15  Same seats with a different key  [409]",
+      "url": "{{baseUrl}}/api/v1/holds",
+      "method": "POST",
+      "sortNum": 150000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Idempotency-Key",
+          "value": "phase6-{{attempt}}-second"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"performanceId\": \"{{performanceId}}\",\n  \"seatIds\": [\n    \"00000000-0000-4000-8000-000000000602\",\n    \"00000000-0000-4000-8000-000000000641\"\n  ],\n  \"expectedPriceVersion\": 1\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "838b2287-8f29-4083-a831-23a59fb60a78",
+      "colId": "9266ea21-abd1-4d25-992b-0b62ebafbf9b",
+      "containerId": "",
+      "name": "16  Read the live hold  [200]",
+      "url": "{{baseUrl}}/api/v1/holds/{{holdId}}",
+      "method": "GET",
+      "sortNum": 160000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "a118f3a9-580c-4993-ae05-225f0b90f4d2",
+      "colId": "9266ea21-abd1-4d25-992b-0b62ebafbf9b",
+      "containerId": "",
+      "name": "17  A2 and E1 are unavailable  [200]",
+      "url": "{{baseUrl}}/api/v1/performances/{{performanceId}}/seats",
+      "method": "GET",
+      "sortNum": 170000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "e645282c-d2f9-438a-803a-ba879c7dde66",
+      "colId": "9266ea21-abd1-4d25-992b-0b62ebafbf9b",
+      "containerId": "",
+      "name": "18  Both seats are still free at the other show  [200]",
+      "url": "{{baseUrl}}/api/v1/performances/{{secondPerformanceId}}/seats",
+      "method": "GET",
+      "sortNum": 180000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "a48f5ee9-66e4-479a-8742-18658b86b52b",
+      "colId": "9266ea21-abd1-4d25-992b-0b62ebafbf9b",
+      "containerId": "",
+      "name": "19  Create pending order and save id as orderId  [201]",
+      "url": "{{baseUrl}}/api/v1/orders",
+      "method": "POST",
+      "sortNum": 190000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Idempotency-Key",
+          "value": "phase6-{{attempt}}-checkout"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"holdId\": \"{{holdId}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "0586003a-253c-4af4-8f11-24fcb2a4137d",
+      "colId": "9266ea21-abd1-4d25-992b-0b62ebafbf9b",
+      "containerId": "",
+      "name": "20  Retry checkout with the same key  [201]",
+      "url": "{{baseUrl}}/api/v1/orders",
+      "method": "POST",
+      "sortNum": 200000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Idempotency-Key",
+          "value": "phase6-{{attempt}}-checkout"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"holdId\": \"{{holdId}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "c9850092-ea3f-4466-b095-225998547bdc",
+      "colId": "9266ea21-abd1-4d25-992b-0b62ebafbf9b",
+      "containerId": "",
+      "name": "21  My order history  [200]",
+      "url": "{{baseUrl}}/api/v1/me/orders?limit=5",
+      "method": "GET",
+      "sortNum": 210000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "limit",
+          "value": "5",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "0d812e95-f7d5-4f6b-9ea2-5a71cb8344f6",
+      "colId": "9266ea21-abd1-4d25-992b-0b62ebafbf9b",
+      "containerId": "",
+      "name": "22  Read my order  [200]",
+      "url": "{{baseUrl}}/api/v1/orders/{{orderId}}",
+      "method": "GET",
+      "sortNum": 220000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "1a9ac641-1279-472f-a319-cd3e96765af6",
+      "colId": "9266ea21-abd1-4d25-992b-0b62ebafbf9b",
+      "containerId": "",
+      "name": "23  Release seats and cancel order  [200]",
+      "url": "{{baseUrl}}/api/v1/holds/{{holdId}}",
+      "method": "DELETE",
+      "sortNum": 230000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "53c7ec01-82bc-46f8-82d7-63ff49d41de7",
+      "colId": "9266ea21-abd1-4d25-992b-0b62ebafbf9b",
+      "containerId": "",
+      "name": "24  Order is cancelled  [200]",
+      "url": "{{baseUrl}}/api/v1/orders/{{orderId}}",
+      "method": "GET",
+      "sortNum": 240000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "8767fd07-ceb2-4f89-a9d9-9841adc403a4",
+      "colId": "9266ea21-abd1-4d25-992b-0b62ebafbf9b",
+      "containerId": "",
+      "name": "25  Released hold cannot start a new order  [409]",
+      "url": "{{baseUrl}}/api/v1/orders",
+      "method": "POST",
+      "sortNum": 250000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Idempotency-Key",
+          "value": "phase6-{{attempt}}-again"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"holdId\": \"{{holdId}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "23275ae3-1645-4d65-959e-216e5bb38a89",
+      "colId": "9266ea21-abd1-4d25-992b-0b62ebafbf9b",
+      "containerId": "",
+      "name": "26  A2 and E1 are free again  [200]",
+      "url": "{{baseUrl}}/api/v1/performances/{{performanceId}}/seats",
+      "method": "GET",
+      "sortNum": 260000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "1ec2057e-ef0e-4b9d-9027-fce2e895915f",
+      "colId": "9266ea21-abd1-4d25-992b-0b62ebafbf9b",
+      "containerId": "",
+      "name": "27  Original receipt replays without a new hold  [201]",
+      "url": "{{baseUrl}}/api/v1/holds",
+      "method": "POST",
+      "sortNum": 270000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Idempotency-Key",
+          "value": "phase6-{{attempt}}-reserve"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"performanceId\": \"{{performanceId}}\",\n  \"seatIds\": [\n    \"00000000-0000-4000-8000-000000000602\",\n    \"00000000-0000-4000-8000-000000000641\"\n  ],\n  \"expectedPriceVersion\": 1\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "18fbe6c2-d055-418e-85de-535035f24713",
+      "colId": "9266ea21-abd1-4d25-992b-0b62ebafbf9b",
+      "containerId": "",
+      "name": "28  Live status remains released  [200]",
+      "url": "{{baseUrl}}/api/v1/holds/{{holdId}}",
+      "method": "GET",
+      "sortNum": 280000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "696de559-2aa7-4faf-b7f8-0123edf3755e",
+      "colId": "9266ea21-abd1-4d25-992b-0b62ebafbf9b",
+      "containerId": "",
+      "name": "29  Sign out  [204]",
+      "url": "{{baseUrl}}/api/v1/sessions/current",
+      "method": "DELETE",
+      "sortNum": 290000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "204"
+        }
+      ]
+    },
+    {
+      "_id": "a922b016-20c7-4759-a7b7-e97f041f55cd",
+      "colId": "9266ea21-abd1-4d25-992b-0b62ebafbf9b",
+      "containerId": "",
+      "name": "30  Guests cannot read my order  [401]",
+      "url": "{{baseUrl}}/api/v1/orders/{{orderId}}",
+      "method": "GET",
+      "sortNum": 300000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "401"
+        }
+      ]
+    }
+  ]
+}

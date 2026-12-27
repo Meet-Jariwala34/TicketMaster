@@ -2,9 +2,13 @@
 
 [Visual review guide](docs/review.md) · [Database explorer preview](docs/database-preview.png)
 
+**Phase 6 · Seat reservations and pending orders.** [Try the seat picker and 30 Thunder Client requests](docs/reservations.md) · [Desktop](docs/booking.png) · [Phone](docs/booking-mobile.png) · [SQL checks](db/postgres/inspect-booking.sql)
+
+Choose seats, sign in, hold a group, review the total and create or cancel a pending order. PostgreSQL prevents overlapping claims across API instances. Payment processing and ticket issuance are planned for Phase 7.
+
 **Phase 5 · Event discovery and search.** [Start the app and try 28 Thunder Client requests](docs/discovery.md) · [Desktop](docs/discovery.png) · [Phone](docs/discovery-mobile.png)
 
-Search by artist, title, host, city, date, category and price. The React preview opens the matching show. Elasticsearch, Redis, the search worker and a PostgreSQL fallback are implemented. Booking and payment APIs remain planned.
+Search by artist, title, host, city, date, category and price. The React preview opens the matching show. Elasticsearch, Redis, the search worker and a PostgreSQL fallback are implemented.
 
 **Phase 4 · Host management and event publishing.** [Run the 27 Thunder Client checks](docs/hosts.md) · [Desktop preview](docs/host-preview.png) · [Mobile preview](docs/host-preview-mobile.png)
 
@@ -14,7 +18,7 @@ Organizers can manage staff, venues, seat maps, drafts and showtimes. Guests can
 
 [Set up the database](docs/database.md) · [View the booking ERD](docs/erd.svg) · [Browse every table and index](docs/schema.md)
 
-Start with **one repository, one React application, one Express API and one background worker**. This is a modular monolith. Server modules share a release and can coordinate through local function calls. A seat hold needs a short database transaction. A poster upload, search update or email can finish independently.
+Start with **one repository, one React application, one Express API and separate search and expiry workers**. This is a modular monolith. Server modules share a release and can coordinate through local function calls. A seat hold needs a short database transaction. A poster upload, search update or email can finish independently.
 
 ## Folder tree
 
@@ -99,7 +103,7 @@ ticketing/
 
 ## Where code goes inside a module
 
-Every module has three folders. Add files when a use case needs them. The proposed booking module illustrates the first seat reservation.
+Every module has three folders. Add files when a use case needs them. This proposed split illustrates how booking can grow as payment handling is added.
 
 ```text
 modules/booking/
@@ -120,7 +124,7 @@ modules/booking/
 - **Adapters** translate those calls into SQL, search queries or provider SDK operations. Put a Cloudinary adapter in `catalog` and a provider adapter in `payments`. Promote only genuinely shared client setup to `platform`.
 - **Entrypoints** wire the pieces together. Express handles the HTTP exchange. A worker receives a job and invokes the same use case. Neither entrypoint should reproduce the state machine.
 
-For example, `apps/web/src/features/seat-picker/` sends a request described in `packages/contracts/http/`. A handler under `apps/api/src/routes/commerce/` validates it and passes the signed-in buyer to `modules/booking/use-cases/create-hold.js`. The inventory adapter locks rows defined by `db/postgres/migrations/`. Test the whole path from `tests/integration/`.
+In Phase 6 the [seat picker](apps/web/src/features/seat-picker/Booking.jsx) calls the [commerce routes](apps/api/src/routes/commerce/index.js). The [booking module](modules/booking/index.js) passes the authenticated buyer and validated inputs into a short transaction. [PostgreSQL functions](db/postgres/migrations/012_booking.sql) enforce ownership and order transitions beside the inventory they lock. The [integration tests](tests/integration/booking.js) exercise the same flow through two API instances.
 
 ## First screen and first release
 
