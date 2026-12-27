@@ -1,12 +1,14 @@
 import express from 'express';
+import { fileURLToPath } from 'node:url';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import { randomUUID } from 'node:crypto';
 import { identity, Problem } from '@ticketing/identity';
 import { security } from './middleware/security.js';
 import { routes } from './routes/auth/index.js';
+import { management } from './routes/management/index.js';
 
-export async function createApp({pool,origin,secret,deliver,log=entry=>console.log(JSON.stringify(entry))}) {
+export async function createApp({pool,origin,secret,deliver,localPreview=false,log=entry=>console.log(JSON.stringify(entry))}) {
   const app=express();
   const auth=await identity(pool);
   const guard=security({origin,secret});
@@ -20,12 +22,17 @@ export async function createApp({pool,origin,secret,deliver,log=entry=>console.l
       route:req.route?.path||'unmatched',status:res.statusCode,ms:Math.round(performance.now()-start)}));
     next();
   });
+  if (localPreview && origin.startsWith('http://127.0.0.1:')) {
+    const preview = fileURLToPath(new URL('../../../infra/local/preview/', import.meta.url));
+    app.use('/local/preview', express.static(preview, {etag:false}));
+  }
   app.get('/health/live',(req,res)=>res.json({status:'ok'}));
   app.get('/health/ready',async(req,res)=>{
     await pool.query('SELECT * FROM ticketing.auth_user(NULL)');
     res.json({status:'ready'});
   });
-  app.use('/api/v1',cookieParser(),guard.middleware,express.json({limit:'16kb'}),routes(auth,guard,deliver,log));
+  app.use('/api/v1',cookieParser(),guard.middleware,express.json({limit:'16kb'}),routes(auth,guard,deliver,log),
+    management(pool,auth));
   app.use(()=>{throw new Problem(404,'NOT_FOUND')});
   app.use((err,req,res,next)=>{
     if (res.headersSent) return next(err);

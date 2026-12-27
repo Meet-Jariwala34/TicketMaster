@@ -22,6 +22,10 @@ Run [inspect.sql](../db/postgres/inspect.sql) one query at a time. A fresh seed 
 
 Follow the [Thunder Client walkthrough](auth.md) and compare the HTTP results with [the database checks](../db/postgres/inspect-auth.sql).
 
+## Phase 4 · Host and event review
+
+Follow the [27 requests and local preview walkthrough](hosts.md). Compare [the desktop](host-preview.png) and [phone](host-preview-mobile.png) previews with [the live database checks](../db/postgres/inspect-hosts.sql). Change the showtime to see the same physical seats under a different performance ID.
+
 ## Web phases · UI review plan
 
 Include a local start command, route list, desktop and phone screenshots, and a walkthrough for each working flow. Pair visible outcomes with API responses and database checks. Cover loading, empty, error, permission and keyboard states. For seat selection, verify that two browsers cannot both claim the same seat.

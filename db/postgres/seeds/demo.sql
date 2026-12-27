@@ -13,9 +13,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO host_members (host_id,user_id,role) VALUES
 ('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000003','owner')
 ON CONFLICT DO NOTHING;
-INSERT INTO venues (id,name,street_address,city,country_code,time_zone) VALUES
-('00000000-0000-4000-8000-000000000020','River Cinema','14 River Road','Pune','IN','Asia/Kolkata')
-ON CONFLICT (id) DO NOTHING;
+INSERT INTO venues (id,name,street_address,city,country_code,time_zone,host_id) VALUES
+('00000000-0000-4000-8000-000000000020','River Cinema','14 River Road','Pune','IN','Asia/Kolkata','00000000-0000-4000-8000-000000000010')
+ON CONFLICT (id) DO UPDATE SET host_id=excluded.host_id WHERE venues.host_id IS NULL;
 INSERT INTO halls (id,venue_id,name) VALUES
 ('00000000-0000-4000-8000-000000000021','00000000-0000-4000-8000-000000000020','Hall 2')
 ON CONFLICT (id) DO NOTHING;

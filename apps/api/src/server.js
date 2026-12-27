@@ -15,9 +15,10 @@ const pool=new pg.Pool({connectionString:env.DATABASE_URL,max:10,connectionTimeo
 pool.on('error',()=>console.error(JSON.stringify({event:'pool_error'})));
 const {rows:[permissions]}=await pool.query(`SELECT
   has_table_privilege('ticketing.credentials','SELECT') AS privileged,
-  has_function_privilege('ticketing.auth_lookup(text)','EXECUTE') AS ready
+  has_function_privilege('ticketing.auth_lookup(text)','EXECUTE')
+    AND coalesce(has_function_privilege(to_regprocedure('ticketing.publish_event(uuid,bigint)'),'EXECUTE'),false) AS ready
   FROM pg_roles WHERE rolname=current_user AND NOT (rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb)`);
-if (!permissions?.ready || permissions.privileged) throw Error('Use a restricted runtime login and apply db:grant');
+if (!permissions?.ready || permissions.privileged) throw Error('Use a restricted runtime login and apply migrations and db:grant. For local Docker, run npm run setup:local.');
 
 function mailer() {
   if (env.SMTP_URL && env.MAIL_FROM) {
@@ -32,7 +33,7 @@ function mailer() {
     await writeFile('.local-mail/'+randomUUID()+'.json',JSON.stringify({to,token}),{mode:0o600,flag:'wx'});
   };
 }
-const app=await createApp({pool,origin,secret:env.SESSION_SECRET,deliver:mailer()});
+const app=await createApp({pool,origin,secret:env.SESSION_SECRET,deliver:mailer(),localPreview:!production});
 // Keep plaintext HTTP local. Production requires a same-host HTTPS reverse proxy.
 const host = '127.0.0.1';
 // Express 5 also invokes this callback when binding the socket fails.

@@ -43,3 +43,8 @@ export const requireRole=role=>(req,res,next)=>{
   if (!req.user.roles.includes(role)) throw new Problem(403,'FORBIDDEN');
   next();
 };
+
+export const signedIn = auth => async (req, res, next) => {
+  req.user = await auth.user(req.tokens.access);
+  next();
+};

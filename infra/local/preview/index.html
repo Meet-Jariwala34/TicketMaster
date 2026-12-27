@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Event preview · TicketMaster</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="preview.js"></script>
+</head>
+<body>
+<header>
+  <strong><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M2 0h28v8a4 4 0 0 0 0 8v8H2v-8a4 4 0 0 0 0-8z"/><path d="M20 3v18" stroke="white" stroke-width="2" stroke-dasharray="3 3"/></svg>TicketMaster</strong>
+  <span>Local preview</span>
+</header>
+<main>
+  <div id="message" role="status">Loading the listing…</div>
+  <article hidden>
+    <div class="poster">
+      <div class="copy">
+        <div id="type"></div>
+        <h1></h1>
+        <div id="credit"></div>
+      </div>
+      <svg viewBox="0 0 400 300" aria-hidden="true" class="record">
+        <circle cx="206" cy="160" r="180" fill="#fc653b"/>
+        <g id="rings" fill="none" stroke="#261938" stroke-width="2"></g>
+        <circle cx="206" cy="160" r="64" fill="#ffd781"/>
+        <circle cx="206" cy="160" r="12" fill="#261938"/>
+        <path fill="#ede8fc" d="M310 6Q312 72 379 74Q312 75 310 142Q308 75 241 74Q308 72 310 6M66 154Q68 196 110 198Q68 200 66 242Q64 200 22 198Q64 196 66 154"/>
+      </svg>
+    </div>
+    <div class="columns">
+      <section>
+        <h2>Showtimes</h2>
+        <p id="host"></p>
+        <div id="times"></div>
+        <p id="address"></p>
+        <ul id="prices"></ul>
+      </section>
+      <section class="map">
+        <div class="summary"><h2>Seat map</h2><span id="count" role="status"></span></div>
+        <div id="seating"></div>
+        <button id="more" hidden>Load more seats</button>
+        <div class="legend"><span>Available</span><span>Unavailable</span><span>Accessible</span></div>
+      </section>
+    </div>
+  </article>
+</main>
+<footer>Read-only event preview · Prices and seats come from your local API.</footer>
+</body>
+</html>

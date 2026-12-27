@@ -1,5 +1,9 @@
 {
   "name": "@ticketing/hosts",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "@ticketing/platform": "*"
+  },
+  "main": "index.js"
 }
