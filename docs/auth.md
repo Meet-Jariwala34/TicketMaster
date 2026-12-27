@@ -4,7 +4,7 @@
 
 ## Start in VS Code
 
-Install Node.js 24, Docker with Compose v2 and the Thunder Client extension. Start Docker. From the repository root run the following in a terminal.
+Use Node.js 24 LTS (recommended) or Node.js 22.18+ on the 22.x line. Install Docker with Compose v2 and the Thunder Client extension. Start Docker Desktop. Run these commands one at a time from the repository root in VS Code. Wait for **Local database ready** before starting the API.
 
 ```sh
 npm ci
@@ -14,11 +14,30 @@ npm start
 
 Open [readiness](http://127.0.0.1:3000/health/ready). A healthy API returns `{"status":"ready"}`. Run `npm test` in a second terminal. Tests use a disposable database on the configured local PostgreSQL cluster. They do not change the accounts used by Thunder Client.
 
-The setup script creates a private .env only when one does not exist, starts PostgreSQL 17 on loopback port 5432, checks migration history, grants runtime privileges, seeds sample data and creates the restricted ticketing_web login if absent. The API listens on 127.0.0.1 port 3000. Use `npm run dev` for watch mode.
+The setup script creates `.env` or fills empty local settings in your existing file. It generates separate owner and API passwords and a random session secret on first use. Populated settings are preserved. You can leave Redis, MongoDB, Elasticsearch, Cassandra, Cloudinary, payment and telemetry variables blank for Phase 3. Keep `.env` private and out of Git.
+
+Setup starts PostgreSQL 17 on loopback port 5432, checks migration history, grants runtime privileges, seeds sample data and creates the restricted ticketing_web login if absent. The API listens on 127.0.0.1 port 3000. Use `npm run dev` for watch mode.
+
+### Troubleshooting local setup
+
+A running API keeps the terminal occupied. Leave it open and use a second PowerShell terminal to check the server.
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:3000/health/ready
+Get-NetTCPConnection -LocalPort 3000 -State Listen | Select-Object LocalAddress, OwningProcess
+```
+
+If the status is `ready`, only one instance is needed. If startup reports `EADDRINUSE`, check which process owns the port. Stop a previous copy of this API with Ctrl+C in its own terminal. To keep another application running, choose a free port such as 3001. Set `PORT=3001` and `APP_ORIGIN=http://127.0.0.1:3001` in `.env`, update Thunder Client’s `baseUrl` to match, then restart and check the printed readiness URL.
+
+
+- **Existing settings preserved** followed by **Missing restricted DATABASE_URL** means the old helper skipped an existing file. With the updated code, keep your blank `.env`, save it as UTF-8 and rerun `npm run setup:local`. Run `npm start` only after setup succeeds.
+- **LOCAL_RESET_MAILBOX** set to `0` in an older template disables the local inbox. Set it to `1` for local testing without SMTP. The helper respects an explicit opt-out.
+- **PostgreSQL rejected LOCAL_DB_PASSWORD** means the volume may already have credentials. Restore the original password and matching owner URLs. **PostgreSQL rejected DATABASE_URL** means you need the existing ticketing_web login credentials. Setup does not reset database passwords or erase volumes.
+- To check the file handling alone, run `npm run test:setup`. It uses temporary fixtures and requires no Docker or real secrets.
 
 ### If you already ran Phase 2
 
-Keep your existing volume and LOCAL_DB_PASSWORD. If you used only shell variables, keep the original password exported before running setup. A new random password cannot unlock an existing database. If .env already exists, edit it in place. Generate two independent random values by running `node -p "require('node:crypto').randomBytes(32).toString('hex')"` twice. Replace the placeholders below. The setup helper expects the local Compose names and URL format. Percent-encode special characters inside URLs.
+Keep your existing volume and LOCAL_DB_PASSWORD. If you used only shell variables, keep the original password exported before running setup. A new random password cannot unlock an existing database. If you already have the correct LOCAL_DB_PASSWORD and have never created a ticketing_web login, setup can fill the rest. For manual configuration of a new login, generate two independent random values by running `node -p "require('node:crypto').randomBytes(32).toString('hex')"` twice. Replace the placeholders below. The setup helper expects the local Compose names and URL format. Percent-encode special characters inside URLs.
 
 ```dotenv
 LOCAL_DB_PASSWORD=<existing-local-password>

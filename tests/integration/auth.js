@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { randomBytes } from 'node:crypto';
 import pg from 'pg';
 import { createApp } from '../../apps/api/src/app.js';
@@ -14,6 +16,18 @@ export async function checkAuth(t,owner,role,url) {
   const server=app.listen(0,'127.0.0.1');
   await once(server,'listening');
   t.after(async()=>{server.close();await pool.end()});
+  await t.test('second API process reports an occupied port and exits unsuccessfully',async()=>{
+    const port=String(server.address().port);
+    const env={...process.env, PORT:port, APP_ORIGIN:'http://127.0.0.1:'+port,
+      NODE_ENV:'test', DATABASE_URL:url, PGOPTIONS:'-c role='+role,
+      LOCAL_RESET_MAILBOX:'1', SMTP_URL:'', SESSION_SECRET:randomBytes(32).toString('hex')};
+    await assert.rejects(promisify(execFile)(process.execPath,['apps/api/src/server.js'],{env,timeout:10000}),err=>{
+      assert.equal(err.code,1);
+      assert.match(err.stderr,/EADDRINUSE/);
+      assert.doesNotMatch(err.stdout,/listening/);
+      return true;
+    });
+  });
   const jar=new Map();
   let csrf;
   const cookies=()=>Array.from(jar,([k,v])=>k+'='+v).join('; ');

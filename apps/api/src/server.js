@@ -8,7 +8,7 @@ const env=process.env;
 const port=Number(env.PORT || 3000);
 const origin=env.APP_ORIGIN || 'http://127.0.0.1:'+port;
 const production=env.NODE_ENV==='production';
-if (!env.DATABASE_URL) throw Error('Missing restricted DATABASE_URL');
+if (!env.DATABASE_URL) throw Error('Missing restricted DATABASE_URL. For local Docker, run npm run setup:local successfully before npm start.');
 if (production && !origin.startsWith('https://')) throw Error('HTTPS origin required');
 const pool=new pg.Pool({connectionString:env.DATABASE_URL,max:10,connectionTimeoutMillis:3000,
   idleTimeoutMillis:30000,statement_timeout:4000,query_timeout:5000});
@@ -34,7 +34,24 @@ function mailer() {
 }
 const app=await createApp({pool,origin,secret:env.SESSION_SECRET,deliver:mailer()});
 // Keep plaintext HTTP local. Production requires a same-host HTTPS reverse proxy.
-const server=app.listen(port,'127.0.0.1',()=>console.log(JSON.stringify({event:'listening',port})));
+const host = '127.0.0.1';
+// Express 5 also invokes this callback when binding the socket fails.
+const server = app.listen(port, host, error => {
+  if (error) {
+    const message = error.code === 'EADDRINUSE'
+      ? 'Port already in use. Check the existing server or change PORT and APP_ORIGIN in .env.'
+      : 'Could not start the HTTP listener. Check the port and local permissions.';
+    console.error(JSON.stringify({event:'listen_failed', code:error.code, host, port, message}));
+    process.exitCode = 1;
+    void pool.end();
+    return;
+  }
+  const boundPort = server.address().port;
+  console.log(JSON.stringify({
+    event:'listening', port:boundPort, pid:process.pid,
+    readyUrl:'http://' + host + ':' + boundPort + '/health/ready'
+  }));
+});
 server.requestTimeout=15000;
 server.headersTimeout=10000;
 server.setTimeout(30000,socket=>socket.destroy());
