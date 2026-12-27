@@ -8,7 +8,7 @@
     "packages/*"
   ],
   "engines": {
-    "node": ">=24"
+    "node": "^22.18.0 || >=24"
   },
   "dependencies": {
     "pg": "8.23.1"
@@ -19,10 +19,11 @@
     "db:seed": "node --env-file-if-exists=.env db/postgres/cli.js seed",
     "db:test": "node --env-file-if-exists=.env --test tests/integration/database.test.js",
     "db:docs": "node --env-file-if-exists=.env db/postgres/diagram.js",
-    "test": "npm run db:test",
+    "test": "npm run test:setup && npm run db:test",
     "db:explore": "node --env-file-if-exists=.env tests/integration/export.js",
     "start": "node --env-file-if-exists=.env apps/api/src/server.js",
     "dev": "node --env-file-if-exists=.env --watch apps/api/src/server.js",
-    "setup:local": "node infra/local/setup.js"
+    "setup:local": "node infra/local/setup.js",
+    "test:setup": "node --test tests/unit/local-setup.test.js"
   }
 }

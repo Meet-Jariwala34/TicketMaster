@@ -8,7 +8,7 @@ const env=process.env;
 const port=Number(env.PORT || 3000);
 const origin=env.APP_ORIGIN || 'http://127.0.0.1:'+port;
 const production=env.NODE_ENV==='production';
-if (!env.DATABASE_URL) throw Error('Missing restricted DATABASE_URL');
+if (!env.DATABASE_URL) throw Error('Missing restricted DATABASE_URL. For local Docker, run npm run setup:local successfully before npm start.');
 if (production && !origin.startsWith('https://')) throw Error('HTTPS origin required');
 const pool=new pg.Pool({connectionString:env.DATABASE_URL,max:10,connectionTimeoutMillis:3000,
   idleTimeoutMillis:30000,statement_timeout:4000,query_timeout:5000});

@@ -10,7 +10,7 @@ The diagram shows the main purchase path. The [generated reference](schema.md) c
 
 ## Run locally
 
-Use Node.js 24 or later, npm and PostgreSQL 17. The following example starts an isolated local development instance with Docker Compose. Run it in a POSIX shell from the project root. Keep using that shell for the remaining commands. The generated password must be retained privately to reconnect to an existing Docker volume.
+Use Node.js 24 LTS (recommended) or 22.18+ on the 22.x line, npm and PostgreSQL 17. The following example starts an isolated local development instance with Docker Compose. Run it in a POSIX shell from the project root. Keep using that shell for the remaining commands. The generated password must be retained privately to reconnect to an existing Docker volume.
 
 ```sh
 npm ci
