@@ -18,9 +18,10 @@ const {rows:[permissions]}=await pool.query(`SELECT
   has_function_privilege('ticketing.auth_lookup(text)','EXECUTE')
     AND coalesce(has_function_privilege(to_regprocedure('ticketing.discovery_rows(uuid[])'),'EXECUTE'),false)
     AND coalesce(has_function_privilege(to_regprocedure('ticketing.reserve_seats(uuid,uuid[],integer,text,bytea)'),'EXECUTE'),false)
-    AND coalesce(has_function_privilege(to_regprocedure('ticketing.start_checkout(uuid,text,bytea)'),'EXECUTE'),false) AS ready
+    AND coalesce(has_function_privilege(to_regprocedure('ticketing.start_checkout(uuid,text,bytea)'),'EXECUTE'),false)
+    AND coalesce(has_function_privilege(to_regprocedure('ticketing.begin_payment(uuid,text,text,bytea)'),'EXECUTE'),false) AS ready
   FROM pg_roles WHERE rolname=current_user AND NOT (rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb)`);
-if (!permissions?.ready || permissions.privileged) throw Error('Use a restricted runtime login and apply migrations and db:grant. Run npm run setup:booking for local Phase 6.');
+if (!permissions?.ready || permissions.privileged) throw Error('Use a restricted runtime login and apply migrations and db:grant. Run npm run setup:payments for local Phase 7.');
 
 function mailer() {
   if (env.SMTP_URL && env.MAIL_FROM) {
@@ -35,7 +36,7 @@ function mailer() {
     await writeFile('.local-mail/'+randomUUID()+'.json',JSON.stringify({to,token}),{mode:0o600,flag:'wx'});
   };
 }
-const app=await createApp({pool,origin,secret:env.SESSION_SECRET,deliver:mailer(),localPreview:!production,searchEnv:env});
+const app=await createApp({pool,origin,secret:env.SESSION_SECRET,deliver:mailer(),localPreview:!production,searchEnv:env,paymentEnv:env});
 // Keep plaintext HTTP local. Production requires a same-host HTTPS reverse proxy.
 const host = '127.0.0.1';
 // Express 5 also invokes this callback when binding the socket fails.

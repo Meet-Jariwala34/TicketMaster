@@ -56,7 +56,7 @@ export async function grantRuntime(db, name, worker = false) {
       AND NOT (r.rolsuper OR r.rolbypassrls OR r.rolcreaterole OR r.rolcreatedb)
       AND NOT pg_has_role(r.oid, (SELECT nspowner FROM pg_namespace WHERE nspname='ticketing'), 'MEMBER')`, [name]);
     if (!rows.length) throw Error('Expected an existing unprivileged role separate from the schema owner');
-    await db.query((await read(worker ? 'search-grants.sql' : 'runtime-grants.sql')).replaceAll(':runtime', '"' + name + '"'));
+    await db.query((await read(worker === "payments" ? "payment-grants.sql" : worker ? 'search-grants.sql' : 'runtime-grants.sql')).replaceAll(':runtime', '"' + name + '"'));
   });
 }
 
@@ -76,6 +76,7 @@ async function main() {
   try {
     if (action === 'migrate') console.log('Applied migrations', await migrate(db));
     else if (action === 'grant') await grantRuntime(db, process.env.DB_RUNTIME_ROLE);
+    else if (action === "grant-payments") await grantRuntime(db,process.env.DB_PAYMENT_ROLE,"payments");
     else if (action === "grant-search") await grantRuntime(db,process.env.DB_SEARCH_ROLE,true);
     else if (action === 'seed') {
       const {rows:[{name}]} = await db.query('SELECT current_database() AS name');

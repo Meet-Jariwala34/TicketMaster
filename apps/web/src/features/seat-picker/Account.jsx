@@ -91,6 +91,9 @@ function Order({order}) {
       <strong>{detail.title}</strong>
       <p>{detail.items.map(s=>s.section+' '+s.row+s.label).join(', ')}</p>
       <p className="muted text-xs">Order {detail.id}</p>
+      <a className="link block mt-2" href={'?event='+detail.eventId+'&show='+detail.performanceId+'&order='+detail.id}>
+        {detail.status==='confirmed'?'View tickets':detail.status==='pending_payment'?'Continue to payment':'View payment status'}
+      </a>
       {detail.status==='pending_payment' && <a className="link" href={'?event='+detail.eventId+'&show='+detail.performanceId+'&hold='+detail.holdId}>View reservation</a>}
     </div>}
   </div>;

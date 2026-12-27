@@ -34,6 +34,10 @@ Follow the [discovery walkthrough](discovery.md) for the React search page, 28 T
 
 Follow the [two-buyer walkthrough and 30 Thunder Client requests](reservations.md). Check the [desktop countdown](booking.png) and [phone seat map](booking-mobile.png), then run the [SQL checks](../db/postgres/inspect-booking.sql). Run `npm run test:booking` to reproduce the 100-buyer race against an isolated PostgreSQL database.
 
+## Phase 7 · Checkout and tickets
+
+Use the [payment walkthrough](payments.md) to test a decline, retry, print two QR tickets and simulate a late payment. The [SQL checks](../db/postgres/inspect-payments.sql) show sold seats, deduplicated events and the refund ledger. Run `npm run test:payments` to repeat the checks with temporary inventory.
+
 ## Web phases · UI review plan
 
 Include a local start command, route list, desktop and phone screenshots, and a walkthrough for each working flow. Pair visible outcomes with API responses and database checks. Cover loading, empty, error, permission and keyboard states. For seat selection, verify that two browsers cannot both claim the same seat.

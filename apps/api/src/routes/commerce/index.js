@@ -1,3 +1,4 @@
+import { paymentRoutes } from './payments.js';
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
@@ -25,7 +26,7 @@ function key(req) {
   return value;
 }
 
-export function commerce(pool, auth) {
+export function commerce(pool, auth, config) {
   const router=Router();
   const buyer=[signedIn(auth),requireRole('buyer')];
   const limit=rateLimit({
@@ -55,5 +56,6 @@ export function commerce(pool, auth) {
   router.post('/orders',buyer,limit,handle((db,req)=>checkout(db,parse(order,req.body).holdId,key(req)),201));
   router.get('/orders/:id',buyer,handle((db,req)=>details(db,parse(id,req.params.id),true)));
   router.get('/me/orders',buyer,handle((db,req)=>orders(db,parse(listing,req.query))));
+  paymentRoutes(router,{buyer,limit,handle,key,config});
   return router;
 }

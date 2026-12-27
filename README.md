@@ -2,9 +2,13 @@
 
 [Visual review guide](docs/review.md) · [Database explorer preview](docs/database-preview.png)
 
+**Phase 7 · Payments, webhooks and QR tickets.** [Run checkout and 36 Thunder Client requests](docs/payments.md) · [SQL checks](db/postgres/inspect-payments.sql)
+
+Use the local simulator or optional Stripe test Checkout to try payments. The worker verifies each order against its seat ownership, issues one ticket per seat and compensates late captures. No live charges are enabled.
+
 **Phase 6 · Seat reservations and pending orders.** [Try the seat picker and 30 Thunder Client requests](docs/reservations.md) · [Desktop](docs/booking.png) · [Phone](docs/booking-mobile.png) · [SQL checks](db/postgres/inspect-booking.sql)
 
-Choose seats, sign in, hold a group, review the total and create or cancel a pending order. PostgreSQL prevents overlapping claims across API instances. Payment processing and ticket issuance are planned for Phase 7.
+Choose seats, sign in, hold a group, review the total and create or cancel a pending order. PostgreSQL prevents overlapping claims across API instances.
 
 **Phase 5 · Event discovery and search.** [Start the app and try 28 Thunder Client requests](docs/discovery.md) · [Desktop](docs/discovery.png) · [Phone](docs/discovery-mobile.png)
 
@@ -18,7 +22,7 @@ Organizers can manage staff, venues, seat maps, drafts and showtimes. Guests can
 
 [Set up the database](docs/database.md) · [View the booking ERD](docs/erd.svg) · [Browse every table and index](docs/schema.md)
 
-Start with **one repository, one React application, one Express API and separate search and expiry workers**. This is a modular monolith. Server modules share a release and can coordinate through local function calls. A seat hold needs a short database transaction. A poster upload, search update or email can finish independently.
+Start with **one repository, one React application, one Express API and separate search and payment workers**. This is a modular monolith. Server modules share a release and can coordinate through local function calls. A seat hold needs a short database transaction. A poster upload, search update or email can finish independently.
 
 ## Folder tree
 

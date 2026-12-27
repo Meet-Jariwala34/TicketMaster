@@ -116,3 +116,20 @@ test('invalid Redis ports and conflicting URLs fail without changing the file', 
     assert.equal(file.read(),original);
   }
 });
+
+test('Phase 7 setup keeps existing credentials and generates distinct local signing secrets once',t=>{
+  const file=fixture(t,'PORT=8001\r\nLOCAL_REDIS_PORT=6380\r\nPAYMENT_MODE=\r\n');
+  const setup=()=>prepareLocalEnv(file.path,{},false,true);
+  const {env}=setup();
+  const before=file.read();
+  assert.equal(env.PAYMENT_MODE,'local');
+  assert.equal(env.LOCAL_REDIS_PORT,'6380');
+  assert.equal(env.APP_ORIGIN,'http://127.0.0.1:8001');
+  assert.equal(new URL(env.PAYMENT_DATABASE_URL).username,'ticketing_payments');
+  assert.equal(new Set([env.SESSION_SECRET,env.TICKET_SIGNING_SECRET,env.LOCAL_PAYMENT_WEBHOOK_SECRET]).size,3);
+  setup();
+  assert.equal(file.read(),before);
+  const unsafe=fixture(t,'PAYMENT_DATABASE_URL=postgresql://user@remote/other');
+  assert.throws(()=>prepareLocalEnv(unsafe.path,{},false,true),/PAYMENT_DATABASE_URL/);
+  assert.equal(unsafe.read(),'PAYMENT_DATABASE_URL=postgresql://user@remote/other');
+});

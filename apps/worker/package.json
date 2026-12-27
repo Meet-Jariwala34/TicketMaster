@@ -4,6 +4,7 @@
   "type": "module",
   "dependencies": {
     "@ticketing/discovery": "*",
+    "@ticketing/payments": "*",
     "pg": "8.23.1"
   }
 }

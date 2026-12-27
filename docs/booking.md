@@ -4,7 +4,7 @@
 
 [Try the Phase 6 implementation](reservations.md) · [PostgreSQL functions](../db/postgres/migrations/012_booking.sql) · [HTTP tests](../tests/integration/booking.js)
 
-Phase 6 implements seat selection, quotes, holds, release, expiry, pending orders and private history. The payment and ticket issuance steps below describe the next phase.
+Phase 6 implements seat selection, quotes, holds, release, expiry, pending orders and private history. [Phase 7](payments.md) adds payment verification, reconciliation and QR tickets in test mode. See the [settlement transaction](../db/postgres/migrations/013_payments.sql) and [payment tests](../tests/integration/payments.js).
 
 **Invariant.** For a given performance and seat, at most one buyer may hold the seat at a time, and at most one valid ticket may exist. PostgreSQL enforces ownership on the primary. Every API instance and worker must follow the same rules, including scheduled cleanup, cancellations and administrative changes.
 
@@ -86,7 +86,7 @@ This flow assumes a provider that supports idempotency and status lookup. For pr
 
 ## End-to-end targets before live sales
 
-The [database tests](../tests/integration/database.test.js) cover the storage layer. The [Phase 6 tests](../tests/integration/booking.js) add API races, account boundaries, idempotency, pending orders and cleanup. Provider and production load scenarios remain future work.
+The [database tests](../tests/integration/database.test.js) cover the storage layer. The [Phase 6 tests](../tests/integration/booking.js) add API races, account boundaries, idempotency, pending orders and cleanup. Stripe calls are simulated in the tests. Real provider and production load testing remain separate.
 
 | Suite | Scenario | Required result |
 | --- | --- | --- |
