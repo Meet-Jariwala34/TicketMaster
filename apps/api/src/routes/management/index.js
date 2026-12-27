@@ -4,7 +4,7 @@ import { Problem } from '@ticketing/identity';
 import { withActor } from '@ticketing/platform/postgres/index.js';
 import * as hosts from '@ticketing/hosts';
 import * as catalog from '@ticketing/catalog';
-import { signedIn, requireRole } from '../../middleware/security.js';
+import { signedIn } from '../../middleware/security.js';
 import { parse } from '../../middleware/input.js';
 import * as schema from './schemas.js';
 
@@ -63,8 +63,6 @@ export function management(pool, auth) {
     hosts.createHost(db, parse(schema.host, req.body)), 201));
   router.patch('/hosts/:hostId', writes, session, handle((db, p, req) =>
     hosts.updateHost(db, p.hostId, parse(schema.profile, req.body))));
-  router.post('/admin/hosts/:hostId/verify', writes, session, requireRole('admin'), handle((db, p, req) =>
-    hosts.verifyHost(db, p.hostId, parse(schema.review, req.body).reason)));
   router.get('/hosts/:hostId/members', session, memberList(hosts.members));
   router.put('/hosts/:hostId/members/:userId', writes, session, handle((db, p, req) =>
     hosts.setRole(db, p.hostId, p.userId, parse(schema.member, req.body).role)));

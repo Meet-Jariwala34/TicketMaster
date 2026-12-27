@@ -8,7 +8,8 @@ import { client } from './client.js';
 export async function checkHosts(t, db, role, url) {
   const pool = new pg.Pool({connectionString: url, options: '-c role='+role, max: 3});
   const origin = 'https://tickets.example.test';
-  const app = await createApp({ pool, origin, secret: randomBytes(32).toString('hex'),
+  let token;
+  const app = await createApp({ pool, origin, deliver:async (to,code)=>{token=code;}, secret: randomBytes(32).toString('hex'),
     log: entry => { if (entry.event === 'error') console.error(entry); } });
   const server = app.listen(0, '127.0.0.1');
   await once(server,'listening');
@@ -131,6 +132,9 @@ export async function checkHosts(t, db, role, url) {
     await owner('DELETE',member,204);
     await staff('GET',org+event,404);
     await staff('PATCH',event,404,{expectedVersion:4,title:'Change'});
+    await reviewer('POST',verify,403,review);
+    await reviewer('POST','/admin/challenge',202,{});
+    await reviewer('POST','/admin/challenge/verify',200,{code:token});
     await reviewer('POST',verify,200,review);
     await reviewer('POST',verify,409,review);
     await reviewer('GET',org,404);

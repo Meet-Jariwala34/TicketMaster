@@ -37,6 +37,9 @@
     "setup:booking": "node infra/local/setup.js --booking && npm run build:discovery",
     "setup:payments": "node infra/local/setup.js --booking --payments && npm run build:discovery",
     "payment:worker": "node --env-file-if-exists=.env apps/worker/src/payments.js",
-    "test:payments": "node --env-file-if-exists=.env --test --test-name-pattern=\"Phase 7\" tests/integration/database.test.js"
+    "test:payments": "node --env-file-if-exists=.env --test --test-name-pattern=\"Phase 7\" tests/integration/database.test.js",
+    "setup:admin": "npm run setup:payments",
+    "admin:grant": "node --env-file-if-exists=.env infra/local/grant-admin.js",
+    "test:admin": "node --env-file-if-exists=.env --test --test-name-pattern=\"Phase 8\" tests/integration/database.test.js"
   }
 }

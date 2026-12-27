@@ -4,8 +4,6 @@ export const createHost = (db, profile) =>
   command(db, 'SELECT create_host($1) AS result', [profile]);
 export const updateHost = (db, hostId, profile) =>
   command(db, 'SELECT update_host($1,$2) AS result', [hostId, profile]);
-export const verifyHost = (db, hostId, reason) =>
-  command(db, 'SELECT admin_verify_host($1,$2) AS result', [hostId, reason]);
 
 // host_members is restricted by RLS to the current actor's own memberships.
 const profile = `SELECT h.id, h.name, h.kind, h.status, h.bio, h.logo_asset_id AS "logoAssetId", m.role

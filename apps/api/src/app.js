@@ -1,3 +1,4 @@
+import { administration } from './routes/administration.js';
 import { configuration } from '@ticketing/payments';
 import { webhook } from './routes/commerce/payments.js';
 import express from 'express';
@@ -43,7 +44,7 @@ export async function createApp({pool,origin,secret,deliver,localPreview=false,s
   const payments=configuration(paymentEnv,origin);
   if (payments) app.use('/api/v1/webhooks',webhook(pool,payments));
   app.use('/api/v1',cookieParser(),guard.middleware,express.json({limit:'16kb'}),routes(auth,guard,deliver,log),
-    browse(search),management(pool,auth),commerce(pool,auth,payments));
+    browse(search),administration(pool,auth,deliver),management(pool,auth),commerce(pool,auth,payments));
   app.use('/api/v1/me/favorites',savedEvents(pool,auth));
   app.use(()=>{throw new Problem(404,'NOT_FOUND')});
   app.use((err,req,res,next)=>{

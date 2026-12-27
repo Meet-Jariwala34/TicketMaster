@@ -19,21 +19,23 @@ const {rows:[permissions]}=await pool.query(`SELECT
     AND coalesce(has_function_privilege(to_regprocedure('ticketing.discovery_rows(uuid[])'),'EXECUTE'),false)
     AND coalesce(has_function_privilege(to_regprocedure('ticketing.reserve_seats(uuid,uuid[],integer,text,bytea)'),'EXECUTE'),false)
     AND coalesce(has_function_privilege(to_regprocedure('ticketing.start_checkout(uuid,text,bytea)'),'EXECUTE'),false)
-    AND coalesce(has_function_privilege(to_regprocedure('ticketing.begin_payment(uuid,text,text,bytea)'),'EXECUTE'),false) AS ready
+    AND coalesce(has_function_privilege(to_regprocedure('ticketing.begin_payment(uuid,text,text,bytea)'),'EXECUTE'),false)
+    AND coalesce(has_function_privilege(to_regprocedure('ticketing.staff_request(bytea,text,jsonb)'),'EXECUTE'),false) AS ready
   FROM pg_roles WHERE rolname=current_user AND NOT (rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb)`);
-if (!permissions?.ready || permissions.privileged) throw Error('Use a restricted runtime login and apply migrations and db:grant. Run npm run setup:payments for local Phase 7.');
+if (!permissions?.ready || permissions.privileged) throw Error('Use a restricted runtime login and apply migrations and db:grant. Run npm run setup:admin for local Phase 8.');
 
 function mailer() {
   if (env.SMTP_URL && env.MAIL_FROM) {
     const smtp=nodemailer.createTransport(env.SMTP_URL,{requireTLS:true});
-    return (to,key)=>smtp.sendMail({from:env.MAIL_FROM,to,subject:'TicketMaster password reset',
-      text:'Your one-time reset token expires in 15 minutes.\n'+key});
+    return (to,key,purpose)=>smtp.sendMail({from:env.MAIL_FROM,to,
+      subject:purpose==='admin'?'TicketMaster staff verification':'TicketMaster password reset',
+      text:(purpose==='admin'?'Your staff code expires in 5 minutes.':'Your one-time reset token expires in 15 minutes.')+'\n'+key});
   }
   if (production || env.LOCAL_RESET_MAILBOX!=='1' || !origin.startsWith('http://127.0.0.1:'))
     throw Error('Configure SMTP or explicitly enable the local development mailbox');
-  return async (to,token)=>{
+  return async (to,token,purpose)=>{
     await mkdir('.local-mail',{recursive:true,mode:0o700});
-    await writeFile('.local-mail/'+randomUUID()+'.json',JSON.stringify({to,token}),{mode:0o600,flag:'wx'});
+    await writeFile('.local-mail/'+(purpose==='admin'?'admin-':'')+randomUUID()+'.json',JSON.stringify({to,token}),{mode:0o600,flag:'wx'});
   };
 }
 const app=await createApp({pool,origin,secret:env.SESSION_SECRET,deliver:mailer(),localPreview:!production,searchEnv:env,paymentEnv:env});
