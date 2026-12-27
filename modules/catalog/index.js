@@ -77,7 +77,7 @@ export async function publicEvent(db, eventId) {
 export async function showtimes(db, eventId, { cursor, limit }) {
   if (!await publicEvent(db, eventId)) return undefined;
   const { rows } = await db.query(`
-    SELECT ${showFields}, p.venue_id AS "venueId", p.venue, p.hall, p.city, p.street_address AS address,
+    SELECT ${showFields}, p.price_version AS "priceVersion", p.venue_id AS "venueId", p.venue, p.hall, p.city, p.street_address AS address,
       p.country_code AS "countryCode", p.time_zone AS "timeZone",
       (p.status='on_sale' AND statement_timestamp()>=p.sales_open_at
         AND statement_timestamp()<p.sales_close_at) AS "salesOpen"
@@ -91,13 +91,20 @@ export async function showtimes(db, eventId, { cursor, limit }) {
 // Show recent availability from the redacted view. Booking will recheck the
 // inventory row under a lock, even when this response says it is available.
 export async function seats(db, performanceId, { cursor, limit, section }) {
-  const show = await db.query('SELECT FROM public_performances WHERE id=$1', [performanceId]);
-  if (!show.rowCount) return undefined;
-  const {rows} = await db.query(`
-    SELECT seat_id AS id, section, row_label AS "row", seat_label AS label,
-      accessible, tier, price_minor::int AS "priceMinor", currency, available
-    FROM public_inventory WHERE performance_id=$1 AND ($2::uuid IS NULL OR seat_id>$2)
-      AND ($3::text IS NULL OR section=$3)
-    ORDER BY seat_id LIMIT $4`, [performanceId, cursor, section, limit+1]);
-  return page(rows, limit);
+  // The version must describe exactly the prices returned, even if the
+  // catalog changes during a read. Use one snapshot and one round trip.
+  const { rows: [show] } = await db.query(`
+    SELECT p.price_version, COALESCE((
+      SELECT json_agg(v ORDER BY v.id)
+      FROM (
+        SELECT seat_id AS id, section, row_label AS "row", seat_label AS label,
+          accessible, tier, price_minor AS "priceMinor", currency, available
+        FROM public_inventory WHERE performance_id=$1 AND ($2::uuid IS NULL OR seat_id>$2)
+          AND ($3::text IS NULL OR section=$3)
+        ORDER BY seat_id LIMIT $4
+      ) v
+    ),'[]'::json) AS items
+    FROM public_performances p WHERE p.id=$1`, [performanceId, cursor, section, limit+1]);
+  if (!show) return undefined;
+  return { ...page(show.items, limit), priceVersion:show.price_version };
 }

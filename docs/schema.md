@@ -505,6 +505,7 @@ Forced row-level security.
 ```sql
 CREATE INDEX buyer_holds ON ticketing.holds USING btree (buyer_id, created_at DESC);
 CREATE INDEX expiring_holds ON ticketing.holds USING btree (expires_at, id) WHERE (status = 'active'::text);
+CREATE INDEX holds_by_buyer_show ON ticketing.holds USING btree (buyer_id, performance_id, expires_at) WHERE (status = ANY (ARRAY['active'::text, 'converted'::text]));
 CREATE UNIQUE INDEX holds_id_buyer_id_performance_id_currency_key ON ticketing.holds USING btree (id, buyer_id, performance_id, currency);
 CREATE UNIQUE INDEX holds_id_performance_id_key ON ticketing.holds USING btree (id, performance_id);
 CREATE UNIQUE INDEX holds_pkey ON ticketing.holds USING btree (id);

@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@ticketing/booking": "*",
     "@ticketing/catalog": "*",
     "@ticketing/discovery": "*",
     "@ticketing/engagement": "*",

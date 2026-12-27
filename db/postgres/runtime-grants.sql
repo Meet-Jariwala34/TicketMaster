@@ -25,3 +25,8 @@ GRANT EXECUTE ON FUNCTION ticketing.create_host(jsonb), ticketing.update_host(uu
   ticketing.schedule_performance(uuid,bigint,jsonb), ticketing.remove_performance(uuid,bigint,uuid),
   ticketing.archive_draft(uuid,bigint), ticketing.publish_event(uuid,bigint) TO :runtime;
 GRANT EXECUTE ON FUNCTION ticketing.discovery_rows(uuid[]) TO :runtime;
+
+-- No raw inventory, order, or request key writes.
+GRANT EXECUTE ON FUNCTION ticketing.reserve_seats(uuid,uuid[],int,text,bytea),
+  ticketing.start_checkout(uuid,text,bytea),ticketing.release_hold(uuid),
+  ticketing.booking_details(uuid,boolean),ticketing.expire_booking_batch() TO :runtime;

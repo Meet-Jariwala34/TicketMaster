@@ -31,6 +31,9 @@
     "search:reindex": "npm run search:worker -- --reindex --once",
     "test:discovery": "node --env-file-if-exists=.env --test --test-name-pattern=\"Phase 5\" tests/integration/with-search.js",
     "build:discovery": "npm run build -w apps/web",
-    "bench:search": "node --env-file-if-exists=.env tests/load/search.js"
+    "bench:search": "node --env-file-if-exists=.env tests/load/search.js",
+    "booking:worker": "node --env-file-if-exists=.env apps/worker/src/schedules/expiry.js",
+    "test:booking": "node --env-file-if-exists=.env --test --test-name-pattern=\"Phase 6\" tests/integration/database.test.js",
+    "setup:booking": "node infra/local/setup.js --booking && npm run build:discovery"
   }
 }

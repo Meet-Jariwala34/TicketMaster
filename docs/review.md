@@ -30,6 +30,10 @@ Follow the [27 requests and local preview walkthrough](hosts.md). Compare [the d
 
 Follow the [discovery walkthrough](discovery.md) for the React search page, 28 Thunder Client requests, [database checks](../db/postgres/inspect-discovery.sql) and a local latency benchmark. Compare [desktop](discovery.png) and [phone](discovery-mobile.png) layouts.
 
+## Phase 6 · Holds, expiry and pending orders
+
+Follow the [two-buyer walkthrough and 30 Thunder Client requests](reservations.md). Check the [desktop countdown](booking.png) and [phone seat map](booking-mobile.png), then run the [SQL checks](../db/postgres/inspect-booking.sql). Run `npm run test:booking` to reproduce the 100-buyer race against an isolated PostgreSQL database.
+
 ## Web phases · UI review plan
 
 Include a local start command, route list, desktop and phone screenshots, and a walkthrough for each working flow. Pair visible outcomes with API responses and database checks. Cover loading, empty, error, permission and keyboard states. For seat selection, verify that two browsers cannot both claim the same seat.

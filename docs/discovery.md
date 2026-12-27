@@ -45,11 +45,11 @@ docker compose --env-file .env -f infra/local/postgres.compose.yml -f infra/loca
 
 1. Enter **Mira Sen**. The result is Afterglow. The search waits 300 ms after typing in either text field and cancels superseded requests.
 2. Enter **Surat** and choose **Concerts**. Open **Filters**, set the maximum to **499** rupees and check the empty state. Change it to **500** to see the event again.
-3. Select **View show**. The Phase 4 page opens the matching performance. Check ₹500 and ₹750, then use Back to return to your filters.
+3. Select **View show**. The [seat picker](reservations.md) opens the matching performance. Check ₹500 and ₹750, then use Back to return to your filters.
 4. Clear filters, compare **Trending** with **Soonest**, switch themes and try **Load more events**. Resize to phone width. Tab and Enter work on the event cards.
 5. To test background indexing, publish another uniquely named event using the [Phase 4 walkthrough](hosts.md). Switch back to the Phase 5 Thunder Client environment afterward. Wait for a successful search_batch in Terminal 2 and search for its title. The direct event endpoint reads the committed row immediately.
 
-The illustrated covers are category artwork for local review. This phase includes discovery and a read-only seat view. Checkout and seat holds are later work.
+The illustrated covers are category artwork for local review. The original Phase 4 seat view remains at `/local/preview/`. The React app now supports holds and pending orders.
 
 ## Walk through 28 requests
 
