@@ -20,6 +20,9 @@
     "db:test": "node --env-file-if-exists=.env --test tests/integration/database.test.js",
     "db:docs": "node --env-file-if-exists=.env db/postgres/diagram.js",
     "test": "npm run db:test",
-    "db:explore": "node --env-file-if-exists=.env tests/integration/export.js"
+    "db:explore": "node --env-file-if-exists=.env tests/integration/export.js",
+    "start": "node --env-file-if-exists=.env apps/api/src/server.js",
+    "dev": "node --env-file-if-exists=.env --watch apps/api/src/server.js",
+    "setup:local": "node infra/local/setup.js"
   }
 }

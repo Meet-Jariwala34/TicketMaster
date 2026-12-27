@@ -2,7 +2,7 @@
 
 [Visual review guide](docs/review.md) · [Database explorer preview](docs/database-preview.png)
 
-**Phase 2 · Database design and executable migrations.** PostgreSQL now has schema migrations, a local dataset, permissions, and integration tests. React, the Express endpoints and the worker remain planned.
+**Phase 3 · Express authentication and authorization.** [Run the API and review 20 Thunder Client requests](docs/auth.md). The database, session API and permission checks are implemented. The web UI, event management endpoints and background worker are still planned.
 
 [Set up the database](docs/database.md) · [View the booking ERD](docs/erd.svg) · [Browse every table and index](docs/schema.md)
 
@@ -132,4 +132,4 @@ Build in this order. Each step has a concrete test.
 - [All 70 requested features by number, folder and reason](docs/features.md)
 - [An acceptance check for each feature](tests/README.md)
 
-To inspect the workspace names with Node and npm installed, run `npm pkg get name --workspaces` from this directory. There is no start script at this stage.
+To inspect the workspace names with Node and npm installed, run `npm pkg get name --workspaces` from this directory. Use `npm start` for the API after local setup.

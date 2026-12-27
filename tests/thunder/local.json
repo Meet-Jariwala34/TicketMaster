@@ -1,0 +1,33 @@
+{
+  "client": "Thunder Client",
+  "environmentName": "TicketMaster local",
+  "environmentId": "00978005-0b98-4506-bbcc-27795dc3658a",
+  "dateExported": "2026-01-01T00:00:00.000Z",
+  "version": "1.0",
+  "variables": [
+    {
+      "name": "baseUrl",
+      "value": "http://127.0.0.1:3000"
+    },
+    {
+      "name": "email",
+      "value": "buyer3@example.test"
+    },
+    {
+      "name": "password",
+      "value": "Only-local-demo-123!"
+    },
+    {
+      "name": "newPassword",
+      "value": "Changed-local-demo-456!"
+    },
+    {
+      "name": "csrfToken",
+      "value": ""
+    },
+    {
+      "name": "resetToken",
+      "value": ""
+    }
+  ]
+}

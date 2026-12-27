@@ -123,6 +123,7 @@ Forced row-level security.
 | `created_at` | `timestamp with time zone` | required |
 | `expires_at` | `timestamp with time zone` | required |
 | `revoked_at` | `timestamp with time zone` | nullable |
+| `access_until` | `timestamp with time zone` | required |
 
 - `FOREIGN KEY (user_id) REFERENCES ticketing.users(id) ON DELETE CASCADE`
 

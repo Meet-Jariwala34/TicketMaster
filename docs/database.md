@@ -20,12 +20,13 @@ export TEST_DATABASE_URL="postgresql://ticketing_owner:${LOCAL_DB_PASSWORD}@127.
 export DB_RUNTIME_ROLE=ticketing_api
 docker compose -f infra/local/postgres.compose.yml up -d --wait
 npm run db:migrate
+docker compose -f infra/local/postgres.compose.yml exec -T postgres psql -U ticketing_owner -d ticketing_dev < infra/local/roles.sql
 npm run db:grant
 npm run db:seed
 npm run db:test
 ```
 
-For repeated use, save those four settings in an ignored root `.env` and pass `--env-file .env` to Docker Compose. The npm commands load the file automatically. For a running PostgreSQL installation, skip Docker, point the URLs at the correct databases, and create a dedicated non-login runtime role before granting access. Local Compose creates that role on first initialization. Stop the local container with `docker compose -f infra/local/postgres.compose.yml stop`. Its named volume persists.
+For repeated use, save those four settings in an ignored root `.env` and pass `--env-file .env` to Docker Compose. The npm commands load the file automatically. For a running PostgreSQL installation, skip Docker, point the URLs at the correct databases, and create a dedicated non-login runtime role before granting access. Run the roles.sql command only on first initialization. The Phase 3 setup helper handles this step automatically. Stop the local container with `docker compose -f infra/local/postgres.compose.yml stop`. Its named volume persists.
 
 | Command | Behavior |
 | --- | --- |

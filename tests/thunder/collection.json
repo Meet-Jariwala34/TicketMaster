@@ -1,0 +1,562 @@
+{
+  "client": "Thunder Client",
+  "collectionName": "TicketMaster Phase 3",
+  "collectionId": "374eb9ac-1729-42f9-9959-990d81d1d59b",
+  "dateExported": "2026-01-01T00:00:00.000Z",
+  "version": "1.2",
+  "folders": [],
+  "requests": [
+    {
+      "_id": "a6cac629-0a97-424e-924d-d06323dce845",
+      "colId": "374eb9ac-1729-42f9-9959-990d81d1d59b",
+      "containerId": "",
+      "name": "01  Readiness  [200]",
+      "url": "{{baseUrl}}/health/ready",
+      "method": "GET",
+      "sortNum": 10000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "9739a540-5463-4732-a3ad-f779192b756b",
+      "colId": "374eb9ac-1729-42f9-9959-990d81d1d59b",
+      "containerId": "",
+      "name": "02  Guest profile  [401]",
+      "url": "{{baseUrl}}/api/v1/me",
+      "method": "GET",
+      "sortNum": 20000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "401"
+        }
+      ]
+    },
+    {
+      "_id": "b093dc3c-a600-4599-8481-43b4e1852b75",
+      "colId": "374eb9ac-1729-42f9-9959-990d81d1d59b",
+      "containerId": "",
+      "name": "03  Copy csrfToken  [200]",
+      "url": "{{baseUrl}}/api/v1/csrf",
+      "method": "GET",
+      "sortNum": 30000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "5d5ba826-0b23-4162-83ac-cf023b90447d",
+      "colId": "374eb9ac-1729-42f9-9959-990d81d1d59b",
+      "containerId": "",
+      "name": "04  Missing CSRF  [403]",
+      "url": "{{baseUrl}}/api/v1/users",
+      "method": "POST",
+      "sortNum": 40000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "403"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "910bd704-03d6-4c75-81e2-132be682472a",
+      "colId": "374eb9ac-1729-42f9-9959-990d81d1d59b",
+      "containerId": "",
+      "name": "05  Reject self-assigned admin  [400]",
+      "url": "{{baseUrl}}/api/v1/users",
+      "method": "POST",
+      "sortNum": 50000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"name\": \"Sample Buyer\",\n  \"role\": \"admin\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "d7c56e0e-cc7e-448e-af04-dda36b7d3a4b",
+      "colId": "374eb9ac-1729-42f9-9959-990d81d1d59b",
+      "containerId": "",
+      "name": "06  Create buyer  [201]",
+      "url": "{{baseUrl}}/api/v1/users",
+      "method": "POST",
+      "sortNum": 60000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"name\": \"Sample Buyer\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "0759db8b-8024-488a-8a4a-3b3b20a1a858",
+      "colId": "374eb9ac-1729-42f9-9959-990d81d1d59b",
+      "containerId": "",
+      "name": "07  Wrong password  [401]",
+      "url": "{{baseUrl}}/api/v1/sessions",
+      "method": "POST",
+      "sortNum": 70000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "401"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"WrongPassword\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "0c184b84-e3bb-44fd-95d9-455eafc251fe",
+      "colId": "374eb9ac-1729-42f9-9959-990d81d1d59b",
+      "containerId": "",
+      "name": "08  Login and copy csrfToken  [200]",
+      "url": "{{baseUrl}}/api/v1/sessions",
+      "method": "POST",
+      "sortNum": 80000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "d3b9bff7-fd11-4015-a7a8-4b3daf4e8c69",
+      "colId": "374eb9ac-1729-42f9-9959-990d81d1d59b",
+      "containerId": "",
+      "name": "09  My profile  [200]",
+      "url": "{{baseUrl}}/api/v1/me",
+      "method": "GET",
+      "sortNum": 90000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "7e4dd110-ff05-4ab5-95dc-ed7e391e285f",
+      "colId": "374eb9ac-1729-42f9-9959-990d81d1d59b",
+      "containerId": "",
+      "name": "10  Other account denied  [403]",
+      "url": "{{baseUrl}}/api/v1/users/00000000-0000-4000-8000-000000000002",
+      "method": "GET",
+      "sortNum": 100000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "403"
+        }
+      ]
+    },
+    {
+      "_id": "89d37fc2-54fe-4068-a1a8-9dd7c95ee162",
+      "colId": "374eb9ac-1729-42f9-9959-990d81d1d59b",
+      "containerId": "",
+      "name": "11  Buyer denied admin  [403]",
+      "url": "{{baseUrl}}/api/v1/admin/access",
+      "method": "GET",
+      "sortNum": 110000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "403"
+        }
+      ]
+    },
+    {
+      "_id": "a43f83e1-e788-49b3-86bf-412156300ac3",
+      "colId": "374eb9ac-1729-42f9-9959-990d81d1d59b",
+      "containerId": "",
+      "name": "12  Rotate and copy csrfToken  [200]",
+      "url": "{{baseUrl}}/api/v1/sessions/refresh",
+      "method": "POST",
+      "sortNum": 120000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "48846f94-e26d-4c2e-a5b1-f5b2792d365e",
+      "colId": "374eb9ac-1729-42f9-9959-990d81d1d59b",
+      "containerId": "",
+      "name": "13  Log out  [204]",
+      "url": "{{baseUrl}}/api/v1/sessions/current",
+      "method": "DELETE",
+      "sortNum": 130000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "204"
+        }
+      ]
+    },
+    {
+      "_id": "61da659c-a132-484b-90c2-a9095160cc4e",
+      "colId": "374eb9ac-1729-42f9-9959-990d81d1d59b",
+      "containerId": "",
+      "name": "14  Logged out profile  [401]",
+      "url": "{{baseUrl}}/api/v1/me",
+      "method": "GET",
+      "sortNum": 140000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "401"
+        }
+      ]
+    },
+    {
+      "_id": "c69d42cf-685e-4957-a505-2582d1ebc37f",
+      "colId": "374eb9ac-1729-42f9-9959-990d81d1d59b",
+      "containerId": "",
+      "name": "15  Copy csrfToken  [200]",
+      "url": "{{baseUrl}}/api/v1/csrf",
+      "method": "GET",
+      "sortNum": 150000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "1c3715e9-5a4d-4001-90a7-e77a73618aa6",
+      "colId": "374eb9ac-1729-42f9-9959-990d81d1d59b",
+      "containerId": "",
+      "name": "16  Request reset and check mailbox  [202]",
+      "url": "{{baseUrl}}/api/v1/password-resets",
+      "method": "POST",
+      "sortNum": 160000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "202"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"{{email}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "e18ded57-336f-47cb-a39e-6c4263ed71f4",
+      "colId": "374eb9ac-1729-42f9-9959-990d81d1d59b",
+      "containerId": "",
+      "name": "17  Reset password  [204]",
+      "url": "{{baseUrl}}/api/v1/password-resets/confirm",
+      "method": "POST",
+      "sortNum": 170000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "204"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"token\": \"{{resetToken}}\",\n  \"password\": \"{{newPassword}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "d324fa7c-5e5c-4f72-b32a-622287ccde63",
+      "colId": "374eb9ac-1729-42f9-9959-990d81d1d59b",
+      "containerId": "",
+      "name": "18  Copy csrfToken  [200]",
+      "url": "{{baseUrl}}/api/v1/csrf",
+      "method": "GET",
+      "sortNum": 180000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "17749a9b-f67d-4fdb-ac4c-2f57011eadbc",
+      "colId": "374eb9ac-1729-42f9-9959-990d81d1d59b",
+      "containerId": "",
+      "name": "19  Reject reused token  [400]",
+      "url": "{{baseUrl}}/api/v1/password-resets/confirm",
+      "method": "POST",
+      "sortNum": 190000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"token\": \"{{resetToken}}\",\n  \"password\": \"{{newPassword}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "80b3d6ac-7d85-4ef5-a1fd-4f8d6cdfc64b",
+      "colId": "374eb9ac-1729-42f9-9959-990d81d1d59b",
+      "containerId": "",
+      "name": "20  Login with new password  [200]",
+      "url": "{{baseUrl}}/api/v1/sessions",
+      "method": "POST",
+      "sortNum": 200000,
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{newPassword}}\"\n}",
+        "form": []
+      }
+    }
+  ]
+}

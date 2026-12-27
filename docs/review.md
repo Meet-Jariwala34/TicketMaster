@@ -18,9 +18,9 @@ Install the [Microsoft PostgreSQL extension](https://marketplace.visualstudio.co
 
 Run [inspect.sql](../db/postgres/inspect.sql) one query at a time. A fresh seed has 34 tables and three views excluding migration history, 20 available seats and zero duplicate ticket groups. The test suite creates its own bookings in a separate database. Testing never populates your development orders.
 
-## Phase 3 · API review plan
+## Phase 3 · API review
 
-Deliver a Thunder Client-compatible collection with local environment settings, exact request bodies, expected HTTP status codes and response examples. Check guest access, registration, login, session refresh, denied access to another account, logout and reset-token reuse. Keep test secrets in a local environment. Include a database query to verify each persistent change. These endpoints are pending implementation.
+Follow the [Thunder Client walkthrough](auth.md) and compare the HTTP results with [the database checks](../db/postgres/inspect-auth.sql).
 
 ## Web phases · UI review plan
 

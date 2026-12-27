@@ -9,9 +9,8 @@ services:
       - "127.0.0.1:5432:5432"
     volumes:
       - ticketing_data:/var/lib/postgresql/data
-      - ./roles.sql:/docker-entrypoint-initdb.d/001_roles.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ticketing_owner -d ticketing_dev"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ticketing_owner -d ticketing_dev"]
       interval: 3s
       timeout: 3s
       retries: 20
