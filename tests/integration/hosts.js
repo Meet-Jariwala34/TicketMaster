@@ -53,7 +53,9 @@ export async function checkHosts(t, db, role, url) {
     await staff('POST',events,404,draft);
     await owner('POST',verify,403,review);
     await db.query("INSERT INTO user_roles VALUES ($1,'admin'), ($2,'admin')",[ownerId,reviewerId]);
-    await owner('POST',verify,403,review);
+    await owner('POST','/admin/challenge',202,{});
+    await owner('POST','/admin/challenge/verify',200,{code:token});
+    assert.equal((await owner('POST',verify,403,review)).error,'FORBIDDEN');
     await db.query("DELETE FROM user_roles WHERE user_id=$1 AND role='admin'",[ownerId]);
     await assert.rejects(pool.query("SELECT ticketing.approve_host($1,NULL,'bypass')",[id]),{code:'42501'});
   });

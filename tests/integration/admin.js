@@ -127,7 +127,12 @@ export async function checkAdmin(t,db,role,url) {
     assert.equal(result.totals.net,'9007199254740893');
     assert.equal(result.days.length,1);
     await admin('GET',sales+query,404);
+    await db.query("INSERT INTO host_members VALUES($1,$2,'viewer')",[org.id,finance.id]);
+    await finance.send('GET',sales+query,403);
+    await db.query("UPDATE host_members SET role='finance' WHERE host_id=$1 AND user_id=$2",[org.id,finance.id]);
+    const memberView=await finance.send('GET',sales+query,200);
     const scoped=await buyer.send('GET',sales+query,200);
+    assert.deepEqual(memberView,scoped);
     assert.equal(scoped.totals.net,result.totals.net);
     assert.ok(!('profit' in scoped.totals) && !('costs' in scoped.days[0]));
     assert.equal((await admin('GET','/admin/audit?q='+a.id,200)).items.length,1);
