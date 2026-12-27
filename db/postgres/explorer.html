@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TicketMaster · Database explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#182338;font:15px/1.5 system-ui,sans-serif}
+header{background:#15243a;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header b{font-size:19px}header span{color:#b9d7ef;font-size:13px}
+main{margin:30px auto;width:min(90%,1250px)}section,aside,article{background:white;border:1px solid #dde3ec;border-radius:14px;padding:22px;min-width:0}
+h1,h2,p{margin:0 0 10px}h1{font-size:27px;letter-spacing:-.7px}h2{font-size:21px}p,small{color:#53647c}
+.grid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;margin:18px 0}
+button,input,select{font:inherit;border:1px solid #cad3e0;border-radius:7px;padding:8px 12px;background:white;color:inherit;max-width:100%}button{cursor:pointer}button:hover{border-color:#1b62c5}button[aria-pressed=true]{background:#204ead;color:white}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.top{justify-content:space-between}
+#seats{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;margin:18px 0}#seats button{padding:11px 1px;font-weight:650;border-bottom-width:4px}
+.available{background:#ddf7ee;color:#12634b;border-color:#8bd2bb}.held{background:#fff1d6;color:#824801;border-color:#efbe60}.sold{background:#e4e9fa;color:#313f8c;border-color:#a5afe7}
+#seats button[aria-pressed=true]{outline:2px solid #1e50a5;outline-offset:2px}#seats span{display:block;font-size:12px;font-weight:400}
+#detail{overflow-wrap:anywhere}#detail code{font-size:13px}#list{max-height:480px;overflow:auto;margin-top:10px}#list button{display:block;width:100%;text-align:left;border-color:transparent;font:14px monospace}
+#tabs{margin:14px 0}.scroll{overflow:auto;max-height:480px}table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}td,th{padding:10px 12px;border-bottom:1px solid #e1e7ef;white-space:nowrap}th{position:sticky;top:0;background:#edf2f9}td{font-family:monospace}#content p{overflow-wrap:anywhere;border-bottom:1px solid #e1e7ef;padding:10px 0}#content button{color:#174c99;margin-left:8px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}#list{max-height:145px}#seats{grid-template-columns:repeat(5,1fr)}section,aside,article{padding:14px}main{margin:16px auto;width:94%}h1{font-size:22px}}
+</style>
+<header><b>TicketMaster &nbsp; / &nbsp; Database explorer</b><span>PHASE 02 &nbsp; · &nbsp; PostgreSQL &nbsp; · &nbsp; Test snapshot</span></header>
+<main>
+<section>
+<div class="row top"><div><h1>The Last Orbit</h1><p>River Cinema · Hall 2 · Pune, India</p></div><div class="row" id="times"></div></div>
+<div id="seats"></div>
+<div id="detail" aria-live="polite"></div>
+</section>
+<div class="grid">
+<aside><h2>Schema</h2><p id="counts"></p><input type="search" id="q" placeholder="Find a table or view" aria-label="Filter tables and views"><div id="list"></div></aside>
+<article><h2 id="name"></h2><div class="row" id="tabs"></div><div class="scroll" id="content"></div></article>
+</div>
+<p>Read-only snapshot of synthetic test data. Holds show their state when the tests ran. Each relation shows up to 120 rows. Sensitive fields are omitted from row previews.</p>
+</main>
+<script>
+const {tables,seats}=/*DATA*/null;
+const el=id=>document.getElementById(id);
+function add(parent,tag,text){const node=document.createElement(tag);node.textContent=text;parent.append(node);return node}
+function button(parent,text,action,active){const b=add(parent,'button',text);b.onclick=action;if(active!==undefined)b.setAttribute('aria-pressed',active);return b}
+let time='18:00', seat='A18', selected='public_inventory', tab='Rows';
+function showSeats(){
+  const times=el('times'),line=el('seats'),detail=el('detail');
+  for(const box of [times,line,detail])box.replaceChildren();
+  for(const t of new Set(seats.map(s=>s.starts)))button(times,t,()=>{time=t;showSeats()},t===time);
+  for(const s of seats.filter(s=>s.starts===time)){
+    const b=button(line,s.seat,()=>{seat=s.seat;showSeats()},s.seat===seat);
+    b.className=s.state;add(b,'span',s.state);
+    if(s.seat===seat){
+      add(detail,'b',seat+' · ₹'+s.price_minor/100+' · '+s.state);
+      const ref=s.order_id||s.hold_id;
+      add(detail,'code',ref?'   '+(s.order_id?'Order ':'Hold ')+ref:'   No allocation');
+      if(s.ticket_id)add(detail,'div','Ticket '+s.ticket_id);
+    }
+  }
+}
+function select(name){selected=name;tab='Rows';el('q').value='';render();el('name').scrollIntoView({block:'nearest'})}
+function list(){
+  const dest=el('list');dest.replaceChildren();
+  for(const t of tables)if(t.name.includes(el('q').value.toLowerCase()))button(dest,t.name,()=>select(t.name),t.name===selected);
+  if(!dest.children.length)add(dest,'p','No matching tables or views.');
+}
+function render(){
+  list();const t=tables.find(t=>t.name===selected);
+  el('name').textContent=t.name;
+  const tabs=el('tabs'),out=el('content');tabs.replaceChildren();out.replaceChildren();out.scrollTop=out.scrollLeft=0;
+  for(const label of ['Rows','Columns','Constraints','Indexes'])button(tabs,label,()=>{tab=label;render()},tab===label);
+  if(tab==='Constraints'||tab==='Indexes'){
+    const rules=tab==='Constraints'?t.rules:t.indexes;
+    for(const r of rules){const p=add(out,'p',r.rule);if(r.target)button(p,'Open '+r.target,()=>select(r.target))}
+    if(!rules.length)add(out,'p','No '+tab.toLowerCase()+' on this relation.');
+    return;
+  }
+  const preview=t.name==='public_inventory'?t.rows.map(({section,row_label,seat_label,available,tier,price_minor,currency,...ids})=>({section,row_label,seat_label,available,tier,price_minor,currency,...ids})):t.rows;
+  const data=tab==='Rows'?preview:t.columns.map(({field,type,nullable})=>({field,type,nullable}));
+  if(!data.length){add(out,'p','No sample rows. Select Columns to inspect the schema.');return}
+  const table=add(out,'table',''),head=add(table,'tr','');
+  for(const key of Object.keys(data[0]))add(head,'th',key);
+  for(const row of data){const tr=add(table,'tr','');for(const v of Object.values(row))add(tr,'td',v===null?'—':typeof v==='object'?JSON.stringify(v):v)}
+}
+el('counts').textContent=tables.filter(t=>!t.view).length+' tables · '+tables.filter(t=>t.view).length+' views';
+el('q').oninput=list;showSeats();render();
+</script>
+</html>

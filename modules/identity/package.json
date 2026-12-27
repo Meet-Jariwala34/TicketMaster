@@ -1,5 +1,9 @@
 {
   "name": "@ticketing/identity",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "argon2": "^0.45.3"
+  },
+  "main": "index.js"
 }

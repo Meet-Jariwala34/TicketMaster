@@ -1,0 +1,28 @@
+{
+  "mappings": {
+    "dynamic": "strict",
+    "properties": {
+      "performance_id": { "type": "keyword" },
+      "event_id": { "type": "keyword" },
+      "host_id": { "type": "keyword" },
+      "host_name": { "type": "text", "fields": { "exact": { "type": "keyword" } } },
+      "title": { "type": "text", "fields": { "suggest": { "type": "search_as_you_type" } } },
+      "category": { "type": "keyword" },
+      "performers": { "type": "text" },
+      "city": { "type": "keyword" },
+      "country_code": { "type": "keyword" },
+      "venue_id": { "type": "keyword" },
+      "venue_name": { "type": "text" },
+      "location": { "type": "geo_point" },
+      "starts_at": { "type": "date" },
+      "ends_at": { "type": "date" },
+      "time_zone": { "type": "keyword" },
+      "currency": { "type": "keyword" },
+      "min_price_minor": { "type": "long" },
+      "max_price_minor": { "type": "long" },
+      "trending_score": { "type": "float" },
+      "poster_asset_id": { "type": "keyword", "index": false },
+      "version": { "type": "long" }
+    }
+  }
+}

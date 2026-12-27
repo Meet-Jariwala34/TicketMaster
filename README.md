@@ -1,6 +1,10 @@
 # Ticketing · Project structure
 
-**Stage 1 · Folder scaffold and architecture proposal.** This repository contains private npm workspaces, folder placeholders and design notes. Application code, dependencies, database migrations and deployments come later. The examples below name future files.
+[Visual review guide](docs/review.md) · [Database explorer preview](docs/database-preview.png)
+
+**Phase 3 · Express authentication and authorization.** [Run the API and review 20 Thunder Client requests](docs/auth.md). The database, session API and permission checks are implemented. The web UI, event management endpoints and background worker are still planned.
+
+[Set up the database](docs/database.md) · [View the booking ERD](docs/erd.svg) · [Browse every table and index](docs/schema.md)
 
 Start with **one repository, one React application, one Express API and one background worker**. This is a modular monolith. Server modules share a release and can coordinate through local function calls. A seat hold needs a short database transaction. A poster upload, search update or email can finish independently.
 
@@ -46,7 +50,7 @@ ticketing/
 ├── db/                                 Versioned database definitions
 │   ├── postgres/{migrations,seeds}/      Tables, constraints, indexes, RLS and fixtures
 │   ├── mongodb/                         Event and recommendation document indexes
-│   ├── elasticsearch/                    Mappings, analyzers and index aliases
+│   ├── elasticsearch/                    Performance search mapping
 │   └── cassandra/                        Activity tables, retention and partition keys
 ├── infra/
 │   ├── local/                           Local development services
@@ -57,7 +61,7 @@ ticketing/
 ├── tests/
 │   ├── {contracts,integration,e2e,load}/
 │   └── README.md                        Acceptance checks by feature number
-├── docs/{architecture.md,booking.md,features.md}
+├── docs/                                 Architecture, database reference and ERD
 ├── .github/workflows/                  Build, test, release and rollback automation
 ├── .env.example                        Server variable names, with no secrets
 ├── .gitignore
@@ -128,4 +132,4 @@ Build in this order. Each step has a concrete test.
 - [All 70 requested features by number, folder and reason](docs/features.md)
 - [An acceptance check for each feature](tests/README.md)
 
-To inspect the workspace names with Node and npm installed, run `npm pkg get name --workspaces` from this directory. There is no start script at this stage.
+To inspect the workspace names with Node and npm installed, run `npm pkg get name --workspaces` from this directory. Use `npm start` for the API after local setup.

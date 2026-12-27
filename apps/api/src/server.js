@@ -1,0 +1,41 @@
+import { writeFile, mkdir } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import pg from 'pg';
+import nodemailer from 'nodemailer';
+import { createApp } from './app.js';
+
+const env=process.env;
+const port=Number(env.PORT || 3000);
+const origin=env.APP_ORIGIN || 'http://127.0.0.1:'+port;
+const production=env.NODE_ENV==='production';
+if (!env.DATABASE_URL) throw Error('Missing restricted DATABASE_URL');
+if (production && !origin.startsWith('https://')) throw Error('HTTPS origin required');
+const pool=new pg.Pool({connectionString:env.DATABASE_URL,max:10,connectionTimeoutMillis:3000,
+  idleTimeoutMillis:30000,statement_timeout:4000,query_timeout:5000});
+pool.on('error',()=>console.error(JSON.stringify({event:'pool_error'})));
+const {rows:[permissions]}=await pool.query(`SELECT
+  has_table_privilege('ticketing.credentials','SELECT') AS privileged,
+  has_function_privilege('ticketing.auth_lookup(text)','EXECUTE') AS ready
+  FROM pg_roles WHERE rolname=current_user AND NOT (rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb)`);
+if (!permissions?.ready || permissions.privileged) throw Error('Use a restricted runtime login and apply db:grant');
+
+function mailer() {
+  if (env.SMTP_URL && env.MAIL_FROM) {
+    const smtp=nodemailer.createTransport(env.SMTP_URL,{requireTLS:true});
+    return (to,key)=>smtp.sendMail({from:env.MAIL_FROM,to,subject:'TicketMaster password reset',
+      text:'Your one-time reset token expires in 15 minutes.\n'+key});
+  }
+  if (production || env.LOCAL_RESET_MAILBOX!=='1' || !origin.startsWith('http://127.0.0.1:'))
+    throw Error('Configure SMTP or explicitly enable the local development mailbox');
+  return async (to,token)=>{
+    await mkdir('.local-mail',{recursive:true,mode:0o700});
+    await writeFile('.local-mail/'+randomUUID()+'.json',JSON.stringify({to,token}),{mode:0o600,flag:'wx'});
+  };
+}
+const app=await createApp({pool,origin,secret:env.SESSION_SECRET,deliver:mailer()});
+// Keep plaintext HTTP local. Production requires a same-host HTTPS reverse proxy.
+const server=app.listen(port,'127.0.0.1',()=>console.log(JSON.stringify({event:'listening',port})));
+server.requestTimeout=15000;
+server.headersTimeout=10000;
+server.setTimeout(30000,socket=>socket.destroy());
+for(const signal of ['SIGTERM','SIGINT']) process.once(signal,()=>server.close(()=>pool.end()));

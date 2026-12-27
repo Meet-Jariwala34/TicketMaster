@@ -2,7 +2,7 @@
 
 [Folder guide](../README.md) · [Implementation choices and primary folders](../docs/features.md) · [Booking test scenarios](../docs/booking.md)
 
-These are proposed checks for future development. The related folder is a second place to look beyond the primary folder in the feature index. Tests involving a payment provider, recovery or heavy traffic belong in an isolated environment.
+Run the [PostgreSQL integration suite](integration/database.test.js) with `npm run db:test` after [database setup](../docs/database.md). The checks below describe application-level targets. The related folder is a second place to look beyond the primary folder in the feature index. Tests involving a payment provider, recovery or heavy traffic belong in an isolated environment.
 
 | # | Feature | Related folder | Expected result |
 | ---: | --- | --- | --- |
