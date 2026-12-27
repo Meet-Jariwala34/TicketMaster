@@ -272,3 +272,10 @@ test('migration replay stops if an applied checksum has changed',async () => {
   await owner.query("UPDATE schema_migrations SET checksum='changed' WHERE name='001_identity_and_hosts.sql'");
   await assert.rejects(migrate(owner),/Applied migration differs/);
 });
+
+if (process.env.EXPORT_TEST_EXPLORER === '1') {
+  test('export a visual snapshot of the isolated test fixtures', async () => {
+    const { snapshot } = await import('../../db/postgres/explorer.js');
+    await snapshot(owner);
+  });
+}

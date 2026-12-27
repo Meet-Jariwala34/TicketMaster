@@ -1,5 +1,7 @@
 # Ticketing · Project structure
 
+[Visual review guide](docs/review.md) · [Database explorer preview](docs/database-preview.png)
+
 **Phase 2 · Database design and executable migrations.** PostgreSQL now has schema migrations, a local dataset, permissions, and integration tests. React, the Express endpoints and the worker remain planned.
 
 [Set up the database](docs/database.md) · [View the booking ERD](docs/erd.svg) · [Browse every table and index](docs/schema.md)
