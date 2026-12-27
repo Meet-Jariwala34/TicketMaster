@@ -20,6 +20,16 @@ Setup starts PostgreSQL 17 on loopback port 5432, checks migration history, gran
 
 ### Troubleshooting local setup
 
+A running API keeps the terminal occupied. Leave it open and use a second PowerShell terminal to check the server.
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:3000/health/ready
+Get-NetTCPConnection -LocalPort 3000 -State Listen | Select-Object LocalAddress, OwningProcess
+```
+
+If the status is `ready`, only one instance is needed. If startup reports `EADDRINUSE`, check which process owns the port. Stop a previous copy of this API with Ctrl+C in its own terminal. To keep another application running, choose a free port such as 3001. Set `PORT=3001` and `APP_ORIGIN=http://127.0.0.1:3001` in `.env`, update Thunder Client’s `baseUrl` to match, then restart and check the printed readiness URL.
+
+
 - **Existing settings preserved** followed by **Missing restricted DATABASE_URL** means the old helper skipped an existing file. With the updated code, keep your blank `.env`, save it as UTF-8 and rerun `npm run setup:local`. Run `npm start` only after setup succeeds.
 - **LOCAL_RESET_MAILBOX** set to `0` in an older template disables the local inbox. Set it to `1` for local testing without SMTP. The helper respects an explicit opt-out.
 - **PostgreSQL rejected LOCAL_DB_PASSWORD** means the volume may already have credentials. Restore the original password and matching owner URLs. **PostgreSQL rejected DATABASE_URL** means you need the existing ticketing_web login credentials. Setup does not reset database passwords or erase volumes.
