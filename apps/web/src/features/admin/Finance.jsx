@@ -58,7 +58,7 @@ export function Finance({revision,open,fail}) {
       </div>
       <div className="breakdown">
         <section className="panel">
-          <div className="row"><h2>Daily sales</h2><span className="badge">{filters.currency}</span></div>
+          <div className="row"><h2>Daily sales</h2><span className="staff-tag">{filters.currency}</span></div>
           {report.days.length ? <Daily rows={report.days} money={money}/> :
             <div className="quiet"><ChartColumn size={36}/><h3>No ledger entries</h3>
               <p>Choose another date range or currency. Completed payments appear here after processing.</p></div>}
@@ -71,6 +71,14 @@ export function Finance({revision,open,fail}) {
       </div>
       {report.days.length>0 && <section className="panel ledger">
         <h2>Daily ledger</h2>
+        <div className="day-list">
+          <p>Select a day to see the breakdown.</p>
+          {[...report.days].reverse().map(row=><details key={row.day}>
+            <summary>{row.day}<span>{money(row.net)} net</span></summary>
+            <dl>{Object.keys(fields).map(key=>
+              <div key={key} className="row"><dt>{fields[key]}</dt><dd>{money(row[key])}</dd></div>)}</dl>
+          </details>)}
+        </div>
         <div className="scroll" tabIndex={0} role="region" aria-label="Daily ledger by date">
           <table><thead><tr><th>Day (UTC)</th>{Object.values(fields).map(label=><th key={label}>{label}</th>)}</tr></thead>
             <tbody>{[...report.days].reverse().map(row=><tr key={row.day}><th>{row.day}</th>
@@ -86,7 +94,7 @@ export function Finance({revision,open,fail}) {
 function Daily({rows,money}) {
   const recent=rows.slice(-7);
   const max=recent.reduce((n,r)=>BigInt(r.sales)>n?BigInt(r.sales):n,1n);
-  return <><p>Gross sales on the last {recent.length} days with activity</p>
+  return <><p>{recent.length===1?'Gross sales on the latest active day':'Gross sales on the last '+recent.length+' days with activity'}</p>
     <div className="days">{recent.map(row=><div key={row.day}>
       <span>{displayDate(row.day)}</span>
       <svg aria-hidden="true" width="100%" height="12" viewBox="0 0 100 12" preserveAspectRatio="none">

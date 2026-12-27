@@ -107,7 +107,7 @@ export default function Admin() {
     </div></header>
     <main className="wrap">
       {!until && <div className="gate panel">
-        <span className="badge"><ShieldCheck size={17}/>Staff access</span>
+        <span className="staff-tag"><ShieldCheck size={17}/>Staff access</span>
         <h1>{!user?'Sign in':!allowed.length?'Staff role required':sent?'Check your email':'Verify your identity'}</h1>
         {!account ? <p>Connecting…</p> : !user ? <Login login={login} busy={busy}/> :
           !allowed.length ? <p>This account can buy tickets. Sign out and switch to a staff account to continue.</p> :

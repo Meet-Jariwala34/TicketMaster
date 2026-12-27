@@ -41,6 +41,12 @@ jobs:
         run: |
           node infra/local/setup.js --services-running --booking --payments
           npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund playwright-core@1.58.2
+      - name: Check the SQL walkthrough and focused suite
+        env:
+          PGPASSWORD: ci_disposable_database
+        run: |
+          psql -h 127.0.0.1 -U ticketing_owner -d ticketing_dev -X -v ON_ERROR_STOP=1 -f db/postgres/inspect-admin.sql
+          npm run test:admin
       - name: Test staff flows in Chrome
         run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node --env-file=.env tests/e2e/admin.cjs
       - uses: actions/upload-artifact@v4

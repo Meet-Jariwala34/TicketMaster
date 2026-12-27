@@ -32,6 +32,9 @@ async function review() {
     const screenshot=async name=>{
       await page.evaluate(()=>document.fonts.ready);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth),false,name+' overflow');
+      assert.ok(await page.locator('.staff-tag').evaluateAll(tags=>tags.every(t=>
+        t.getBoundingClientRect().top>=document.querySelector('header').getBoundingClientRect().bottom)),
+        'Staff labels should stay below the header');
       await page.screenshot({path:'test-results/admin-'+name+'.png',fullPage:true,animations:'disabled'});
     };
     await page.goto(origin+'/local/discover/?admin=1');
@@ -65,6 +68,8 @@ async function review() {
     await visible('Daily ledger');
     await screenshot('desktop');
     await page.setViewportSize({width:390,height:844});
+    await page.locator('.day-list summary').first().click();
+    assert.ok(await page.locator('.day-list details[open]').count());
     await screenshot('mobile');
     await click('Switch theme');
     await click('Record entry');
@@ -88,6 +93,10 @@ async function review() {
     await visible('tasks.done');
     await click('Users');
     await page.locator('.record').getByText('Alex Rivera').waitFor();
+    await click('Events');
+    await visible('Echo Harbor');
+    await click('Offers');
+    await visible('No records found.');
     await click('Sign out');
     await page.getByRole('button',{name:'Sign in',exact:true}).waitFor();
     assert.deepEqual(errors,[]);

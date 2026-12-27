@@ -29,7 +29,7 @@
 .ops [role=alert],.ops .notice {padding:14px 17px;border-radius:12px;font-weight:600}
 .ops [role=alert] {background:#ffe6e4;color:#841e21}
 .ops .notice {background:#d7f6e9;color:#115638}
-.ops .badge {font-size:12px;font-weight:750;color:var(--accent);background:var(--soft);padding:4px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:5px}
+.ops .staff-tag {font-size:12px;font-weight:750;color:var(--accent);background:var(--soft);padding:4px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:5px}
 .ops .heading {margin:28px 0 22px;gap:15px}
 .ops .filters,.ops .breakdown,.ops .metrics {display:grid;gap:16px;margin-bottom:18px}
 .ops .filters {align-items:end;grid-template-columns:1fr 1fr .65fr 1.45fr auto;padding:17px 20px}
@@ -51,6 +51,7 @@
 .ops .days svg {border-radius:4px}
 .ops .quiet,.ops .loading {display:grid;justify-items:center;text-align:center;padding:40px 10px;max-width:385px;margin:auto;color:var(--muted);gap:8px}
 .ops .quiet svg {color:var(--accent)}
+.ops .day-list {display:none}
 .ops .scroll {overflow:auto;margin-top:14px;max-height:450px}
 .ops table {white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums;width:100%;text-align:right}
 .ops :is(th,td) {padding:12px;border-bottom:1px solid var(--line)}
@@ -79,13 +80,21 @@
   .ops .filters button {grid-column:1/-1}
   .ops input,.ops select {padding:8px;font-size:16px}
   .ops input[type=date] {font-size:13px;padding:4px}
-  .ops nav {gap:4px}
+  .ops nav {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding-bottom:12px}
+  .ops nav button {flex-direction:column;gap:5px;font-size:12px;white-space:nowrap}
+  .ops .scroll {display:none}
+  .ops .day-list {display:block}
+  .ops .day-list summary {cursor:pointer;font-size:14px;font-weight:700;overflow-wrap:anywhere;padding:12px 0;border-top:1px solid var(--line)}
+  .ops .day-list summary span {float:right;max-width:55%;text-align:right;color:var(--accent)}
+  .ops .day-list summary::after {content:"";display:table;clear:both}
+  .ops .day-list dl {font-size:14px}
   .ops nav button,.ops header button {padding-inline:8px}
   .ops .metrics article {font-size:13px}
   .ops .metrics svg {display:none}
   .ops .heading {margin-top:18px}
 }
 @media(max-width:375px) {
+  .ops nav button {font-size:11px}
   .ops .filters {grid-template-columns:100%}
   .ops .pager button {padding:4px}
 }

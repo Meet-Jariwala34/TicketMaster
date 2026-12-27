@@ -67,7 +67,7 @@ export function Directory({section,title,admin,open,fail,revision}) {
       {busy ? <div className="loading" role="status">Loading records…</div> : page &&
         (!page.items.length ? <p className="quiet">No records found. {query && 'Try a different search.'}</p> :
           <ul>{page.items.map(row=><li key={row.id}>
-            <div className="record"><div className="flex items-center flex-wrap gap-2"><h3>{row.name}</h3><span className="badge">{row.status}</span></div>
+            <div className="record"><div className="flex items-center flex-wrap gap-2"><h3>{row.name}</h3><span className="staff-tag">{row.status}</span></div>
               <p>{description(section,row)}</p>
               {section==='audit'? <small>Target {row.targetId} · Actor {row.actorId || 'Local provisioning'}</small>:<small>{row.id}</small>}
             </div>
