@@ -2,6 +2,10 @@
 
 [Visual review guide](docs/review.md) · [Database explorer preview](docs/database-preview.png)
 
+**Phase 8.5 · Host studio.** [Browser and Thunder Client walkthrough](docs/host-studio.md) · [Dashboard](docs/studio-dashboard.png) · [SQL checks](db/postgres/inspect-studio.sql)
+
+Run `npm run setup:host` and `npm start`. Open **Become a host** on Discover to register an organization, design seating, publish verified shows and review bookings. Run `npm run payment:worker` in a second terminal for test purchases.
+
 **Phase 8 · Administration and financial reporting.** [Open the staff walkthrough and 37 Thunder Client requests](docs/admin.md) · [SQL checks](db/postgres/inspect-admin.sql)
 
 Use `npm run setup:admin` and `npm start`, then visit `/local/discover/?admin=1` on your configured local origin. The [review guide](docs/admin.md) includes local access provisioning, screenshots and a ledger reconciliation exercise.

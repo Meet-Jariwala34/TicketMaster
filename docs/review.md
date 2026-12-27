@@ -42,6 +42,10 @@ Use the [payment walkthrough](payments.md) to test a decline, retry, print two Q
 
 Follow the [administration walkthrough](admin.md) to verify a staff session, review users, hosts and events, and reconcile a fee with an expense. Inspect the [SQL results](../db/postgres/inspect-admin.sql) alongside the financial dashboard. Run `npm run test:admin` for the restricted-role integration suite and replay of the exported collection.
 
+## Phase 8.5 · Host studio
+
+[Follow the host exercise](host-studio.md) from a pending organization to a verified show and a simulated purchase. Compare the [seat editor](studio-venue.png), [desktop report](studio-event.png) and [phone layout](studio-mobile-event.png) against the [database queries](../db/postgres/inspect-studio.sql). Run `npm run test:host` to check host permissions, booking privacy, refunds and the 17 exported requests.
+
 ## Web phases · UI review plan
 
 Include a local start command, route list, desktop and phone screenshots, and a walkthrough for each working flow. Pair visible outcomes with API responses and database checks. Cover loading, empty, error, permission and keyboard states. For seat selection, verify that two browsers cannot both claim the same seat.
