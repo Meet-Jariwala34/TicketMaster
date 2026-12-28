@@ -12,7 +12,6 @@ exports.review=async function review(origin) {
     page.setDefaultTimeout(12000);
     const url=origin+'/local/discover/';
     const snap=async name=>{
-      await page.evaluate(()=>document.fonts.ready);
       await page.screenshot({path:'test-results/design-'+name+'.png'});
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,name);
     };
@@ -28,13 +27,21 @@ exports.review=async function review(origin) {
     await page.getByRole('button',{name:'Dark mode'}).click();
     await page.locator('html.dark').waitFor();
     await page.emulateMedia({reducedMotion:'reduce'});
-    const load=await block('**/assets/index-*.js');
+    // Capture the HTML fallback with a failed download. A screenshot waits for
+    // font readiness, which can depend on deferred scripts finishing in Chrome.
+    const entry='**/assets/index-*.js';
+    await page.route(entry,route=>route.abort(),{times:1});
+    await page.reload();
+    await page.locator('html.dark #launch').waitFor();
+    await snap('refresh');
+
+    // With requests paused, inspect the live DOM without waiting on fonts.
+    const load=await block(entry);
     const styles=await block('**/assets/main-*.css');
     const search=await block('**/api/v1/events?*');
     await page.reload({waitUntil:'commit'});
     await page.locator('html.dark #launch').waitFor();
     assert.equal(await page.locator('#launch div').evaluate(el=>getComputedStyle(el,':before').animationName),'none');
-    await snap('refresh');
     const requested=page.waitForRequest('**/assets/main-*.css');
     load();
     await requested;
