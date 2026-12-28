@@ -4,7 +4,7 @@ import { Problem } from '@ticketing/identity';
 import { withActor } from '@ticketing/platform/postgres/index.js';
 import * as hosts from '@ticketing/hosts';
 import * as catalog from '@ticketing/catalog';
-import { signedIn, requireRole } from '../../middleware/security.js';
+import { signedIn } from '../../middleware/security.js';
 import { parse } from '../../middleware/input.js';
 import * as schema from './schemas.js';
 
@@ -24,7 +24,7 @@ export function management(pool, auth) {
     windowMs: 60000, limit: 60, standardHeaders: 'draft-8', legacyHeaders: false,
     handler: () => { throw new Problem(429, 'RATE_LIMITED'); }
   });
-  for (const key of ['hostId', 'userId', 'venueId', 'eventId', 'performanceId']) {
+  for (const key of ['hostId', 'userId', 'venueId', 'mapId', 'eventId', 'performanceId']) {
     router.param(key, (req, res, next, value) => {
       parse(schema.id, value);
       next();
@@ -57,20 +57,28 @@ export function management(pool, auth) {
   router.get('/performances/:performanceId/seats', handle((db, p, req) =>
     catalog.seats(db, p.performanceId, parse(schema.seatList, req.query))));
 
+  router.get('/hosts/:hostId/overview', session, handle((db,p) => hosts.overview(db,p.hostId)));
+  router.get('/hosts/:hostId/events/:eventId/report', session, handle((db,p) =>
+    hosts.eventReport(db,p.hostId,p.eventId)));
+  router.get('/hosts/:hostId/performances/:performanceId/bookings', session, handle((db,p,req) =>
+    hosts.bookings(db,p.hostId,p.performanceId,page(req))));
+
   router.get('/me/hosts', session, handle((db, p, req) => hosts.myHosts(db, page(req))));
   router.get('/hosts/:hostId', session, handle((db, p) => hosts.myHost(db, p.hostId)));
-  router.post('/hosts', writes, session, handle((db, p, req) =>
-    hosts.createHost(db, parse(schema.host, req.body)), 201));
+  router.post('/hosts', writes, session, handle((db, p, req) => {
+    if (!req.app.locals.operations.registration) throw new Problem(503,'REGISTRATION_PAUSED');
+    return hosts.createHost(db, parse(schema.host, req.body));
+  }, 201));
   router.patch('/hosts/:hostId', writes, session, handle((db, p, req) =>
     hosts.updateHost(db, p.hostId, parse(schema.profile, req.body))));
-  router.post('/admin/hosts/:hostId/verify', writes, session, requireRole('admin'), handle((db, p, req) =>
-    hosts.verifyHost(db, p.hostId, parse(schema.review, req.body).reason)));
   router.get('/hosts/:hostId/members', session, memberList(hosts.members));
   router.put('/hosts/:hostId/members/:userId', writes, session, handle((db, p, req) =>
     hosts.setRole(db, p.hostId, p.userId, parse(schema.member, req.body).role)));
   router.delete('/hosts/:hostId/members/:userId', writes, session, handle((db, p) =>
     hosts.setRole(db, p.hostId, p.userId, null), 204));
 
+  router.get('/hosts/:hostId/maps/:mapId', session, handle((db,p) =>
+    catalog.planRows(db,p.hostId,p.mapId)));
   router.get('/hosts/:hostId/venues', session, memberList(catalog.venues));
   router.post('/hosts/:hostId/venues', writes, session, handle((db, p, req) =>
     catalog.createVenue(db, p.hostId, parse(schema.venue, req.body)), 201));

@@ -1,0 +1,164 @@
+import {readFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {createServer} from 'node:http';
+import {once} from 'node:events';
+import pg from 'pg';
+import {SimpleSpanProcessor,InMemorySpanExporter} from '@opentelemetry/sdk-trace';
+import {tracing} from '../../packages/platform/telemetry/tracing.js';
+import {configuration} from '@ticketing/payments';
+import {settle,runPaymentBatch} from '@ticketing/payments/worker.js';
+import {grantRuntime} from '../../db/postgres/cli.js';
+import {createApp} from '../../apps/api/src/app.js';
+import {client} from './client.js';
+
+export async function checkStudio(t,db,role,url) {
+  const name='test_studio_'+randomUUID().replaceAll('-','');
+  await db.query('CREATE ROLE '+name+' NOLOGIN');
+  const as=r=>new pg.Pool({connectionString:url,options:'-c role='+r,max:5});
+  const pool=as(role),worker=as(name);
+  const server=createServer().listen(0,'127.0.0.1');
+  await once(server,'listening');
+  const origin='http://127.0.0.1:'+server.address().port;
+  const paymentEnv={PAYMENT_MODE:'local',TICKET_SIGNING_SECRET:randomUUID(),LOCAL_PAYMENT_WEBHOOK_SECRET:randomUUID()};
+  const exporter=new InMemorySpanExporter();
+  const telemetry=tracing({OTEL_SAMPLE_RATE:'1'},'test',new SimpleSpanProcessor({exporter}));
+  const app=await createApp({telemetry,pool,origin,secret:randomUUID(),paymentEnv,localPreview:true,
+    log:e=>{if(e.event==='error') console.error(e.code);}});
+  server.on('request',app);
+  t.after(async()=>{
+    server.close();
+    await telemetry.shutdown();
+    app.locals.closeSearch();
+    await Promise.all([pool.end(),worker.end()]);
+    await db.query('DROP OWNED BY '+name);
+    await db.query('DROP ROLE '+name);
+  });
+  await grantRuntime(db,name,'payments');
+  await worker.query('SELECT ticketing.payment_heartbeat()');
+  await assert.rejects(worker.query('SELECT ticketing.search_heartbeat()'),{code:'42501'});
+  async function account(label) {
+    const {send}=client(server,origin);
+    const login={email:'studio-'+label+'@example.test',password:randomUUID()};
+    await send('GET','/csrf',200);
+    const {id}=await send('POST','/users',201,{...login,name:label});
+    await send('POST','/sessions',200,login);
+    return {send,id,login};
+  }
+  const {send:owner,login}=await account('host85');
+  const {send:buyer}=await account('buyer85');
+  const {send:staff,id:staffId}=await account('member85');
+  const key=()=>({'Idempotency-Key':randomUUID()});
+  const approve=id=>db.query("SELECT approve_host($1,NULL,'Test verification')",[id]);
+  async function purchase(show,seatIds,inspectHold) {
+    const hold=await buyer('POST','/holds',201,{performanceId:show,expectedPriceVersion:1,seatIds},key());
+    if(inspectHold) await inspectHold();
+    const order=await buyer('POST','/orders',201,{holdId:hold.id},key());
+    const path='/orders/'+order.id+'/payment';
+    const attempt=await buyer('POST',path,201,{},key());
+    await buyer('POST',path+'/simulate',202,{attemptId:attempt.id,outcome:'captured'});
+    await settle(worker,{...configuration(paymentEnv,origin),tracer:telemetry.tracer});
+    const spans=exporter.getFinishedSpans();
+    const consumer=spans.filter(s=>s.name==='payment.settle').at(-1);
+    const request=spans.filter(s=>s.name.endsWith('/simulate')).at(-1);
+    assert.equal(consumer.spanContext().traceId,request.spanContext().traceId);
+    await buyer('GET','/orders/'+order.id+'/tickets',200);
+    return order.id;
+  }
+  const {id}=await owner('POST','/hosts',201,{name:'Studio 85',kind:'organization'});
+  const base='/hosts/'+id;
+  const member=base+'/members/'+staffId;
+  const {mapId}=await owner('POST',base+'/venues',201,{name:'Studio Hall',city:'Surat',address:'1 River Road',
+    countryCode:'IN',timeZone:'Asia/Kolkata',hall:{name:'Main',rows:[{section:'Floor',label:'A',count:5}]}});
+  const event=await owner('POST',base+'/events',201,{title:'Paper Skies',category:'concert'});
+  const hours=n=>new Date(Date.now()+n*3600000).toISOString();
+  const show=await owner('POST','/events/'+event.id+'/performances',201,{mapId,expectedVersion:1,
+    salesOpenAt:hours(-1),salesCloseAt:hours(47),startsAt:hours(48),endsAt:hours(50),
+    currency:'INR',tiers:[{section:'Floor',priceMinor:25000}]});
+  const report=base+'/events/'+event.id+'/report';
+  const bookings=base+'/performances/'+show.id+'/bookings';
+  const read=async(send=owner)=>(await send('GET',report,200)).performances[0];
+  await t.test('membership, role filtering and organization boundaries',async()=>{
+    await client(server,origin).send('GET',report,401);
+    await buyer('GET',report,404);
+    await buyer('GET',base+'/overview',404);
+    await buyer('GET',base+'/maps/'+mapId,404);
+    const plan=await owner('GET',base+'/maps/'+mapId,200);
+    assert.equal(plan.rows[0].count,5);
+    await buyer('GET',bookings,404);
+    await owner('GET',base+'/events/'+randomUUID()+'/report',404);
+    const other=await owner('POST','/hosts',201,{name:'Unrelated',kind:'individual'});
+    await owner('GET',report.replace(id,other.id),404);
+    await owner('GET',bookings.replace(id,other.id),404);
+    await owner('PUT',member,200,{role:'editor'});
+    assert.ok(!('sales' in await read(staff)));
+    await staff('GET',bookings,403);
+    await owner('PUT',member,200,{role:'finance'});
+    await staff('GET',bookings+'?limit=999',400);
+    assert.equal((await read(staff)).sold,0);
+    await owner('POST','/events/'+event.id+'/publish',403,{expectedVersion:2});
+    await approve(id);
+    await owner('POST','/events/'+event.id+'/publish',200,{expectedVersion:2});
+    assert.deepEqual(await owner('GET',base+'/overview',200),{drafts:0,published:1,venues:1});
+  });
+  await t.test('a held seat is not sold and a group payment counts only once',async()=>{
+    const seats=(await buyer('GET','/performances/'+show.id+'/seats',200)).items.map(s=>s.id);
+    const first=await purchase(show.id,seats.slice(0,2),async()=>{
+      const snap=await read();
+      assert.equal(snap.held,2);
+      assert.equal(snap.available,3);
+      assert.equal(snap.net,'0');
+    });
+    const second=await purchase(show.id,seats.slice(2,3));
+    assert.deepEqual(await read(staff),{id:show.id,capacity:5,sold:3,available:2,held:0,
+      occupancyPct:60,currency:'INR',sales:'75000',net:'75000',refunds:'0',chargebacks:'0'});
+    const page=await staff('GET',bookings+'?limit=1',200);
+    assert.equal(page.nextCursor,second);
+    const next=await staff('GET',bookings+'?limit=1&cursor='+page.nextCursor,200);
+    const {createdAt,...record}=next.items[0];
+    assert.deepEqual(record,{id:first,quantity:'2',currency:'INR',totalMinor:'50000',status:'confirmed'});
+    await owner('DELETE',member,204);
+    await staff('GET',report,404);
+    await staff('GET',bookings,404);
+  });
+  await t.test('late capture and compensation appear once without selling a seat',async()=>{
+    const {items}=await buyer('GET','/performances/'+show.id+'/seats',200);
+    const seat=items.find(s=>s.available);
+    const hold=await buyer('POST','/holds',201,{performanceId:show.id,expectedPriceVersion:1,seatIds:[seat.id]},key());
+    const order=await buyer('POST','/orders',201,{holdId:hold.id},key());
+    const path='/orders/'+order.id+'/payment';
+    const attempt=await buyer('POST',path,201,{},key());
+    await db.query('UPDATE holds SET expires_at=clock_timestamp() WHERE id=$1',[hold.id]);
+    await buyer('POST',path+'/simulate',202,{attemptId:attempt.id,outcome:'captured'});
+    const config=configuration(paymentEnv,origin);
+    assert.equal(await settle(worker,config),'refund_pending');
+    await runPaymentBatch(worker,config,null,()=>{});
+    const report=await read();
+    assert.equal(report.sold,3);
+    assert.equal(report.sales,'100000');
+    assert.equal(report.refunds,'-25000');
+    assert.equal(report.net,'75000');
+    assert.equal((await owner('GET',bookings,200)).items.length,2);
+  });
+  await t.test('replay Host studio Thunder requests against the published event',async()=>{
+    const file=part=>readFile(new URL('../thunder/phase8.5-'+part+'.json',import.meta.url),'utf8').then(JSON.parse);
+    const env=Object.fromEntries((await file('local')).variables.map(v=>[v.name,v.value]));
+    Object.assign(env,login,{hostId:id,eventId:event.id,performanceId:show.id,day:new Date().toISOString().slice(0,10)});
+    const expand=s=>s.replace(/\{\{(\w+)\}\}/g,(_,k)=>{
+      assert.ok(env[k],'Missing '+k);
+      return env[k];
+    });
+    const {send}=client(server,origin);
+    for(const request of (await file('collection')).requests) {
+      const headers=Object.fromEntries(request.headers.map(h=>[h.name.toLowerCase(),expand(h.value)]));
+      if(request.method!=='GET') assert.equal(headers['x-csrf-token'],env.csrfToken);
+      const result=await send(request.method,expand(request.url).slice((env.baseUrl+'/api/v1').length),
+        Number(request.tests[0].value),request.body?JSON.parse(expand(request.body.raw)):undefined,headers);
+      if(result.csrfToken) env.csrfToken=result.csrfToken;
+    }
+  });
+  if(process.env.HOST_BROWSER==='1') {
+    const {review}=await import('../e2e/studio.cjs');
+    await t.test('Chrome host portal through a paid sale',()=>review({origin,staffId,approve,buyer,purchase}));
+  }
+}

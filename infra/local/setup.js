@@ -46,6 +46,9 @@ try {
       await db.query('CREATE ROLE ticketing_payments LOGIN PASSWORD '+pg.escapeLiteral(password));
     await grantRuntime(db,'ticketing_payments','payments');
   }
+  if (!discovery && env.SEARCH_DATABASE_URL &&
+      (await db.query("SELECT FROM pg_roles WHERE rolname='ticketing_search'")).rowCount)
+    await grantRuntime(db,'ticketing_search',true);
   if (discovery) {
     const password=decodeURIComponent(new URL(env.SEARCH_DATABASE_URL).password);
     if (!(await db.query("SELECT FROM pg_roles WHERE rolname='ticketing_search'")).rowCount) {

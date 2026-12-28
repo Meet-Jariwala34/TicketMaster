@@ -1,5 +1,12 @@
 {
   "name": "@ticketing/platform",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "@opentelemetry/api": "1.9.0",
+    "@opentelemetry/exporter-trace-otlp-http": "0.223.0",
+    "@opentelemetry/resources": "2.12.0",
+    "@opentelemetry/sdk-trace": "2.12.0",
+    "@prometheus-io/client": "0.16.1"
+  }
 }

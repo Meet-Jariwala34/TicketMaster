@@ -1,7 +1,13 @@
+import { child } from '../telemetry/tracing.js';
+
 // The actor must come from a validated session. Clear it explicitly for guests.
 // SET LOCAL ends at COMMIT or ROLLBACK, including on reused pooled connections.
-export async function withActor(pool, actorId, work) {
-  const db = await pool.connect();
+export function withActor(pool, actorId, work) {
+  return child('postgres.transaction',()=>transaction(pool,actorId,work));
+}
+
+async function transaction(pool,actorId,work) {
+  const db = await child('postgres.acquire',()=>pool.connect());
   let discard = false;
   try {
     await db.query('BEGIN ISOLATION LEVEL READ COMMITTED');

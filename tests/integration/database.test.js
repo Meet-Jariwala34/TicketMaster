@@ -27,7 +27,7 @@ before(async () => {
   pool = new pg.Pool({ connectionString: url.href, max: 16, connectionTimeoutMillis: 10000 });
   owner = await pool.connect();
   assert.equal((await owner.query('SELECT current_database() AS db')).rows[0].db,name);
-  assert.equal((await migrate(owner)).length,13);
+  assert.equal((await migrate(owner)).length,16);
   await grantRuntime(owner,role);
   await owner.query('SET search_path=ticketing,pg_catalog');
   await seed(owner);
@@ -253,7 +253,7 @@ test('every business table enforces RLS and hot-path indexes support their predi
     bool_and(relrowsecurity AND relforcerowsecurity) AS protected
     FROM pg_class WHERE relnamespace='ticketing'::regnamespace AND relkind='r'
     AND relname<>'schema_migrations'`);
-  assert.deepEqual(summary,{tables:34,protected:true});
+  assert.deepEqual(summary,{tables:35,protected:true});
   await tx(async db=>{
     // With tiny fixtures a sequential scan is normally cheaper. Check eligibility,
     // not production query latency or the cost-based planner's actual choice.
@@ -308,6 +308,27 @@ test('Phase 7 payments, webhooks and ticket issuance',async t=>{
   const url=new URL(process.env.TEST_DATABASE_URL);
   url.pathname='/'+name;
   await checkPayments(t,owner,role,url.href);
+});
+
+test('Phase 8 administration, session elevation and reporting',async t=>{
+  const {checkAdmin}=await import('./admin.js');
+  const url=new URL(process.env.TEST_DATABASE_URL);
+  url.pathname='/'+name;
+  await checkAdmin(t,owner,role,url.href);
+});
+
+test('Phase 8.5 host reporting and booking privacy',async t=>{
+  const {checkStudio}=await import('./studio.js');
+  const url=new URL(process.env.TEST_DATABASE_URL);
+  url.pathname='/'+name;
+  await checkStudio(t,owner,role,url.href);
+});
+
+test('Phase 9 monitoring, security and resilience',async t=>{
+  const {checkMonitoring}=await import('./monitoring.js');
+  const url=new URL(process.env.TEST_DATABASE_URL);
+  url.pathname='/'+name;
+  await checkMonitoring(t,owner,role,url.href);
 });
 
 test('migration replay stops if an applied checksum has changed',async () => {

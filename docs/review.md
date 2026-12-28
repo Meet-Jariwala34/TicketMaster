@@ -38,6 +38,18 @@ Follow the [two-buyer walkthrough and 30 Thunder Client requests](reservations.m
 
 Use the [payment walkthrough](payments.md) to test a decline, retry, print two QR tickets and simulate a late payment. The [SQL checks](../db/postgres/inspect-payments.sql) show sold seats, deduplicated events and the refund ledger. Run `npm run test:payments` to repeat the checks with temporary inventory.
 
+## Phase 8 · Staff workspace
+
+Follow the [administration walkthrough](admin.md) to verify a staff session, review users, hosts and events, and reconcile a fee with an expense. Inspect the [SQL results](../db/postgres/inspect-admin.sql) alongside the financial dashboard. Run `npm run test:admin` for the restricted-role integration suite and replay of the exported collection.
+
+## Phase 8.5 · Host studio
+
+[Follow the host exercise](host-studio.md) from a pending organization to a verified show and a simulated purchase. Compare the [seat editor](studio-venue.png), [desktop report](studio-event.png) and [phone layout](studio-mobile-event.png) against the [database queries](../db/postgres/inspect-studio.sql). Run `npm run test:host` to check host permissions, booking privacy, refunds and the 17 exported requests.
+
 ## Web phases · UI review plan
 
 Include a local start command, route list, desktop and phone screenshots, and a walkthrough for each working flow. Pair visible outcomes with API responses and database checks. Cover loading, empty, error, permission and keyboard states. For seat selection, verify that two browsers cannot both claim the same seat.
+
+## Phase 9 · Monitoring and security
+
+[Open the dashboard and run 16 Thunder Client checks](monitoring.md). Compare [desktop](monitoring.png) and [mobile](monitoring-mobile.png), match a trace ID to the API terminal, inspect worker permissions and simulate an outage locally.

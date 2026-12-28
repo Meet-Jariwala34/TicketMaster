@@ -1,0 +1,445 @@
+{
+  "client": "Thunder Client",
+  "collectionName": "TicketMaster Phase 9",
+  "collectionId": "f85e5d1a-f42c-4368-ab33-313216a3b798",
+  "dateExported": "2026-12-28T17:57:25.348Z",
+  "version": "1.2",
+  "folders": [],
+  "requests": [
+    {
+      "_id": "fac4fd7b-c5a6-4922-a9d6-129f3c0e99f3",
+      "colId": "f85e5d1a-f42c-4368-ab33-313216a3b798",
+      "containerId": "",
+      "name": "01  Live  [200]",
+      "url": "{{baseUrl}}/health/live",
+      "method": "GET",
+      "sortNum": 10000,
+      "created": "2026-12-28T17:57:25.348Z",
+      "modified": "2026-12-28T17:57:25.348Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "797c22bf-a6de-4d2d-b881-b140175a9dac",
+      "colId": "f85e5d1a-f42c-4368-ab33-313216a3b798",
+      "containerId": "",
+      "name": "02  Ready  [200]",
+      "url": "{{baseUrl}}/health/ready",
+      "method": "GET",
+      "sortNum": 20000,
+      "created": "2026-12-28T17:57:25.348Z",
+      "modified": "2026-12-28T17:57:25.348Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "c3a174db-827d-4007-a34e-8a92bf78150a",
+      "colId": "f85e5d1a-f42c-4368-ab33-313216a3b798",
+      "containerId": "",
+      "name": "03  Guest cannot monitor  [401]",
+      "url": "{{baseUrl}}/api/v1/admin/monitoring",
+      "method": "GET",
+      "sortNum": 30000,
+      "created": "2026-12-28T17:57:25.348Z",
+      "modified": "2026-12-28T17:57:25.348Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "401"
+        }
+      ]
+    },
+    {
+      "_id": "61c76373-ccf1-4b83-b65b-8dde94a4f55b",
+      "colId": "f85e5d1a-f42c-4368-ab33-313216a3b798",
+      "containerId": "",
+      "name": "04  Save csrfToken  [200]",
+      "url": "{{baseUrl}}/api/v1/csrf",
+      "method": "GET",
+      "sortNum": 40000,
+      "created": "2026-12-28T17:57:25.348Z",
+      "modified": "2026-12-28T17:57:25.348Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "1ea7ce32-e6bf-4861-b3b7-cc2fd8e71167",
+      "colId": "f85e5d1a-f42c-4368-ab33-313216a3b798",
+      "containerId": "",
+      "name": "05  Sign in and replace csrfToken  [200]",
+      "url": "{{baseUrl}}/api/v1/sessions",
+      "method": "POST",
+      "sortNum": 50000,
+      "created": "2026-12-28T17:57:25.348Z",
+      "modified": "2026-12-28T17:57:25.348Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "618e7c1d-46ca-4cb2-936b-88f4691dd7bf",
+      "colId": "f85e5d1a-f42c-4368-ab33-313216a3b798",
+      "containerId": "",
+      "name": "06  Verification required  [403]",
+      "url": "{{baseUrl}}/api/v1/admin/monitoring",
+      "method": "GET",
+      "sortNum": 60000,
+      "created": "2026-12-28T17:57:25.348Z",
+      "modified": "2026-12-28T17:57:25.348Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "403"
+        }
+      ]
+    },
+    {
+      "_id": "c9c51530-e6ab-4c05-8eb7-f4044a9ebece",
+      "colId": "f85e5d1a-f42c-4368-ab33-313216a3b798",
+      "containerId": "",
+      "name": "07  Send staff code  [202]",
+      "url": "{{baseUrl}}/api/v1/admin/challenge",
+      "method": "POST",
+      "sortNum": 70000,
+      "created": "2026-12-28T17:57:25.348Z",
+      "modified": "2026-12-28T17:57:25.348Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "202"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{}",
+        "form": []
+      }
+    },
+    {
+      "_id": "8413d53b-999f-48c3-bafd-3948aba3653c",
+      "colId": "f85e5d1a-f42c-4368-ab33-313216a3b798",
+      "containerId": "",
+      "name": "08  Verify staff code  [200]",
+      "url": "{{baseUrl}}/api/v1/admin/challenge/verify",
+      "method": "POST",
+      "sortNum": 80000,
+      "created": "2026-12-28T17:57:25.348Z",
+      "modified": "2026-12-28T17:57:25.348Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"code\": \"{{code}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "8857f748-d9a0-4d84-9591-572fe9455a49",
+      "colId": "f85e5d1a-f42c-4368-ab33-313216a3b798",
+      "containerId": "",
+      "name": "09  Successful search  [200]",
+      "url": "{{baseUrl}}/api/v1/events?limit=2",
+      "method": "GET",
+      "sortNum": 90000,
+      "created": "2026-12-28T17:57:25.348Z",
+      "modified": "2026-12-28T17:57:25.348Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "limit",
+          "value": "2"
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "7d496af4-9eb5-4be9-8db4-0eee4bee6f53",
+      "colId": "f85e5d1a-f42c-4368-ab33-313216a3b798",
+      "containerId": "",
+      "name": "10  Rejected search  [400]",
+      "url": "{{baseUrl}}/api/v1/events?limit=999",
+      "method": "GET",
+      "sortNum": 100000,
+      "created": "2026-12-28T17:57:25.348Z",
+      "modified": "2026-12-28T17:57:25.348Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "limit",
+          "value": "999"
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ]
+    },
+    {
+      "_id": "8e674ef6-7c23-47e8-8105-dcb3ad6c0fa2",
+      "colId": "f85e5d1a-f42c-4368-ab33-313216a3b798",
+      "containerId": "",
+      "name": "11  Reject free text in browser reports  [400]",
+      "url": "{{baseUrl}}/api/v1/telemetry/frontend",
+      "method": "POST",
+      "sortNum": 110000,
+      "created": "2026-12-28T17:57:25.348Z",
+      "modified": "2026-12-28T17:57:25.348Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"surface\": \"host\",\n  \"message\": \"Do not accept this\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "a8365c8b-614e-4490-85c6-11ce63fb946a",
+      "colId": "f85e5d1a-f42c-4368-ab33-313216a3b798",
+      "containerId": "",
+      "name": "12  Record a synthetic browser incident  [204]",
+      "url": "{{baseUrl}}/api/v1/telemetry/frontend",
+      "method": "POST",
+      "sortNum": 120000,
+      "created": "2026-12-28T17:57:25.348Z",
+      "modified": "2026-12-28T17:57:25.348Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "204"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"surface\": \"host\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "15a628e5-fda2-4a74-892a-b7f48cbc552a",
+      "colId": "f85e5d1a-f42c-4368-ab33-313216a3b798",
+      "containerId": "",
+      "name": "13  Inspect health, routes and incident  [200]",
+      "url": "{{baseUrl}}/api/v1/admin/monitoring",
+      "method": "GET",
+      "sortNum": 130000,
+      "created": "2026-12-28T17:57:25.348Z",
+      "modified": "2026-12-28T17:57:25.348Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "e154e8b3-3cd6-426c-9c0a-c7be0c552faa",
+      "colId": "f85e5d1a-f42c-4368-ab33-313216a3b798",
+      "containerId": "",
+      "name": "14  Rotate session and replace csrfToken  [200]",
+      "url": "{{baseUrl}}/api/v1/sessions/refresh",
+      "method": "POST",
+      "sortNum": 140000,
+      "created": "2026-12-28T17:57:25.348Z",
+      "modified": "2026-12-28T17:57:25.348Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{}",
+        "form": []
+      }
+    },
+    {
+      "_id": "6e33562f-de06-4820-957b-09ede9e30abb",
+      "colId": "f85e5d1a-f42c-4368-ab33-313216a3b798",
+      "containerId": "",
+      "name": "15  Verification expired after rotation  [403]",
+      "url": "{{baseUrl}}/api/v1/admin/monitoring",
+      "method": "GET",
+      "sortNum": 150000,
+      "created": "2026-12-28T17:57:25.348Z",
+      "modified": "2026-12-28T17:57:25.348Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "403"
+        }
+      ]
+    },
+    {
+      "_id": "cde4a824-a3db-45af-8fee-19347c42f393",
+      "colId": "f85e5d1a-f42c-4368-ab33-313216a3b798",
+      "containerId": "",
+      "name": "16  Sign out  [204]",
+      "url": "{{baseUrl}}/api/v1/sessions/current",
+      "method": "DELETE",
+      "sortNum": 160000,
+      "created": "2026-12-28T17:57:25.348Z",
+      "modified": "2026-12-28T17:57:25.348Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "204"
+        }
+      ]
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { traceParent } from '@ticketing/platform/telemetry/tracing.js';
 import { createHash, createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import Stripe from 'stripe';
@@ -100,7 +101,7 @@ export function verify(raw,signature,config) {
   return validated(input);
 }
 
-export const record=(db,mode,event)=>command(db,'SELECT ticketing.accept_payment_event($1,$2) AS result',[mode,event]);
+export const record=(db,mode,event)=>command(db,'SELECT ticketing.record_traced_event($1,$2,$3) AS result',[mode,event,traceParent()]);
 
 export async function simulate(db,orderId,attemptId,kind,config) {
   const payment=await state(db,orderId,attemptId);

@@ -1,0 +1,13 @@
+# Example for a collector on the same local machine. Adjust the port if needed.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+rule_files: [alerts.yml]
+scrape_configs:
+  - job_name: ticketing
+    metrics_path: /metrics
+    authorization:
+      type: Bearer
+      credentials_file: metrics.token
+    static_configs:
+      - targets: ['127.0.0.1:8001']

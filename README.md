@@ -2,6 +2,18 @@
 
 [Visual review guide](docs/review.md) · [Database explorer preview](docs/database-preview.png)
 
+**Phase 9 · Monitoring and security.** [Walkthrough and 16 Thunder Client requests](docs/monitoring.md) · [Desktop](docs/monitoring.png) · [Phone](docs/monitoring-mobile.png) · [SQL checks](db/postgres/inspect-monitoring.sql)
+
+Run `npm run setup:monitoring`, `npm run test:monitoring` and `npm start`. Open the staff workspace and select **Monitoring** after verification. Run `npm run payment:worker` in another terminal to see its heartbeat.
+
+**Phase 8.5 · Host studio.** [Browser and Thunder Client walkthrough](docs/host-studio.md) · [Dashboard](docs/studio-dashboard.png) · [SQL checks](db/postgres/inspect-studio.sql)
+
+Run `npm run setup:host` and `npm start`. Open **Become a host** on Discover to register an organization, design seating, publish verified shows and review bookings. Run `npm run payment:worker` in a second terminal for test purchases.
+
+**Phase 8 · Administration and financial reporting.** [Open the staff walkthrough and 37 Thunder Client requests](docs/admin.md) · [SQL checks](db/postgres/inspect-admin.sql)
+
+Use `npm run setup:admin` and `npm start`, then visit `/local/discover/?admin=1` on your configured local origin. The [review guide](docs/admin.md) includes local access provisioning, screenshots and a ledger reconciliation exercise.
+
 **Phase 7 · Payments, webhooks and QR tickets.** [Run checkout and 36 Thunder Client requests](docs/payments.md) · [SQL checks](db/postgres/inspect-payments.sql)
 
 Use the local simulator or optional Stripe test Checkout to try payments. The worker verifies each order against its seat ownership, issues one ticket per seat and compensates late captures. No live charges are enabled.

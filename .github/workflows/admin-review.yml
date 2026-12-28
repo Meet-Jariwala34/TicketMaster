@@ -1,0 +1,68 @@
+name: Ticketing integration and browser review
+on:
+  push:
+    branches: [phase-8/admin, phase-8.5/host-portal, phase-9/observability, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ticketing_owner
+          POSTGRES_PASSWORD: ci_disposable_database
+          POSTGRES_DB: ticketing_dev
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ticketing_owner -d ticketing_dev"
+          --health-interval 5s --health-timeout 3s --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.18.0
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
+      - name: Validate Prometheus rules
+        run: |
+          docker run --rm --entrypoint /bin/promtool -v "$PWD/infra/monitoring:/config:ro" prom/prometheus:v3.5.0 check rules /config/alerts.yml
+          docker run --rm --entrypoint /bin/promtool -v "$PWD/infra/monitoring:/config:ro" prom/prometheus:v3.5.0 check config --syntax-only /config/prometheus.yml
+      - run: npm run build:discovery
+      - run: npm test
+        env:
+          TEST_DATABASE_URL: postgresql://ticketing_owner:ci_disposable_database@127.0.0.1:5432/postgres
+      - name: Prepare disposable staff workspace
+        env:
+          LOCAL_DB_PASSWORD: ci_disposable_database
+        run: |
+          node infra/local/setup.js --services-running --booking --payments
+          npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund playwright-core@1.58.2
+      - name: Check the SQL walkthrough and focused suite
+        env:
+          PGPASSWORD: ci_disposable_database
+        run: |
+          psql -h 127.0.0.1 -U ticketing_owner -d ticketing_dev -X -v ON_ERROR_STOP=1 -f db/postgres/inspect-admin.sql
+          psql -h 127.0.0.1 -U ticketing_owner -d ticketing_dev -X -v ON_ERROR_STOP=1 -f db/postgres/inspect-studio.sql
+          psql -h 127.0.0.1 -U ticketing_owner -d ticketing_dev -X -v ON_ERROR_STOP=1 -f db/postgres/inspect-monitoring.sql
+          npm run test:admin
+      - name: Test staff flows in Chrome
+        run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node --env-file=.env tests/e2e/admin.cjs
+      - name: Test host portal in Chrome
+        run: HOST_BROWSER=1 NODE_PATH="$RUNNER_TEMP/browser/node_modules" npm run test:host
+      - name: Test monitoring in Chrome
+        run: MONITOR_BROWSER=1 NODE_PATH="$RUNNER_TEMP/browser/node_modules" npm run test:monitoring
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ticketing-screens
+          path: test-results/*.png
+          if-no-files-found: error
+          retention-days: 14

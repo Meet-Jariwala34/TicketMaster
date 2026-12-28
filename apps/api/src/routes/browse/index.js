@@ -1,3 +1,4 @@
+import { child } from '@ticketing/platform/telemetry/tracing.js';
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
@@ -31,7 +32,7 @@ export function browse(service) {
     handler:()=>{throw new Problem(429,'RATE_LIMITED')}});
   router.get('/events',limit,async(req,res)=>{
     try {
-      const page = await service.search(parse(query,req.query));
+      const page = await child('discovery.search',()=>service.search(parse(query,req.query)));
       res.set({'X-Search-Source':page.source,'X-Search-Cache':page.cache});
       res.json(page);
     } catch (error) {

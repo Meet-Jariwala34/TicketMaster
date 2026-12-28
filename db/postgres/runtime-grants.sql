@@ -18,7 +18,7 @@ GRANT EXECUTE ON FUNCTION ticketing.auth_register(text,text,text), ticketing.aut
 GRANT SELECT ON ticketing.venues, ticketing.halls, ticketing.seat_maps,
   ticketing.seats, ticketing.performances, ticketing.price_tiers TO :runtime;
 GRANT EXECUTE ON FUNCTION ticketing.create_host(jsonb), ticketing.update_host(uuid,jsonb),
-  ticketing.admin_verify_host(uuid,text), ticketing.manage_member(uuid,uuid,text),
+  ticketing.manage_member(uuid,uuid,text),
   ticketing.list_members(uuid,uuid,int), ticketing.create_venue(uuid,jsonb),
   ticketing.add_hall(uuid,jsonb), ticketing.edit_venue(uuid,jsonb),
   ticketing.new_event(uuid,jsonb), ticketing.edit_event(uuid,bigint,jsonb),
@@ -34,3 +34,12 @@ GRANT EXECUTE ON FUNCTION ticketing.reserve_seats(uuid,uuid[],int,text,bytea),
 GRANT EXECUTE ON FUNCTION ticketing.begin_payment(uuid,text,text,bytea),
   ticketing.payment_state(uuid,uuid), ticketing.accept_payment_event(text,jsonb),
   ticketing.ticket_info(uuid), ticketing.match_passes(uuid,jsonb) TO :runtime;
+
+-- Retire the pre-challenge grant on previously initialized databases.
+REVOKE EXECUTE ON FUNCTION ticketing.admin_verify_host(uuid,text) FROM :runtime;
+GRANT EXECUTE ON FUNCTION ticketing.staff_request(bytea,text,jsonb),
+  ticketing.host_sales(uuid,jsonb) TO :runtime;
+GRANT EXECUTE ON FUNCTION ticketing.host_event_report(uuid,uuid),
+  ticketing.host_bookings(uuid,uuid,uuid,int) TO :runtime;
+GRANT EXECUTE ON FUNCTION ticketing.service_health(),ticketing.admin_health(bytea),
+  ticketing.record_traced_event(text,jsonb,text) TO :runtime;

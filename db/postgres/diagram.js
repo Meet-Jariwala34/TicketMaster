@@ -29,7 +29,7 @@ const sections = {
   'Identity and organizations':['users','user_profiles','credentials','user_roles','sessions','refresh_tokens','password_resets','hosts','host_members'],
   'Catalog and engagement':['venues','halls','seat_maps','seats','events','performances','price_tiers','favorites','reviews'],
   'Inventory and orders':['performance_seats','holds','hold_items','orders','order_items','tickets','request_keys'],
-  'Payments and operations':['payment_attempts','payment_inbox','refunds','payouts','ledger_entries','outbox','audit_log','admin_tasks','offers'],
+  'Payments and operations':['payment_attempts','payment_inbox','refunds','payouts','ledger_entries','outbox','audit_log','admin_tasks','offers','worker_heartbeats'],
   'Public projections':['public_performances','public_inventory','public_reviews']
 };
 const selected=Object.values(sections).flat();

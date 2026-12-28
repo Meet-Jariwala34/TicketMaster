@@ -1,0 +1,45 @@
+groups:
+  - name: ticketing
+    rules:
+      - alert: TicketingUnavailable
+        expr: up{job="ticketing"} == 0 or absent(up{job="ticketing"}) or ticketing_database_up == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations: { summary: "Check the API, metrics credentials and PostgreSQL connectivity" }
+      - alert: TicketingHighErrorRate
+        expr: |
+          sum(rate(ticketing_http_duration_seconds_count{status=~"5.."}[5m])) /
+          sum(rate(ticketing_http_duration_seconds_count[5m])) > 0.02
+          and sum(increase(ticketing_http_duration_seconds_count[5m])) >= 50
+        for: 2m
+        labels: { severity: critical }
+        annotations: { summary: "Over 2% of API requests failed" }
+      - alert: TicketingSlowHolds
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(ticketing_http_duration_seconds_bucket{method="POST",route="/holds",status="201"}[5m]))) > 0.1
+          and sum(increase(ticketing_http_duration_seconds_count{method="POST",route="/holds",status="201"}[5m])) >= 20
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: "Successful seat reservations exceed the 100 ms p95 target" }
+      - alert: TicketingSlowWarmSearch
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(ticketing_http_duration_seconds_bucket{method="GET",route="/events",status="200",cache="hit"}[5m]))) > 0.01
+          and sum(increase(ticketing_http_duration_seconds_count{method="GET",route="/events",status="200",cache="hit"}[5m])) >= 20
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: "Warm event search exceeds the 10 ms p95 target" }
+      - alert: TicketingPaymentWorkerMissing
+        expr: ticketing_worker_last_success_seconds{service="payments"} < 0 or ticketing_worker_last_success_seconds{service="payments"} > 45
+        for: 1m
+        labels: { severity: critical }
+        annotations: { summary: "No recent payment worker heartbeat" }
+      - alert: TicketingQueueDelayed
+        expr: ticketing_queue_oldest_seconds > 60
+        for: 2m
+        labels: { severity: warning }
+        annotations: { summary: "A queue contains delayed work" }
+      - alert: TicketingReviewRequired
+        expr: ticketing_payment_reviews > 0 or ticketing_dead_letters > 0
+        for: 1m
+        labels: { severity: critical }
+        annotations: { summary: "Operator review required for payment or delivery jobs" }

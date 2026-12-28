@@ -10,3 +10,4 @@ test-results/
 .DS_Store
 
 .local-mail/
+infra/monitoring/metrics.token
