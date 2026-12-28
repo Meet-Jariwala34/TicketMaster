@@ -44,8 +44,8 @@ test('Windows blank template is filled in place and unrelated entries survive', 
   assert.ok(!source.replaceAll('\r\n', '').includes('\n'));
 });
 
-test('fresh setup and a copy of .env.example both work and reruns keep every credential', t => {
-  const template = readFileSync(new URL('../../.env.example', import.meta.url), 'utf8');
+test('fresh setup and a blank server template both work and reruns keep every credential', t => {
+  const template = 'DATABASE_URL=\nSESSION_SECRET=\nREDIS_URL=\nLOCAL_DB_PASSWORD=\n';
   for (const source of [undefined, '', template]) {
     const file = fixture(t, source);
     file.run();

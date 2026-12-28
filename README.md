@@ -1,5 +1,7 @@
 # Ticketing · Project structure
 
+**Phase 11 · Performance.** [VS Code walkthrough, timing report and PostgreSQL plans](docs/performance.md)
+
 [Visual review guide](docs/review.md) · [Database explorer preview](docs/database-preview.png)
 
 **Phase 10 · Load tests and staging.** [Setup and recovery walkthrough](docs/scaling.md) · [Measured report](docs/staging-report.png) · [Interactive report](docs/staging-report.html) · [Thunder Client](tests/thunder/phase10-collection.json)
@@ -99,7 +101,6 @@ ticketing/
 │   └── README.md                        Acceptance checks by feature number
 ├── docs/                                 Architecture, database reference and ERD
 ├── .github/workflows/                  Build, test, release and rollback automation
-├── .env.example                        Server variable names, with no secrets
 ├── .gitignore
 ├── package.json                         npm workspace root
 └── README.md

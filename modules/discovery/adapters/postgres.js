@@ -58,16 +58,19 @@ export async function project(pool, batch) {
 
 // Cards have a short TTL. Never let that grace period reveal a withdrawn show.
 // Recheck all (event, performance) pairs in a single, reusable prepared query.
-export async function stillPublic(pool, items) {
-  if (!items.length) return true;
+export async function checkPublication(pool, items = []) {
+  if (!items.length) {
+    const {rows:[{lag}]}=await pool.query('SELECT ticketing.publication_pending() AS lag');
+    return {lag,visible:true};
+  }
   const {rows:[result]} = await pool.query({
-    name:'discovery-visible-v1',
-    text:`SELECT count(*)::int AS visible
+    name:'discovery-publication-v2',
+    text:`SELECT ticketing.publication_pending() AS lag, count(*)::int AS visible
       FROM unnest($1::uuid[],$2::uuid[]) AS requested(event_id,id)
       JOIN ticketing.public_performances p USING(event_id,id)
       WHERE p.status='on_sale' AND p.starts_at>statement_timestamp()
         AND p.sales_close_at>statement_timestamp()`,
     values:[items.map(item=>item.id),items.map(item=>item.performanceId)]
   });
-  return result.visible===items.length;
+  return {lag:result.lag,visible:result.visible===items.length};
 }

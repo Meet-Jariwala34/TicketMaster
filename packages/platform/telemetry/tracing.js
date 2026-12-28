@@ -39,17 +39,21 @@ export function traceParent() {
   return ctx?'00-'+ctx.traceId+'-'+ctx.spanId+'-'+(ctx.traceFlags&1?'01':'00'):null;
 }
 
-export function inRequest(tracer,span,work) {
-  return storage.run({tracer,span},work);
+export function inRequest(tracer,span,work,timings) {
+  return storage.run({tracer,span,timings},work);
 }
 
 export async function child(name,work) {
   const state=storage.getStore();
   if (!state) return work();
   const span=state.tracer.startSpan(name,{kind:SpanKind.CLIENT},trace.setSpan(ROOT_CONTEXT,state.span));
-  try { return await inRequest(state.tracer,span,work); }
+  const start=state.timings && performance.now();
+  try { return await inRequest(state.tracer,span,work,state.timings); }
   catch (e) { span.setStatus({code:SpanStatusCode.ERROR}); throw e; }
-  finally { span.end(); }
+  finally {
+    if (state.timings) state.timings.set(name,(state.timings.get(name) || 0)+performance.now()-start);
+    span.end();
+  }
 }
 
 export async function consume(tracer,parent,work) {

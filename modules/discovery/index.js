@@ -1,5 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
-import { listings, stillPublic } from './adapters/postgres.js';
+import { child } from '@ticketing/platform/telemetry/tracing.js';
+import { listings, checkPublication } from './adapters/postgres.js';
 import { elastic } from './adapters/elastic.js';
 import { searchCache } from './adapters/cache.js';
 
@@ -38,14 +39,17 @@ export function discovery({pool, secret, env = {}, log = () => {}}) {
   const fallbackReads=new Map();
   let failures = 0, retryAt = 0;
   async function resolve(q, position) {
-    const {ids,next} = await index.search(q,position);
-    const rows = await listings(pool,q,ids);
+    const {ids,next} = await child('elastic.search',()=>index.search(q,position));
+    const rows = await child('postgres.listings',()=>listings(pool,q,ids));
     return {items:rows.map(({ranking,instant,...card})=>card), next};
   }
   async function candidates(q, hash, position) {
     if (position) return {...await resolve(q,position),cache:'bypass'};
-    const entry = await cache?.read(hash);
-    if (entry?.result && await stillPublic(pool,entry.result.items)) {
+    const entry = cache && await child('redis.read',()=>cache.read(hash));
+    // Even a cached empty result must yield to an unindexed publication.
+    const {lag,visible}=await child('postgres.visibility',()=>checkPublication(pool,entry?.result?.items));
+    if (lag) return null;
+    if (entry?.result && visible) {
       return {...entry.result,cache:'hit'};
     }
     if (!pending.has(hash)) {
@@ -66,8 +70,7 @@ export function discovery({pool, secret, env = {}, log = () => {}}) {
       try {
         // Keep PIT pagination on its original snapshot. Fresh searches use the
         // primary until the search worker acknowledges outstanding publications.
-        if (position || !(await pool.query('SELECT ticketing.publication_pending() AS lag')).rows[0].lag)
-          hit = await candidates(q,hash,position);
+        hit = await candidates(q,hash,position);
         failures = 0;
       } catch (error) {
         if (error instanceof SearchError) throw error;
@@ -83,7 +86,7 @@ export function discovery({pool, secret, env = {}, log = () => {}}) {
     const key=hash+':'+(cursor || '');
     if (!fallbackReads.has(key)) {
       if (fallbackReads.size>=4) throw new SearchError(503,'SEARCH_BUSY');
-      const read=listings(pool,q,null,position?.pg).then(rows=>{
+      const read=child('postgres.listings',()=>listings(pool,q,null,position?.pg)).then(rows=>{
         const last=rows[q.limit-1];
         const next=rows.length>q.limit ? {pg:[last.ranking,last.instant,last.id]} : null;
         const items=rows.slice(0,q.limit).map(({ranking,instant,...card})=>card);

@@ -338,6 +338,18 @@ test('Phase 10 load across two API instances, seat races and replay integrity',a
   await checkScaling(t,owner,role,url.href);
 });
 
+test('Phase 11 public read plans and publication checks',async()=>{
+  const {readFile}=await import('node:fs/promises');
+  await owner.query(await readFile(new URL('../../db/postgres/seeds/booking.sql',import.meta.url),'utf8'));
+  const {profileReads}=await import('./performance.js');
+  await profileReads(pool,role);
+});
+
+test('Phase 11 actor and booking lock timeout reset on commit and rollback',async()=>{
+  const {verifyTransaction}=await import('./performance.js');
+  await verifyTransaction(pool,sam);
+});
+
 test('migration replay stops if an applied checksum has changed',async () => {
   await owner.query("UPDATE schema_migrations SET checksum='changed' WHERE name='001_identity_and_hosts.sql'");
   await assert.rejects(migrate(owner),/Applied migration differs/);
