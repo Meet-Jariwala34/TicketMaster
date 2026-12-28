@@ -5,7 +5,8 @@ export function elastic(env) {
   const url = new URL(env.ELASTICSEARCH_URL);
   const index = env.SEARCH_INDEX || 'ticketing-events-v2';
   if (!/^[a-z][a-z0-9_-]{1,80}$/.test(index)) throw Error('Invalid SEARCH_INDEX');
-  if (url.protocol !== 'https:' && (env.NODE_ENV === 'production' ||
+  const internal=env.NODE_ENV==='staging' && env.STAGE_CONTAINER==='1' && url.href==='http://elasticsearch:9200/';
+  if (!internal && url.protocol !== 'https:' && (env.NODE_ENV === 'production' ||
       url.protocol !== 'http:' || !['127.0.0.1','localhost'].includes(url.hostname))) {
     throw Error('Elasticsearch requires HTTPS outside local development');
   }

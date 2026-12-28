@@ -1,0 +1,43 @@
+name: Staging load and recovery
+on:
+  push:
+    branches: [phase-10/scaling, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.18.0
+      - run: npm run stage:config
+      - name: Start isolated staging stack
+        run: npm run stage:up
+      - name: Scale pools independently
+        run: npm run stage:scale -- browse=3 booking=2 payment=2 indexer=1
+      - run: npm run stage:check
+      - name: Race buyers and settle one simulated payment
+        run: npm run stage:load -- --confirm-one
+      - name: Take a snapshot and verify a new database
+        run: |
+          npm run stage:backup
+          npm run stage:restore-check | tee /tmp/restore-check.log
+          grep -Eq '^ +1 *$' /tmp/restore-check.log
+        shell: bash
+      - name: Check rollback of a broken web image
+        run: npm run stage:rollback-test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stage-load-results
+          path: test-results/scaling.*
+          if-no-files-found: error
+          retention-days: 14
+      - name: Show staging diagnostics
+        if: failure()
+        run: node infra/deploy/staging/stage.js logs

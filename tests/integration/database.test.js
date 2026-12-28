@@ -331,6 +331,13 @@ test('Phase 9 monitoring, security and resilience',async t=>{
   await checkMonitoring(t,owner,role,url.href);
 });
 
+test('Phase 10 load across two API instances, seat races and replay integrity',async t=>{
+  const {checkScaling}=await import('./scaling.js');
+  const url=new URL(process.env.TEST_DATABASE_URL);
+  url.pathname='/'+name;
+  await checkScaling(t,owner,role,url.href);
+});
+
 test('migration replay stops if an applied checksum has changed',async () => {
   await owner.query("UPDATE schema_migrations SET checksum='changed' WHERE name='001_identity_and_hosts.sql'");
   await assert.rejects(migrate(owner),/Applied migration differs/);

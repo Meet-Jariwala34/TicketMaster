@@ -11,3 +11,4 @@ test-results/
 
 .local-mail/
 infra/monitoring/metrics.token
+.stage/

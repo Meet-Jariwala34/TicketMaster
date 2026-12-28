@@ -2,6 +2,10 @@
 
 [Visual review guide](docs/review.md) · [Database explorer preview](docs/database-preview.png)
 
+**Phase 10 · Load tests and staging.** [Setup and recovery walkthrough](docs/scaling.md) · [Measured report](docs/staging-report.png) · [Interactive report](docs/staging-report.html) · [Thunder Client](tests/thunder/phase10-collection.json)
+
+With Docker Desktop running, use `npm run stage:up`, `npm run stage:check` and `npm run stage:load`. Open `test-results/scaling.html` for your results. The isolated staging site uses port 8010 by default.
+
 **Phase 9.5 · Coupons, scheduling and public listings.** [Setup and 15 Thunder Client tests](docs/coupons.md) · [Coupon entry](docs/studio-coupon-entry.png) · [Showtime errors](docs/studio-schedule-errors.png) · [Public listing](docs/studio-public.png)
 
 Run `npm run setup:coupons`, `npm run test:coupons` and `npm start`. Buyers can apply an active admin offer after holding seats. Hosts can check a published event on Discover.

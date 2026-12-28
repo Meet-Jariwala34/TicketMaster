@@ -1,0 +1,13 @@
+{
+  "client": "Thunder Client",
+  "environmentName": "TicketMaster Phase 10 staging",
+  "environmentId": "89715cde-bbda-442e-a2b1-a4bcfdb2ecf9",
+  "dateExported": "2026-12-28T21:20:42.213Z",
+  "version": "1.0",
+  "variables": [
+    {
+      "name": "baseUrl",
+      "value": "http://127.0.0.1:8010"
+    }
+  ]
+}
