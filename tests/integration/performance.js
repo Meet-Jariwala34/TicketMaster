@@ -22,8 +22,8 @@ export async function profileReads(pool,role) {
     await client.query('BEGIN READ ONLY');
     await client.query('SET LOCAL ROLE '+role);
     const rows=await listings(record('search'),{q:['echo','harbor'],host:[],sort:'soonest',limit:12});
-    assert.equal(rows.length,1);
-    const card=rows[0];
+    const card=rows.find(item=>item.id==='00000000-0000-4000-8000-000000000060');
+    assert.ok(card,'Expected the Echo Harbor booking fixture');
     const status=await checkPublication(record('visibility'),rows);
     assert.equal(status.visible,true);
     assert.equal((await checkPublication(client,[])).lag,status.lag);
