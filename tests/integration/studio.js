@@ -68,10 +68,16 @@ export async function checkStudio(t,db,role,url) {
   const {id}=await owner('POST','/hosts',201,{name:'Studio 85',kind:'organization'});
   const base='/hosts/'+id;
   const member=base+'/members/'+staffId;
-  const {mapId}=await owner('POST',base+'/venues',201,{name:'Studio Hall',city:'Surat',address:'1 River Road',
+  const {mapId}=await owner('POST',base+'/venues',201,{name:'Studio Hall',city:'Surat (M Corp.) (Part)',address:'1 River Road',
     countryCode:'IN',timeZone:'Asia/Kolkata',hall:{name:'Main',rows:[{section:'Floor',label:'A',count:5}]}});
   const event=await owner('POST',base+'/events',201,{title:'Paper Skies',category:'concert'});
   const hours=n=>new Date(Date.now()+n*3600000).toISOString();
+  const guest=client(server,origin).send;
+  const find=()=>guest('GET','/events?sort=trending&q=paper+skies&city=Surat',200);
+  const invalid=await owner('POST','/events/'+event.id+'/performances',400,{mapId,expectedVersion:1,
+    startsAt:hours(48),endsAt:hours(50),salesOpenAt:hours(49),salesCloseAt:hours(51),
+    currency:'INR',tiers:[{section:'Floor',priceMinor:25000}]});
+  assert.deepEqual(invalid.fields.map(f=>f.field),['salesOpenAt','salesCloseAt']);
   const show=await owner('POST','/events/'+event.id+'/performances',201,{mapId,expectedVersion:1,
     salesOpenAt:hours(-1),salesCloseAt:hours(47),startsAt:hours(48),endsAt:hours(50),
     currency:'INR',tiers:[{section:'Floor',priceMinor:25000}]});
@@ -97,8 +103,17 @@ export async function checkStudio(t,db,role,url) {
     await staff('GET',bookings+'?limit=999',400);
     assert.equal((await read(staff)).sold,0);
     await owner('POST','/events/'+event.id+'/publish',403,{expectedVersion:2});
+    assert.equal((await find()).items.length,0);
     await approve(id);
+    assert.equal((await find()).items.length,0);
     await owner('POST','/events/'+event.id+'/publish',200,{expectedVersion:2});
+    const listing=(await find()).items[0];
+    assert.equal(listing.id,event.id);
+    assert.equal(listing.performanceId,show.id);
+    assert.equal(listing.hostId,id);
+    assert.equal((await guest('GET','/events?city=Suratgarh&hostId='+id,200)).items.length,0);
+    assert.equal((await guest('GET','/events?hostId='+id,200)).items[0].id,event.id);
+    assert.equal((await guest('GET','/events/'+event.id,200)).title,'Paper Skies');
     assert.deepEqual(await owner('GET',base+'/overview',200),{drafts:0,published:1,venues:1});
   });
   await t.test('a held seat is not sold and a group payment counts only once',async()=>{
@@ -157,6 +172,9 @@ export async function checkStudio(t,db,role,url) {
       if(result.csrfToken) env.csrfToken=result.csrfToken;
     }
   });
+  const {checkCoupons}=await import('./coupons.js');
+  await checkCoupons(t,{db,pool,worker,buyer,owner,guest,show,event,key,read,origin,server,login,
+    config:configuration(paymentEnv,origin)});
   if(process.env.HOST_BROWSER==='1') {
     const {review}=await import('../e2e/studio.cjs');
     await t.test('Chrome host portal through a paid sale',()=>review({origin,staffId,approve,buyer,purchase}));

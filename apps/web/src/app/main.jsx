@@ -10,7 +10,7 @@ const categories = [
   ['', 'All events', LayoutGrid],['concert','Concerts',Music2],['sports','Sports',Trophy],
   ['comedy','Comedy',Mic],['theatre','Theatre',Drama],['film','Films',Clapperboard]
 ];
-const defaults = {q:'',city:'',category:'',sort:'trending',date:'',max:''};
+const defaults = {q:'',hostId:'',city:'',category:'',sort:'trending',date:'',max:''};
 function fromURL() {
   const params = new URLSearchParams(location.search);
   return Object.fromEntries(Object.entries(defaults).map(([key,value])=>[key,params.get(key) || value]));
@@ -64,7 +64,7 @@ function Discover() {
     const timer=setTimeout(fetchPage,delay);
     return ()=>{ clearTimeout(timer); controller.abort(); };
   },[filters,cursor,retry]);
-  const active = ['q','city','category','date','max'].some(key=>filters[key]);
+  const active = ['q','hostId','city','category','date','max'].some(key=>filters[key]);
   return <>
     <header><div className="wrap flex items-center justify-between">
       <a className="brand" href="./"><Ticket className="-rotate-12" size={32}/>TicketMaster</a>
@@ -96,6 +96,7 @@ function Discover() {
             <option value="trending">Trending</option><option value="soonest">Soonest</option>
           </select><ChevronDown size={15}/></label>
       </div>
+      {filters.hostId && <p className="muted mt-4">Showing events from one host. Clear filters to browse all hosts.</p>}
       {active && <button className="reset" onClick={clear}><X size={16}/>Clear filters</button>}
       <section aria-label="Events" aria-busy={Boolean(busy)} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {busy==='first' ? Array.from({length:6},(_,i)=><div className="skeleton" key={i}/>) :

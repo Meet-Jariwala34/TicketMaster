@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, CalendarDays, Clock3, LockKeyhole, MapPin, RefreshCw, Ticket, X } from 'lucide-react';
 import { api, message, money, session, when } from './api';
 import { SignIn, History } from './Account';
+import {Coupon,Savings} from './Coupon';
 import SeatMap from './SeatMap';
 import './booking.css';
 
@@ -100,6 +101,11 @@ function Performance({show,account,signIn,pending,wait}) {
   const [map,setMap]=useState(null);
   const [chosen,pick]=useState([]);
   const [quote,setQuote]=useState(null);
+  const [couponCode,setCode]=useState('');
+  const [couponError,couponIssue]=useState('');
+  const [preview,discount]=useState(null);
+  const applied=preview && preview.holdId===quote?.id ? preview : null;
+  useEffect(()=>{setCode('');discount(null);couponIssue('');},[quote?.id,quote?.orderId]);
   const [notice,tell]=useState('');
   const [error,fail]=useState('');
   const [syncing,sync]=useState(true);
@@ -192,6 +198,13 @@ function Performance({show,account,signIn,pending,wait}) {
     wait(true); fail(''); tell('');
     const csrf=account.csrf;
     try {
+      if (action==='coupon') {
+        couponIssue('');
+        const offer=await api('/coupons/preview',{method:'POST',csrf,data:{holdId:quote.id,couponCode}});
+        discount(offer);
+        tell('Coupon applied. You save '+money(offer.currency,offer.couponDiscountMinor)+'.');
+        return;
+      }
       if (action==='release') {
         const result=await api('/holds/'+quote.id,{method:'DELETE',csrf});
         setQuote(null);
@@ -201,7 +214,7 @@ function Performance({show,account,signIn,pending,wait}) {
       }
       const holding=action==='hold';
       const data=holding ? {performanceId:show.id,seatIds:[...chosen].sort(),expectedPriceVersion:map.version}
-        : {holdId:quote.id};
+        : {holdId:quote.id,...(applied && {couponCode:applied.couponCode})};
       const intent=JSON.stringify(data);
       if (attempt.current?.intent!==intent) attempt.current={intent,key:crypto.randomUUID()};
       const result=await api(holding?'/holds':'/orders',{method:'POST',csrf,data,key:attempt.current.key});
@@ -216,6 +229,11 @@ function Performance({show,account,signIn,pending,wait}) {
         await refresh();
       }
     } catch (error) {
+      if (error.code==='COUPON_UNAVAILABLE' || (action==='coupon' && error.code==='INVALID_INPUT')) {
+        discount(null);
+        couponIssue(error.code==='INVALID_INPUT'?'Use 3–40 letters, numbers, hyphens or underscores.':message(error));
+        return;
+      }
       fail(message(error));
       if (error.status===401) signIn();
       if (error.status===409) {
@@ -229,7 +247,7 @@ function Performance({show,account,signIn,pending,wait}) {
   }
 
   const selected=quote ? quote.items : (map?.rows || []).filter(seat=>chosen.includes(seat.id));
-  const total=quote ? quote.totalMinor : selected.reduce((n,s)=>n+s.priceMinor,0);
+  const total=quote ? (applied?.totalMinor ?? quote.totalMinor) : selected.reduce((n,s)=>n+s.priceMinor,0);
   const ordered=quote?.orderId;
   const time=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
   return <div className="booking-grid">
@@ -258,15 +276,23 @@ function Performance({show,account,signIn,pending,wait}) {
             {!quote && <button aria-label={'Remove '+s.row+s.label} disabled={pending} onClick={()=>choose(s.id)}><X size={15}/></button>}
           </div>)}
       </div>
+      {!quote && <p className="muted text-sm mb-4">Have a coupon? Enter it after you hold your seats.</p>}
+      {quote && !ordered && !applied && <Coupon code={couponCode} change={value=>{setCode(value);couponIssue('');}}
+        error={couponError} disabled={pending} apply={()=>act('coupon')}/>}
+      <Savings offer={ordered?quote:applied} disabled={pending}
+        remove={ordered?null:()=>{discount(null);setCode('');tell('Coupon removed.');}}/>
       <div className="total"><span>Total · {selected.length} {selected.length===1?'seat':'seats'}</span><b>{money(show.currency,total)}</b></div>
       {error && <p role="alert" className="warning">{error}</p>}
       {notice && <p role="status" className="mt-4">{notice}</p>}
       {ordered && <a className="primary flex items-center" href={'?event='+quote.eventId+'&show='+show.id+'&order='+ordered}>Continue to payment</a>}
-      {!ordered && <button className="primary" disabled={pending || syncing || !selected.length || !show.salesOpen}
+      {!ordered && <button className="primary" disabled={pending || syncing || !selected.length || !show.salesOpen ||
+        Boolean(quote && !applied && couponCode.trim())}
         onClick={()=>act(quote?'order':'hold')}>
         {!quote && <LockKeyhole size={17}/>}
         {pending?'Please wait…':!show.salesOpen?'Sales closed':quote?'Create pending order':user?'Hold seats':'Sign in to reserve'}
       </button>}
+      {quote && !ordered && !applied && couponCode.trim() &&
+        <button className="link mt-3" disabled={pending} onClick={()=>{setCode('');couponIssue('');}}>Clear code to continue without it</button>}
       {quote ? <button className="secondary" disabled={pending} onClick={()=>act('release')}>
         {ordered?'Cancel order and release seats':'Release seats'}
       </button> : <p className="muted text-xs text-center mt-3">Your hold starts after server confirmation.</p>}

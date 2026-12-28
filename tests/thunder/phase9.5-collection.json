@@ -1,0 +1,472 @@
+{
+  "client": "Thunder Client",
+  "collectionName": "TicketMaster Phase 9.5",
+  "collectionId": "70880c5e-57bb-4a98-8b89-3fd27db712f5",
+  "dateExported": "2026-12-28T18:32:05.207Z",
+  "version": "1.2",
+  "folders": [],
+  "requests": [
+    {
+      "_id": "409f47f7-7abe-42c0-bb19-b857af49e909",
+      "colId": "70880c5e-57bb-4a98-8b89-3fd27db712f5",
+      "containerId": "",
+      "name": "01  Search as a guest and save performanceId  [200]",
+      "url": "{{baseUrl}}/api/v1/events?q={{eventName}}",
+      "method": "GET",
+      "sortNum": 10000,
+      "created": "2026-12-28T18:32:05.207Z",
+      "modified": "2026-12-28T18:32:05.207Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "q",
+          "value": "{{eventName}}"
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "df7b0b5f-c503-4649-a7b1-138d805103ed",
+      "colId": "70880c5e-57bb-4a98-8b89-3fd27db712f5",
+      "containerId": "",
+      "name": "02  Pick an available seat and save seatId and priceVersion  [200]",
+      "url": "{{baseUrl}}/api/v1/performances/{{performanceId}}/seats",
+      "method": "GET",
+      "sortNum": 20000,
+      "created": "2026-12-28T18:32:05.207Z",
+      "modified": "2026-12-28T18:32:05.207Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "e848209d-e0d1-4f27-8168-73734e0f5d73",
+      "colId": "70880c5e-57bb-4a98-8b89-3fd27db712f5",
+      "containerId": "",
+      "name": "03  Save csrfToken  [200]",
+      "url": "{{baseUrl}}/api/v1/csrf",
+      "method": "GET",
+      "sortNum": 30000,
+      "created": "2026-12-28T18:32:05.207Z",
+      "modified": "2026-12-28T18:32:05.207Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "b006b747-4d6a-48aa-be6a-c639a40af0e0",
+      "colId": "70880c5e-57bb-4a98-8b89-3fd27db712f5",
+      "containerId": "",
+      "name": "04  Sign in and replace csrfToken  [200]",
+      "url": "{{baseUrl}}/api/v1/sessions",
+      "method": "POST",
+      "sortNum": 40000,
+      "created": "2026-12-28T18:32:05.207Z",
+      "modified": "2026-12-28T18:32:05.207Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "ed942271-0c6e-4eb9-b614-c6a40741f834",
+      "colId": "70880c5e-57bb-4a98-8b89-3fd27db712f5",
+      "containerId": "",
+      "name": "05  Hold one seat and save holdId  [201]",
+      "url": "{{baseUrl}}/api/v1/holds",
+      "method": "POST",
+      "sortNum": 50000,
+      "created": "2026-12-28T18:32:05.207Z",
+      "modified": "2026-12-28T18:32:05.207Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Idempotency-Key",
+          "value": "{{holdKey}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"performanceId\": \"{{performanceId}}\",\n  \"seatIds\": [\n    \"{{seatId}}\"\n  ],\n  \"expectedPriceVersion\": {{priceVersion}}\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "686f1f1c-beb2-4e9b-88f0-e988dbf8aeb2",
+      "colId": "70880c5e-57bb-4a98-8b89-3fd27db712f5",
+      "containerId": "",
+      "name": "06  Reject unknown coupon  [409]",
+      "url": "{{baseUrl}}/api/v1/coupons/preview",
+      "method": "POST",
+      "sortNum": 60000,
+      "created": "2026-12-28T18:32:05.207Z",
+      "modified": "2026-12-28T18:32:05.207Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"holdId\": \"{{holdId}}\",\n  \"couponCode\": \"MISSING95\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "c0ee65f1-2862-4959-a5cf-0685ba2672b4",
+      "colId": "70880c5e-57bb-4a98-8b89-3fd27db712f5",
+      "containerId": "",
+      "name": "07  Preview savings  [200]",
+      "url": "{{baseUrl}}/api/v1/coupons/preview",
+      "method": "POST",
+      "sortNum": 70000,
+      "created": "2026-12-28T18:32:05.207Z",
+      "modified": "2026-12-28T18:32:05.207Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"holdId\": \"{{holdId}}\",\n  \"couponCode\": \"{{couponCode}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "a068b1da-f96a-4af0-b126-670f06961c29",
+      "colId": "70880c5e-57bb-4a98-8b89-3fd27db712f5",
+      "containerId": "",
+      "name": "08  Verify original hold is unchanged  [200]",
+      "url": "{{baseUrl}}/api/v1/holds/{{holdId}}",
+      "method": "GET",
+      "sortNum": 80000,
+      "created": "2026-12-28T18:32:05.207Z",
+      "modified": "2026-12-28T18:32:05.207Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "74785cad-31e4-4e96-8158-ee01d0b871fb",
+      "colId": "70880c5e-57bb-4a98-8b89-3fd27db712f5",
+      "containerId": "",
+      "name": "09  Reject client-supplied total  [400]",
+      "url": "{{baseUrl}}/api/v1/orders",
+      "method": "POST",
+      "sortNum": 90000,
+      "created": "2026-12-28T18:32:05.207Z",
+      "modified": "2026-12-28T18:32:05.207Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Idempotency-Key",
+          "value": "{{orderKey}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"holdId\": \"{{holdId}}\",\n  \"couponCode\": \"{{couponCode}}\",\n  \"totalMinor\": 1\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "56bcaf37-6e98-4e4e-9161-ee36364dcd9a",
+      "colId": "70880c5e-57bb-4a98-8b89-3fd27db712f5",
+      "containerId": "",
+      "name": "10  Create discounted order and save orderId  [201]",
+      "url": "{{baseUrl}}/api/v1/orders",
+      "method": "POST",
+      "sortNum": 100000,
+      "created": "2026-12-28T18:32:05.207Z",
+      "modified": "2026-12-28T18:32:05.207Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Idempotency-Key",
+          "value": "{{orderKey}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"holdId\": \"{{holdId}}\",\n  \"couponCode\": \"{{couponCode}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "80ea7e6e-a835-419c-8502-843dcc6affb7",
+      "colId": "70880c5e-57bb-4a98-8b89-3fd27db712f5",
+      "containerId": "",
+      "name": "11  Replay the same order  [201]",
+      "url": "{{baseUrl}}/api/v1/orders",
+      "method": "POST",
+      "sortNum": 110000,
+      "created": "2026-12-28T18:32:05.207Z",
+      "modified": "2026-12-28T18:32:05.207Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Idempotency-Key",
+          "value": "{{orderKey}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"holdId\": \"{{holdId}}\",\n  \"couponCode\": \"{{couponCode}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "be3e0aac-a1b6-41ae-8709-fee093ce5a5c",
+      "colId": "70880c5e-57bb-4a98-8b89-3fd27db712f5",
+      "containerId": "",
+      "name": "12  Reject reuse of the same key without coupon  [409]",
+      "url": "{{baseUrl}}/api/v1/orders",
+      "method": "POST",
+      "sortNum": 120000,
+      "created": "2026-12-28T18:32:05.207Z",
+      "modified": "2026-12-28T18:32:05.207Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Idempotency-Key",
+          "value": "{{orderKey}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"holdId\": \"{{holdId}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "4b987ca8-03b4-49f7-9181-6384e1e3996d",
+      "colId": "70880c5e-57bb-4a98-8b89-3fd27db712f5",
+      "containerId": "",
+      "name": "13  Inspect discounted receipt  [200]",
+      "url": "{{baseUrl}}/api/v1/orders/{{orderId}}",
+      "method": "GET",
+      "sortNum": 130000,
+      "created": "2026-12-28T18:32:05.207Z",
+      "modified": "2026-12-28T18:32:05.207Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "ac632322-73cb-4b78-904a-fd8f452adb13",
+      "colId": "70880c5e-57bb-4a98-8b89-3fd27db712f5",
+      "containerId": "",
+      "name": "14  Cancel unpaid order and release seat  [200]",
+      "url": "{{baseUrl}}/api/v1/holds/{{holdId}}",
+      "method": "DELETE",
+      "sortNum": 140000,
+      "created": "2026-12-28T18:32:05.207Z",
+      "modified": "2026-12-28T18:32:05.207Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "32c38ecc-7a62-45d9-8270-7486e27846c9",
+      "colId": "70880c5e-57bb-4a98-8b89-3fd27db712f5",
+      "containerId": "",
+      "name": "15  Sign out  [204]",
+      "url": "{{baseUrl}}/api/v1/sessions/current",
+      "method": "DELETE",
+      "sortNum": 150000,
+      "created": "2026-12-28T18:32:05.207Z",
+      "modified": "2026-12-28T18:32:05.207Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "204"
+        }
+      ]
+    }
+  ]
+}

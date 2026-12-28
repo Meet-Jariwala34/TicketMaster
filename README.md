@@ -2,6 +2,10 @@
 
 [Visual review guide](docs/review.md) · [Database explorer preview](docs/database-preview.png)
 
+**Phase 9.5 · Coupons, scheduling and public listings.** [Setup and 15 Thunder Client tests](docs/coupons.md) · [Coupon entry](docs/studio-coupon-entry.png) · [Showtime errors](docs/studio-schedule-errors.png) · [Public listing](docs/studio-public.png)
+
+Run `npm run setup:coupons`, `npm run test:coupons` and `npm start`. Buyers can apply an active admin offer after holding seats. Hosts can check a published event on Discover.
+
 **Phase 9 · Monitoring and security.** [Walkthrough and 16 Thunder Client requests](docs/monitoring.md) · [Desktop](docs/monitoring.png) · [Phone](docs/monitoring-mobile.png) · [SQL checks](db/postgres/inspect-monitoring.sql)
 
 Run `npm run setup:monitoring`, `npm run test:monitoring` and `npm start`. Open the staff workspace and select **Monitoring** after verification. Run `npm run payment:worker` in another terminal to see its heartbeat.

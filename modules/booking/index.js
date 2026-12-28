@@ -20,8 +20,13 @@ export function reserve(db, {performanceId,seatIds,expectedPriceVersion}, key) {
     [performanceId,seats,expectedPriceVersion,key,fingerprint([performanceId,seats,expectedPriceVersion])]);
 }
 
-export function checkout(db, holdId, key) {
-  return command(db,'SELECT start_checkout($1,$2,$3) AS result',[holdId,key,fingerprint([holdId])]);
+export function previewCoupon(db,{holdId,couponCode}) {
+  return command(db,'SELECT preview_coupon($1,$2) AS result',[holdId,couponCode]);
+}
+
+export function checkout(db,{holdId,couponCode},key) {
+  const digest=fingerprint(couponCode?[holdId,couponCode]:[holdId]);
+  return command(db,'SELECT start_checkout($1,$2,$3,$4) AS result',[holdId,key,digest,couponCode]);
 }
 
 export const release = (db,id) => command(db,'SELECT release_hold($1) AS result',[id]);

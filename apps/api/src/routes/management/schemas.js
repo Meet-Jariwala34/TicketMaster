@@ -66,10 +66,17 @@ export const performance = version.extend({
   currency: z.string().refine(value => currencies.has(value), 'Use a supported uppercase currency code'),
   tiers: z.array(z.strictObject({ section: text(50), priceMinor: z.int().min(0).max(1_000_000_000) }))
     .min(1).max(100).refine(tiers => distinct(tiers.map(t => t.section)), 'Use one price per section')
-}).refine(data => Date.parse(data.salesOpenAt) < Date.parse(data.salesCloseAt)
-  && Date.parse(data.salesCloseAt) <= Date.parse(data.startsAt)
-  && Date.parse(data.startsAt) < Date.parse(data.endsAt),
-  { path: ['startsAt'], message: 'Open sales before closing, close by showtime, then end the show' });
+}).superRefine((data,ctx)=>{
+  const start=Date.parse(data.startsAt),end=Date.parse(data.endsAt);
+  const opens=Date.parse(data.salesOpenAt),closes=Date.parse(data.salesCloseAt);
+  const invalid=(field,message)=>ctx.addIssue({code:'custom',path:[field],message});
+  if(start<=Date.now()) invalid('startsAt','Choose a future start time');
+  if(end<=start) invalid('endsAt','End the performance after it starts');
+  if(opens>=start) invalid('salesOpenAt','Open sales before the performance starts');
+  else if(opens>=closes) invalid('salesOpenAt','Open sales before closing');
+  if(closes>start) invalid('salesCloseAt','Close sales by the start of the performance');
+  else if(closes<=Date.now()) invalid('salesCloseAt','Choose a future closing time');
+});
 export const seatList = list.extend({
   section: text(50).optional(), limit: numberParam.pipe(z.int().max(200)).default(100)
 });

@@ -3,7 +3,7 @@ import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
 import { Problem } from '@ticketing/identity';
-import { booking, reserve, checkout, release, details, orders, activeHolds } from '@ticketing/booking';
+import { booking, reserve, previewCoupon, checkout, release, details, orders, activeHolds } from '@ticketing/booking';
 import { signedIn, requireRole } from '../../middleware/security.js';
 import { parse } from '../../middleware/input.js';
 
@@ -13,7 +13,9 @@ const hold = z.strictObject({
   seatIds:z.array(id).min(1).max(8).refine(ids=>new Set(ids).size===ids.length,'Choose each seat once'),
   expectedPriceVersion:z.int().positive().max(2147483647)
 });
-const order = z.strictObject({holdId:id});
+const couponCode=z.string().trim().toUpperCase().regex(/^[A-Z0-9_-]{3,40}$/);
+const preview=z.strictObject({holdId:id,couponCode});
+const order=preview.partial({couponCode:true});
 const listing = z.strictObject({
   cursor:id.optional(),
   limit:z.string().regex(/^[1-9]\d?$/).transform(Number).pipe(z.int().max(50)).default(20)
@@ -53,7 +55,8 @@ export function commerce(pool, auth, config) {
   router.get('/holds/:id',buyer,handle((db,req)=>details(db,parse(id,req.params.id),false)));
   router.delete('/holds/:id',buyer,limit,handle((db,req)=>release(db,parse(id,req.params.id))));
   router.get('/me/holds',buyer,handle((db,req)=>activeHolds(db,parse(live,req.query))));
-  router.post('/orders',buyer,limit,handle((db,req)=>checkout(db,parse(order,req.body).holdId,key(req)),201));
+  router.post('/coupons/preview',buyer,limit,handle((db,req)=>previewCoupon(db,parse(preview,req.body))));
+  router.post('/orders',buyer,limit,handle((db,req)=>checkout(db,parse(order,req.body),key(req)),201));
   router.get('/orders/:id',buyer,handle((db,req)=>details(db,parse(id,req.params.id),true)));
   router.get('/me/orders',buyer,handle((db,req)=>orders(db,parse(listing,req.query))));
   paymentRoutes(router,{buyer,limit,handle,key,config});

@@ -61,7 +61,10 @@ export function elastic(env) {
 
 function body(q) {
   const filters = [{range:{'shows.start':{gt:'now'}}},{range:{'shows.close':{gt:'now'}}}];
-  for (const [field,value] of [['city',q.city],['day',q.date],['currency',q.currency]]) {
+  // Match municipal qualifiers such as Surat (M Corp.) without matching Suratgarh.
+  if (q.city) filters.push({bool:{should:[{term:{'shows.city':q.city}},
+    {prefix:{'shows.city':q.city+' ('}}],minimum_should_match:1}});
+  for (const [field,value] of [['day',q.date],['currency',q.currency]]) {
     if (value) filters.push({term:{['shows.'+field]:value}});
   }
   if (q.minPriceMinor!==undefined || q.maxPriceMinor!==undefined) {

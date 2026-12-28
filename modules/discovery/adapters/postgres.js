@@ -13,7 +13,7 @@ export async function listings(pool, q, ids = null, after = null) {
         WHERE p BETWEEN coalesce($2::bigint,0) AND coalesce($3::bigint,9223372036854775807)
       ) price
       WHERE price.amount IS NOT NULL
-        AND ($4::text IS NULL OR currency=$4) AND ($5::text IS NULL OR lower(city)=$5)
+        AND ($4::text IS NULL OR currency=$4) AND ($5::text IS NULL OR lower(city)=$5 OR starts_with(lower(city),$5||' ('))
         AND ($6::date IS NULL OR local_day=$6) AND ($7::text IS NULL OR lower(category)=$7)
         AND ($8::uuid IS NULL OR host_id=$8)
         AND NOT EXISTS (SELECT FROM unnest($9::text[]) word

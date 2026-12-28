@@ -63,7 +63,10 @@ export function discovery({pool, secret, env = {}, log = () => {}}) {
     let hit;
     if (index && !position?.pg && retryAt<=Date.now()) {
       try {
-        hit = await candidates(q,hash,position);
+        // Keep PIT pagination on its original snapshot. Fresh searches use the
+        // primary until the search worker acknowledges outstanding publications.
+        if (position || !(await pool.query('SELECT ticketing.publication_pending() AS lag')).rows[0].lag)
+          hit = await candidates(q,hash,position);
         failures = 0;
       } catch (error) {
         if (error instanceof SearchError) throw error;

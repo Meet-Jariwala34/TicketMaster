@@ -43,3 +43,5 @@ GRANT EXECUTE ON FUNCTION ticketing.host_event_report(uuid,uuid),
   ticketing.host_bookings(uuid,uuid,uuid,int) TO :runtime;
 GRANT EXECUTE ON FUNCTION ticketing.service_health(),ticketing.admin_health(bytea),
   ticketing.record_traced_event(text,jsonb,text) TO :runtime;
+GRANT EXECUTE ON FUNCTION ticketing.preview_coupon(uuid,text),ticketing.start_checkout(uuid,text,bytea,text),
+  ticketing.publication_pending() TO :runtime;
