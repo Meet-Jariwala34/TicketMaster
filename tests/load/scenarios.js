@@ -37,7 +37,16 @@ export async function exercise({origin,targets=[origin],release,replicas,confirm
       assert.ok([status].flat().includes(res.status),method+' '+path.split('/')[1]+' '+res.status+' '+(response.error||''));
       if(active) {
         if(res.status===409) active.conflicts++;
-        else active.times.push(elapsed);
+        else {
+          const header=res.headers.get('server-timing');
+          assert.ok(header,'Rebuild staging with npm run stage:up for Phase 11 timings');
+          const timings=Object.fromEntries(header.split(', ').map(metric=>{
+            const [key,duration]=metric.split(';dur=');
+            return [key,Number(duration)];
+          }));
+          assert.ok(Number.isFinite(timings.app));
+          active.times.push({elapsed,timings,server,cache:response.cache,requestId:res.headers.get('x-request-id')});
+        }
         if(path===search) {
           const source=response.source+'/'+response.cache;
           sources[source]=(sources[source]||0)+1;
@@ -78,7 +87,7 @@ export async function exercise({origin,targets=[origin],release,replicas,confirm
     users.push(send);
   }
 
-  async function measure(label,parallel,iterations,target,fn) {
+  async function measure(label,parallel,iterations,target,budget,fn) {
     active={times:[],conflicts:0};
     const start=performance.now();
     await Promise.all(sequence(parallel).map(async i=>{
@@ -87,23 +96,25 @@ export async function exercise({origin,targets=[origin],release,replicas,confirm
     const seconds=(performance.now()-start)/1000;
     const {times,conflicts}=active;
     active=null;
-    times.sort((a,b)=>a-b);
+    times.sort((a,b)=>a.elapsed-b.elapsed);
     assert.equal(times.length+conflicts,parallel*iterations);
-    const p=rank=>round(times[Math.ceil(times.length*rank)-1]);
+    const sample=rank=>times[Math.ceil(times.length*rank)-1];
+    const p=rank=>round(sample(rank).elapsed);
+    const {elapsed,...p95Sample}=sample(.95);
     rows.push({label,parallel,success:times.length,conflicts,p50:p(.5),p95:p(.95),p99:p(.99),
-      successfulRps:round(times.length/seconds),target});
+      successfulRps:round(times.length/seconds),target,budget,p95Sample});
   }
-  for(const width of [1,4,8]) await measure('Event search',width,16,10,async()=>{
+  for(const width of [1,4,8]) await measure('Event search',width,16,10,150,async()=>{
     assert.ok((await guest(search)).items.some(e=>e.id===eventId));
   });
-  await measure('Seat map',6,8,10,async()=>assert.equal((await guest(seatsUrl)).items.length,inventory.items.length));
+  await measure('Seat map',6,8,10,200,async()=>assert.equal((await guest(seatsUrl)).items.length,inventory.items.length));
   const hold=(send,id,status=201)=>post(send,'/holds',{performanceId,
     expectedPriceVersion:inventory.priceVersion,seatIds:[id]},status);
   const releaseSeat=(send,id)=>send('/holds/'+id,{method:'DELETE'});
   // Every contender has a separate buyer, cookie jar, nonce and idempotency key.
   for(let n=1;n<=5;n++) {
     const won=[];
-    await measure('Seat race '+n,count,1,100,async i=>{
+    await measure('Seat race '+n,count,1,100,300,async i=>{
       const result=await hold(users[i],seats[0],[201,409]);
       if(result.error) assert.equal(result.error,'SEAT_UNAVAILABLE');
       else won.push({send:users[i],id:result.id});
@@ -116,8 +127,8 @@ export async function exercise({origin,targets=[origin],release,replicas,confirm
   let replays=0;
   for(let n=1;n<=3;n++) {
     const held=[],orders=[],keys=users.map(()=>randomUUID());
-    await measure('Independent holds '+n,count,1,100,async i=>{held[i]=await hold(users[i],seats[i]);});
-    await measure('Checkout '+n,count,1,100,async i=>{
+    await measure('Independent holds '+n,count,1,100,300,async i=>{held[i]=await hold(users[i],seats[i]);});
+    await measure('Checkout '+n,count,1,100,500,async i=>{
       orders[i]=await post(users[i],'/orders',{holdId:held[i].id},201,keys[i]);
     });
     await Promise.all(users.map(async(send,i)=>{

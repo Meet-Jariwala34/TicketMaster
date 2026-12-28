@@ -95,18 +95,22 @@ export async function showtimes(db, eventId, { cursor, limit }) {
 export async function seats(db, performanceId, { cursor, limit, section }) {
   // The version must describe exactly the prices returned, even if the
   // catalog changes during a read. Use one snapshot and one round trip.
-  const { rows: [show] } = await db.query(`
+  const { rows: [show] } = await db.query({
+    name:'public-seats-v1',
+    text:`
     SELECT p.price_version, COALESCE((
       SELECT json_agg(v ORDER BY v.id)
       FROM (
         SELECT seat_id AS id, section, row_label AS "row", seat_label AS label,
           accessible, tier, price_minor AS "priceMinor", currency, available
-        FROM public_inventory WHERE performance_id=$1 AND ($2::uuid IS NULL OR seat_id>$2)
+        FROM ticketing.public_inventory WHERE performance_id=$1 AND ($2::uuid IS NULL OR seat_id>$2)
           AND ($3::text IS NULL OR section=$3)
         ORDER BY seat_id LIMIT $4
       ) v
     ),'[]'::json) AS items
-    FROM public_performances p WHERE p.id=$1`, [performanceId, cursor, section, limit+1]);
+    FROM ticketing.public_performances p WHERE p.id=$1`,
+    values:[performanceId, cursor, section, limit+1]
+  });
   if (!show) return undefined;
   return { ...page(show.items, limit), priceVersion:show.price_version };
 }
@@ -122,4 +126,24 @@ export async function planRows(db,hostId,mapId) {
     WHERE s.map_id=$2 AND org.id=$1 AND org.status<>'suspended'
     GROUP BY s.section,s.row_label ORDER BY s.section,s.row_label`,[hostId,mapId]);
   return rows.length?{rows}:undefined;
+}
+
+// Only group identical guest requests already waiting when the read starts.
+// Remove the group BEFORE dispatch so no later request inherits an older
+// inventory snapshot. Nothing survives as a cached availability response.
+export function seatReader(pool) {
+  const queued=new Map();
+  return (performanceId,query)=>{
+    const key=JSON.stringify([performanceId,query.cursor,query.section,query.limit]);
+    if (queued.has(key)) return queued.get(key);
+    if (queued.size>=64) return seats(pool,performanceId,query);
+    const result=new Promise((resolve,reject)=>{
+      setImmediate(()=>{
+        queued.delete(key);
+        seats(pool,performanceId,query).then(resolve,reject);
+      });
+    });
+    queued.set(key,result);
+    return result;
+  };
 }

@@ -1,3 +1,4 @@
+import { child } from '@ticketing/platform/telemetry/tracing.js';
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { Problem } from '@ticketing/identity';
 
@@ -45,6 +46,6 @@ export const requireRole=role=>(req,res,next)=>{
 };
 
 export const signedIn = auth => async (req, res, next) => {
-  req.user = await auth.user(req.tokens.access);
+  req.user = await child('auth.session',()=>auth.user(req.tokens.access));
   next();
 };

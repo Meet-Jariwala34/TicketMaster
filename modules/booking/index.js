@@ -8,10 +8,7 @@ function fingerprint(values) {
 }
 
 export function booking(pool, actor, work) {
-  return withActor(pool,actor,async db=>{
-    await db.query("SET LOCAL lock_timeout='750ms'");
-    return work(db);
-  });
+  return withActor(pool,actor,work,{shortLocks:true});
 }
 
 export function reserve(db, {performanceId,seatIds,expectedPriceVersion}, key) {

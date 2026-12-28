@@ -56,6 +56,9 @@ export function monitor({env={},pool,log,telemetry=tracing(env)}) {
     errors.unshift({...record,at:new Date().toISOString()});
     if(errors.length>30) errors.pop();
   }
+  // Never expose internal timings on production responses.
+  const profiling=(env.NODE_ENV==='staging' && env.STAGE_CONTAINER==='1') ||
+    (env.NODE_ENV==='test' && env.LOAD_PROFILE==='1');
   function middleware(req,res,next) {
     const start=performance.now();
     const method=['GET','HEAD','POST','PUT','PATCH','DELETE','OPTIONS'].includes(req.method)?req.method:'OTHER';
@@ -91,7 +94,17 @@ export function monitor({env={},pool,log,telemetry=tracing(env)}) {
     }
     res.once('finish',complete);
     res.once('close',complete);
-    inRequest(telemetry.tracer,span,next);
+    let timings;
+    if (profiling && req.originalUrl.startsWith('/api/v1/')) {
+      timings=new Map();
+      const send=res.send;
+      res.send=function(body) {
+        timings.set('app',performance.now()-start);
+        res.set('Server-Timing',Array.from(timings,([name,ms])=>name+';dur='+round(ms)).join(', '));
+        return send.call(this,body);
+      };
+    }
+    inRequest(telemetry.tracer,span,next,timings);
   }
 
   function snapshot(health) {

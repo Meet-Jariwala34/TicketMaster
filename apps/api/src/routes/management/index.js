@@ -1,3 +1,4 @@
+import { child } from '@ticketing/platform/telemetry/tracing.js';
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { Problem } from '@ticketing/identity';
@@ -20,6 +21,7 @@ function databaseProblem(error) {
 export function management(pool, auth) {
   const router = Router();
   const session = signedIn(auth);
+  const readSeats = catalog.seatReader(pool);
   const writes = rateLimit({
     windowMs: 60000, limit: 60, standardHeaders: 'draft-8', legacyHeaders: false,
     handler: () => { throw new Problem(429, 'RATE_LIMITED'); }
@@ -54,8 +56,14 @@ export function management(pool, auth) {
   router.get('/events/:eventId', handle((db, p) => catalog.publicEvent(db, p.eventId)));
   router.get('/events/:eventId/performances', handle((db, p, req) => catalog.showtimes(db, p.eventId, page(req))));
 
-  router.get('/performances/:performanceId/seats', handle((db, p, req) =>
-    catalog.seats(db, p.performanceId, parse(schema.seatList, req.query))));
+  // One read from schema-qualified, actor-independent security-barrier views.
+  // Never cache availability. The reservation function still locks the inventory.
+  router.get('/performances/:performanceId/seats', async (req,res)=>{
+    const query=parse(schema.seatList, req.query);
+    const result=await child('postgres.seats',()=>readSeats(req.params.performanceId,query));
+    if (!result) throw new Problem(404,'NOT_FOUND');
+    res.json(result);
+  });
 
   router.get('/hosts/:hostId/overview', session, handle((db,p) => hosts.overview(db,p.hostId)));
   router.get('/hosts/:hostId/events/:eventId/report', session, handle((db,p) =>
