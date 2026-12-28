@@ -1,0 +1,235 @@
+{
+  "client": "Thunder Client",
+  "collectionName": "TicketMaster Phase 10",
+  "collectionId": "be484507-a18f-4abc-a2e5-c29af84fa68d",
+  "dateExported": "2026-12-28T21:20:42.213Z",
+  "version": "1.2",
+  "folders": [],
+  "requests": [
+    {
+      "_id": "49cb5bd9-b5ce-41dc-8242-4bde771fefec",
+      "colId": "be484507-a18f-4abc-a2e5-c29af84fa68d",
+      "containerId": "",
+      "name": "01  API live  [200]",
+      "url": "{{baseUrl}}/health/live",
+      "method": "GET",
+      "sortNum": 10000,
+      "created": "2026-12-28T21:20:42.213Z",
+      "modified": "2026-12-28T21:20:42.213Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "b3229dfe-fbdd-47e0-838c-04a9cfd3780e",
+      "colId": "be484507-a18f-4abc-a2e5-c29af84fa68d",
+      "containerId": "",
+      "name": "02  Database ready  [200]",
+      "url": "{{baseUrl}}/health/ready",
+      "method": "GET",
+      "sortNum": 20000,
+      "created": "2026-12-28T21:20:42.213Z",
+      "modified": "2026-12-28T21:20:42.213Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "4175b6d0-a0ff-48f4-86c2-90b0d1b56cde",
+      "colId": "be484507-a18f-4abc-a2e5-c29af84fa68d",
+      "containerId": "",
+      "name": "03  Catalog search  [200]",
+      "url": "{{baseUrl}}/api/v1/events?q=echo+harbor",
+      "method": "GET",
+      "sortNum": 30000,
+      "created": "2026-12-28T21:20:42.213Z",
+      "modified": "2026-12-28T21:20:42.213Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "q",
+          "value": "echo harbor"
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "d4581e07-09bf-478b-b9d2-11f69e41fa8f",
+      "colId": "be484507-a18f-4abc-a2e5-c29af84fa68d",
+      "containerId": "",
+      "name": "04  Repeat search and check cache  [200]",
+      "url": "{{baseUrl}}/api/v1/events?q=echo+harbor",
+      "method": "GET",
+      "sortNum": 40000,
+      "created": "2026-12-28T21:20:42.213Z",
+      "modified": "2026-12-28T21:20:42.213Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "q",
+          "value": "echo harbor"
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "d277f961-79fd-4f44-8719-15fd660603f4",
+      "colId": "be484507-a18f-4abc-a2e5-c29af84fa68d",
+      "containerId": "",
+      "name": "05  Event details  [200]",
+      "url": "{{baseUrl}}/api/v1/events/00000000-0000-4000-8000-000000000060",
+      "method": "GET",
+      "sortNum": 50000,
+      "created": "2026-12-28T21:20:42.213Z",
+      "modified": "2026-12-28T21:20:42.213Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "2e615b21-8364-4659-8342-af4442a1cd00",
+      "colId": "be484507-a18f-4abc-a2e5-c29af84fa68d",
+      "containerId": "",
+      "name": "06  Showtimes  [200]",
+      "url": "{{baseUrl}}/api/v1/events/00000000-0000-4000-8000-000000000060/performances",
+      "method": "GET",
+      "sortNum": 60000,
+      "created": "2026-12-28T21:20:42.213Z",
+      "modified": "2026-12-28T21:20:42.213Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "8df2d8bc-7a4c-4feb-ab9b-3f1a1d1e5447",
+      "colId": "be484507-a18f-4abc-a2e5-c29af84fa68d",
+      "containerId": "",
+      "name": "07  Reject oversized page  [400]",
+      "url": "{{baseUrl}}/api/v1/events?limit=999",
+      "method": "GET",
+      "sortNum": 70000,
+      "created": "2026-12-28T21:20:42.213Z",
+      "modified": "2026-12-28T21:20:42.213Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "limit",
+          "value": "999"
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ]
+    },
+    {
+      "_id": "ecc02d96-939c-4ee9-93c3-c44d76b440a3",
+      "colId": "be484507-a18f-4abc-a2e5-c29af84fa68d",
+      "containerId": "",
+      "name": "08  Guest cannot read orders  [401]",
+      "url": "{{baseUrl}}/api/v1/me/orders",
+      "method": "GET",
+      "sortNum": 80000,
+      "created": "2026-12-28T21:20:42.213Z",
+      "modified": "2026-12-28T21:20:42.213Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "401"
+        }
+      ]
+    },
+    {
+      "_id": "6ceb1179-c164-44e3-8ac8-864a8e5d5e06",
+      "colId": "be484507-a18f-4abc-a2e5-c29af84fa68d",
+      "containerId": "",
+      "name": "09  Metrics blocked at gateway  [403]",
+      "url": "{{baseUrl}}/metrics",
+      "method": "GET",
+      "sortNum": 90000,
+      "created": "2026-12-28T21:20:42.213Z",
+      "modified": "2026-12-28T21:20:42.213Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "403"
+        }
+      ]
+    },
+    {
+      "_id": "cae9b50b-9c00-46b0-8ac5-59dcfea071d9",
+      "colId": "be484507-a18f-4abc-a2e5-c29af84fa68d",
+      "containerId": "",
+      "name": "10  Staging website  [200]",
+      "url": "{{baseUrl}}/local/discover/",
+      "method": "GET",
+      "sortNum": 100000,
+      "created": "2026-12-28T21:20:42.213Z",
+      "modified": "2026-12-28T21:20:42.213Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    }
+  ]
+}

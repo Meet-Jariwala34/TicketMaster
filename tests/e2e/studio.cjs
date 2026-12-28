@@ -128,7 +128,11 @@ exports.review=async function review({origin,staffId,approve,buyer,purchase}) {
     assert.equal(await card.getAttribute('href'),'/local/discover/?event='+event+'&show='+show.id);
     await capture('public');
     await card.click();
-    await click('Stalls A4');
+    // The earlier purchase picks three seats by UUID, so any label can be sold.
+    const available=page.getByRole('button',{name:/^Stalls [A-Z][0-9]+$/,disabled:false});
+    await available.first().waitFor();
+    assert.equal(await page.locator('button.chair[aria-label^="Stalls "].unavailable').count(),3);
+    await available.first().click();
     await click('Sign in to reserve');
     await click('Create a buyer account');
     await fill('Name','Mira');

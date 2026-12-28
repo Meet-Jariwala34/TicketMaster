@@ -21,6 +21,7 @@ jobs:
         run: npm run stage:up
       - name: Scale pools independently
         run: npm run stage:scale -- browse=3 booking=2 payment=2 indexer=1
+      - run: npm run stage:check
       - name: Race buyers and settle one simulated payment
         run: npm run stage:load -- --confirm-one
       - name: Take a snapshot and verify a new database

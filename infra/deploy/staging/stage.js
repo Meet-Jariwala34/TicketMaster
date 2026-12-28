@@ -91,9 +91,22 @@ async function main() {
     start(next,'backup');
     return activate(next);
   }
-  if(!previous) throw Error('No successful deployment. Run npm run stage:up');
+  if(!previous && !['stop','status'].includes(action)) throw Error('No successful deployment. Run npm run stage:up');
   switch(action) {
-    case 'check': return verify(state);
+    case 'check': {
+      await verify(state);
+      const {requests}=JSON.parse(readFileSync('tests/thunder/phase10-collection.json','utf8'));
+      for(const item of requests) {
+        assert.equal(item.method,'GET');
+        const url=new URL(item.url.replace('{{baseUrl}}',origin));
+        assert.equal(url.origin,origin);
+        const res=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(5000)});
+        await res.body?.cancel();
+        assert.equal(res.status,Number(item.tests[0].value),item.name);
+        console.log(item.name,res.headers.get('x-stage-replica') || 'gateway');
+      }
+      return;
+    }
     case 'status': return compose(state,'ps');
     case 'stop': return compose(state,'stop');
     case 'backup': return backup(state,'now');

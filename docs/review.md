@@ -53,3 +53,7 @@ Include a local start command, route list, desktop and phone screenshots, and a 
 ## Phase 9 · Monitoring and security
 
 [Open the dashboard and run 16 Thunder Client checks](monitoring.md). Compare [desktop](monitoring.png) and [mobile](monitoring-mobile.png), match a trace ID to the API terminal, inspect worker permissions and simulate an outage locally.
+
+## Phase 10 · Load testing and recovery
+
+[Start isolated staging](scaling.md), inspect the [sample results](staging-report.png), run concurrent seat races and verify a restored backup and application rollback.
