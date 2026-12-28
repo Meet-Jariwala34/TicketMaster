@@ -18,6 +18,12 @@ export function savedEvents(pool,auth) {
     const q = parse(list,req.query);
     res.json(await withActor(pool,req.user.id,db=>favorites(db,q)));
   });
+  router.get('/:eventId',async(req,res)=>{
+    const id=parse(z.uuid(),req.params.eventId);
+    const result=await withActor(pool,req.user.id,db=>db.query(
+      'SELECT FROM favorites WHERE user_id=actor_id() AND event_id=$1',[id]));
+    res.json({saved:result.rowCount>0});
+  });
   const limit = rateLimit({windowMs:60000,limit:40,standardHeaders:'draft-8',legacyHeaders:false,
     handler:()=>{throw new Problem(429,'RATE_LIMITED')}});
   const set = saved => async (req,res)=>{

@@ -1,3 +1,4 @@
+import {account} from './routes/account.js';
 import { administration } from './routes/administration.js';
 import { configuration } from '@ticketing/payments';
 import { webhook } from './routes/commerce/payments.js';
@@ -66,6 +67,7 @@ export async function createApp({pool,origin,secret,deliver,localPreview=false,s
     ops.reportBrowser(surface,req);
     res.status(204).end();
   });
+  app.use('/api/v1/me/account',account(pool,auth,guard));
   app.use('/api/v1/me/favorites',savedEvents(pool,auth));
   app.use(()=>{throw new Problem(404,'NOT_FOUND')});
   app.use((err,req,res,next)=>{

@@ -19,7 +19,14 @@ export async function identity(pool) {
     try { return await work(); } finally { active--; }
   }
   const call = async (sql, args) => (await pool.query(sql,args)).rows[0]?.result;
+  async function verifyPassword(email,password) {
+    const encoded = await call('SELECT ticketing.auth_lookup($1) AS result',[email]);
+    const ok = await bounded(()=>argon2.verify(encoded || fallback,password));
+    if (!ok || !encoded) throw new Problem(401,'INVALID_CREDENTIALS');
+    return encoded;
+  }
   return {
+    verifyPassword,
     async register({name,email,password}) {
       const encoded = await bounded(()=>hash(password));
       try {
@@ -30,9 +37,7 @@ export async function identity(pool) {
       }
     },
     async login({email,password}) {
-      const encoded = await call('SELECT ticketing.auth_lookup($1) AS result',[email]);
-      const ok = await bounded(()=>argon2.verify(encoded || fallback,password));
-      if (!ok || !encoded) throw new Problem(401,'INVALID_CREDENTIALS');
+      const encoded=await verifyPassword(email,password);
       const access=token(), refresh=token();
       const id=await call('SELECT ticketing.auth_login($1,$2,$3,$4) AS result',
         [email,encoded,digest(access),digest(refresh)]);

@@ -1,4 +1,7 @@
 const errors = {
+  ACTIVE_BOOKINGS:'Release active holds and wait for upcoming shows, payments and refunds to finish before deleting.',
+  MANAGED_ACCOUNT:'Host team members and staff must leave their organization or contact support before deleting.',
+  STALE_PROFILE:'Your profile changed in another window. Reload before editing again.',
   COUPON_UNAVAILABLE:'This code is invalid, expired or unavailable for these seats. Try another code or clear it.',
   ORDER_ALREADY_PRICED:'This order already has a final price. Review it before paying.',
   LOGIN_REQUIRED:'Sign in again to continue.',

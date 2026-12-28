@@ -3,6 +3,7 @@ import { ArrowLeft, CalendarDays, Clock3, LockKeyhole, MapPin, RefreshCw, Ticket
 import { api, message, money, session, when } from './api';
 import { SignIn, History } from './Account';
 import {Coupon,Savings} from './Coupon';
+import SaveEvent from '../account/SaveEvent';
 import SeatMap from './SeatMap';
 import './booking.css';
 
@@ -87,6 +88,7 @@ export default function Booking({eventId}) {
             </button>)}
           </div>
         </div>
+        {account.user && <SaveEvent key={account.user.id} eventId={eventId} account={account}/>}
         <Performance key={show.id+generation} show={show} account={account}
           signIn={signIn} pending={pending} wait={wait}/>
       </>}

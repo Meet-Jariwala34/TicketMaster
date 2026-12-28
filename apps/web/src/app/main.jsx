@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Search, MapPin, SlidersHorizontal, ArrowDownWideNarrow, Moon, Sun, X, Ticket, Music2,
+import { UserRound, Search, MapPin, SlidersHorizontal, ArrowDownWideNarrow, Moon, Sun, X, Ticket, Music2,
   Drama, Trophy, Clapperboard, Mic, LayoutGrid, ChevronDown, CalendarDays, IndianRupee, RotateCcw } from 'lucide-react';
+import { api } from '../features/seat-picker/api';
 import { EventCard } from '../features/discovery/EventCard';
 import '@fontsource-variable/dm-sans';
 import './style.css';
@@ -16,6 +17,12 @@ function fromURL() {
   return Object.fromEntries(Object.entries(defaults).map(([key,value])=>[key,params.get(key) || value]));
 }
 function Discover() {
+  const [personal,personalize]=useState(null);
+  useEffect(()=>{
+    const controller=new AbortController();
+    api('/me/account/feed',{signal:controller.signal}).then(personalize).catch(()=>{});
+    return ()=>controller.abort();
+  },[]);
   const [filters,set] = useState(fromURL);
   const [extended,expand] = useState(Boolean(filters.max || filters.date));
   const [dark,toggle] = useState(()=>localStorage.theme ? localStorage.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches);
@@ -70,7 +77,8 @@ function Discover() {
       <a className="brand" href="./"><Ticket className="-rotate-12" size={32}/>TicketMaster</a>
       <div className="flex items-center gap-4">
         <a href="?host=1" className="host-link">Become a host</a>
-        <button className="mode" aria-label={dark?'Light mode':'Dark mode'} onClick={()=>toggle(!dark)}>{dark?<Sun/>:<Moon/>}</button>
+        <a href="?account=1" aria-label="My account" className="account-link"><UserRound size={19}/><span>My account</span></a>
+        <button className="mode"  aria-label={dark?'Light mode':'Dark mode'} onClick={()=>toggle(!dark)}>{dark?<Sun/>:<Moon/>}</button>
       </div>
     </div></header>
     <main className="wrap">
@@ -98,7 +106,14 @@ function Discover() {
       </div>
       {filters.hostId && <p className="muted mt-4">Showing events from one host. Clear filters to browse all hosts.</p>}
       {active && <button className="reset" onClick={clear}><X size={16}/>Clear filters</button>}
-      <section aria-label="Events" aria-busy={Boolean(busy)} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {!active && personal?.items.length>0 && <>
+        <div className="personal-heading"><h2>For you</h2><a href="?account=preferences">Tune your picks</a></div>
+        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" aria-label="For you">
+          {personal.items.slice(0,3).map(item=><EventCard key={item.id} event={item}/>)}
+        </section>
+        <div className="personal-heading"><h2>Explore all events</h2></div>
+      </>}
+      <section aria-label="Events"  aria-busy={Boolean(busy)} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {busy==='first' ? Array.from({length:6},(_,i)=><div className="skeleton" key={i}/>) :
           !error && page.items.map(item=><EventCard event={item} key={item.id}/>)}
       </section>
@@ -108,6 +123,10 @@ function Discover() {
       </div>
       {!error && busy!=='first' && page.nextCursor &&
         <button className="more" disabled={Boolean(busy)} onClick={()=>more(page.nextCursor)}>{busy?'Loading…':'Load more events'}<ChevronDown size={17}/></button>}
+      {!active && personal?.recent.length>0 && <>
+        <div className="personal-heading"><h2>Recently viewed</h2><a href="?account=saved">Manage history</a></div>
+        <div className="chips">{personal.recent.slice(0,6).map(item=><a className="recent-link" key={item.id} href={'?event='+item.id}>{item.title}</a>)}</div>
+      </>}
       {!busy && !error && <footer>{page.items.length} shown · {page.source==='elasticsearch'?'Elasticsearch':'PostgreSQL'} · Cache {page.cache}</footer>}
     </main>
   </>;
@@ -127,6 +146,8 @@ class Boundary extends React.Component {
   static getDerivedStateFromError() { return {failed:true}; }
   render() { return this.state.failed ? <p className="empty">This page could not be displayed. <a href="./">Restart search</a></p> : this.props.children; }
 }
+const Account=React.lazy(()=>import('../features/account/Account'));
+const accountPage=new URLSearchParams(location.search).get('account');
 const Studio = React.lazy(()=>import('../features/host/Studio'));
 const hosting = new URLSearchParams(location.search).get('host')==='1';
 const Admin = React.lazy(()=>import('../features/admin/Admin'));
@@ -136,6 +157,7 @@ const eventId = new URLSearchParams(location.search).get('event');
 createRoot(document.getElementById('root')).render(<Boundary>
   {hosting ? <React.Suspense fallback={<p className="empty text-center">Opening host studio…</p>}><Studio/></React.Suspense> :
   staff ? <React.Suspense fallback={<p className="empty text-center">Opening workspace…</p>}><Admin/></React.Suspense> :
+  accountPage ? <React.Suspense fallback={<p className="empty">Opening your account…</p>}><Account initial={accountPage}/></React.Suspense> :
   eventId ? <React.Suspense fallback={<p className="empty text-center">Loading seats…</p>}>
     <Booking eventId={eventId}/>
   </React.Suspense> : <Discover/>}
