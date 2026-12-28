@@ -7,5 +7,5 @@ SELECT u.display_name, u.status, p.city, p.languages, p.genres, p.interests,
        (SELECT count(*) FROM ticketing.sessions WHERE user_id=u.id AND revoked_at IS NULL
          AND expires_at>now()) AS active_sessions
 FROM ticketing.users u LEFT JOIN ticketing.user_profiles p ON p.user_id=u.id
-WHERE lower(u.email)='buyer12@example.test';
+WHERE lower(u.email)='profile.phase12@example.test';
 COMMIT;
