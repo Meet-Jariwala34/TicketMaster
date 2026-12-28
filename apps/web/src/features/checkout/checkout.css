@@ -12,16 +12,16 @@
   margin-bottom:22px;box-shadow:0 5px 20px #24063c12;break-inside:avoid;print-color-adjust:exact}
 .pass-main {color:white;padding:26px 32px 24px;background:
   repeating-radial-gradient(circle at 112% 130%,transparent 0 13px,#fff1 14px 15px,transparent 16px 22px),
-  radial-gradient(circle at 90% 95%,#d257a2,transparent 49%),linear-gradient(114deg,#26144b,#50209d 70%,#6436cc)}
+  radial-gradient(circle at 90% 95%,#d84935,transparent 49%),linear-gradient(114deg,#121823,#273041 70%,#2e3542)}
 .pass-brand {font-size:17px;font-weight:800;letter-spacing:-.4px}
 .pass-brand span {margin-left:auto;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700}
 .pass-main h2 {font-size:clamp(28px,4vw,40px);margin:22px 0 12px}
 .pass-main p {font-size:15px;margin:6px 0}
 .pass-main p svg {width:18px;height:18px;flex-shrink:0}
 .pass-main dl {display:flex;gap:12%;margin-top:22px;border-top:1px solid #ffffff57;padding-top:16px}
-.pass-main dt {font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:650;color:#efe6ff}
+.pass-main dt {font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:650;color:#e3e7ed}
 .pass-main dd {font-size:23px;font-weight:750;line-height:1.22;margin-top:4px}
-.pass-stub {position:relative;display:grid;justify-items:center;align-content:center;gap:10px;background:white;color:#372a47;border-left:2px dashed #ddd6e8}
+.pass-stub {position:relative;display:grid;justify-items:center;align-content:center;gap:10px;background:white;color:#252c39;border-left:2px dashed #d8dde4}
 .pass-stub::before,.pass-stub::after {content:'';position:absolute;width:26px;height:26px;border-radius:50%;background:var(--page);left:-14px;top:-13px}
 .pass-stub::after {top:auto;bottom:-13px}
 .pass-stub span {letter-spacing:3px;font-size:13px;font-weight:700}
@@ -33,7 +33,7 @@
   .pass-brand {font-size:15px;gap:5px}
   .pass-brand span {font-size:10px;letter-spacing:.6px}
   .pass-main p {font-size:14px}
-  .pass-stub {border:none;border-top:2px dashed #ddd6e8;padding:18px}
+  .pass-stub {border:none;border-top:2px dashed #d8dde4;padding:18px}
   .pass-stub::after {top:-13px;left:auto;right:-13px}
   .checkout {margin:6px 0 36px}
   .checkout h1 {margin:8px 0 14px}

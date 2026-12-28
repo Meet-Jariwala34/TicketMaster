@@ -123,3 +123,14 @@
   .ops .signal-scroll td::before {content:attr(data-label);display:block;color:var(--muted)}
   .ops .signals .heading button {padding:8px 10px}
 }
+
+.ops {--accent:#204ebb;--button:#2454bd;--light:#e8efff}
+.dark .ops {--accent:#adc6ff;--light:#21355a}
+.ops header {background:#151923;color:white;border-color:#292f3a}
+.ops header .staff-name {color:#d4dae5}
+.ops header button:hover {background:#303645}
+.ops .panel {box-shadow:var(--shadow);border-radius:14px}
+.ops .gate {border-top:4px solid var(--button);box-shadow:0 14px 48px #0a172414}
+.ops nav button[aria-pressed=true] {box-shadow:inset 0 -2px var(--accent)}
+.ops .metrics article:first-child {background:#192944;border-color:#192944;color:#d3e2ff}
+.ops :is(.metrics strong,dd,td) {font-variant-numeric:tabular-nums}

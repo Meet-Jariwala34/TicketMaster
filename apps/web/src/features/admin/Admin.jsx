@@ -1,5 +1,8 @@
+import {Skeleton} from '../../app/Skeleton';
+import {Brand} from '../../app/Brand';
+import {currentTheme,applyTheme} from '../../app/theme';
 import React, { useEffect, useState } from 'react';
-import { Ticket, Moon, Sun, ShieldCheck, LogOut, ChartColumn, Users, Building2, CalendarDays, ClipboardCheck, Tags, History, Activity } from 'lucide-react';
+import { Moon, Sun, ShieldCheck, LogOut, ChartColumn, Users, Building2, CalendarDays, ClipboardCheck, Tags, History, Activity } from 'lucide-react';
 import { api, session } from '../seat-picker/api';
 import { Finance } from './Finance';
 import { Directory, Change } from './Directory';
@@ -32,7 +35,7 @@ export default function Admin() {
   const [tab,select]=useState('');
   const [edit,change]=useState(null);
   const [revision,reload]=useState(0);
-  const [dark,toggle]=useState(()=>localStorage.theme ? localStorage.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches);
+  const [dark,toggle]=useState(currentTheme);
   const user=account?.user;
   const allowed=Object.keys(sections).filter(key=>user?.roles.includes('admin') || user?.roles.includes(sections[key][2]));
   const active=allowed.includes(tab)?tab:allowed[0];
@@ -41,8 +44,7 @@ export default function Admin() {
     session().then(setAccount).catch(()=>error('Could not reach the server. Reload to retry.'));
   },[]);
   useEffect(()=>{
-    document.documentElement.classList.toggle('dark',dark);
-    localStorage.theme=dark?'dark':'light';
+    applyTheme(dark);
   },[dark]);
   useEffect(()=>{
     if (!until) return;
@@ -97,7 +99,7 @@ export default function Admin() {
   function open(form) { error('');notify('');change(form); }
   return <div className="ops">
     <header><div className="wrap flex items-center justify-between">
-      <a href="./" className="brand"><Ticket className="-rotate-12" size={30}/>TicketMaster</a>
+      <Brand/>
       <div className="flex items-center gap-2">
         {user && <><span className="staff-name">{user.display_name}</span>
           <button aria-label="Sign out" title="Sign out" onClick={()=>run(async()=>{
@@ -110,7 +112,7 @@ export default function Admin() {
       {!until && <div className="gate panel">
         <span className="staff-tag"><ShieldCheck size={17}/>Staff access</span>
         <h1>{!user?'Sign in':!allowed.length?'Staff role required':sent?'Check your email':'Verify your identity'}</h1>
-        {!account ? <p>Connecting…</p> : !user ? <Login login={login} busy={busy}/> :
+        {!account ? issue ? <button className="secondary" onClick={()=>location.reload()}>Try again</button> : <Skeleton label="Connecting"/> : !user ? <Login login={login} busy={busy}/> :
           !allowed.length ? <p>This account can buy tickets. Sign out and switch to a staff account to continue.</p> :
           sent ? <form onSubmit={verify}>
             <label>One-time code<input name="code" inputMode="numeric" pattern="[0-9]{8}" autoComplete="one-time-code" required maxLength={8}/></label>
@@ -127,7 +129,7 @@ export default function Admin() {
       {!edit && issue && <p role="alert">{issue}</p>}
       {notice && <p role="status" className="notice">{notice}</p>}
       {until>0 && active && (active==='monitoring' ?
-        <React.Suspense fallback={<p className="loading">Loading monitoring…</p>}><Monitoring fail={fail}/></React.Suspense> :
+        <React.Suspense fallback={<Skeleton label="Loading monitoring"/>}><Monitoring fail={fail}/></React.Suspense> :
         active==='reports' ?
         <Finance revision={revision} open={user.roles.includes('admin')?open:null} fail={fail}/> :
         <Directory key={active} section={active} title={sections[active][0]} admin={user.roles.includes('admin')}

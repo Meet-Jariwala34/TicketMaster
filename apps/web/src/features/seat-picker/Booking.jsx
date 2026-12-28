@@ -1,8 +1,11 @@
+import {Skeleton} from '../../app/Skeleton';
+import {Brand} from '../../app/Brand';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, CalendarDays, Clock3, LockKeyhole, MapPin, RefreshCw, Ticket, X } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Clock3, LockKeyhole, MapPin, RefreshCw, X } from 'lucide-react';
 import { api, message, money, session, when } from './api';
 import { SignIn, History } from './Account';
 import {Coupon,Savings} from './Coupon';
+import {photo} from '../discovery/EventCard';
 import SaveEvent from '../account/SaveEvent';
 import SeatMap from './SeatMap';
 import './booking.css';
@@ -20,7 +23,6 @@ export default function Booking({eventId}) {
   const [pending,wait]=useState(false);
   const [generation,reset]=useState(0);
   useEffect(()=>{
-    document.documentElement.classList.toggle('dark',localStorage.theme==='dark');
     if (orderId) {
       document.title='Order · TicketMaster';
       session().then(setAccount).catch(error=>fail(message(error)));
@@ -55,7 +57,7 @@ export default function Booking({eventId}) {
   const signIn=()=>open('login');
   return <div className="booking">
     <header><div className="wrap flex justify-between items-center">
-      <a href="./" className="brand"><Ticket size={30} className="-rotate-12"/>TicketMaster</a>
+      <Brand/>
       {account && (account.user ? <div className="flex items-center gap-4">
         <button disabled={pending} className="link" onClick={()=>open('orders')}>My orders</button>
         <button disabled={pending} className="signout" onClick={logout}>Sign out</button>
@@ -65,14 +67,15 @@ export default function Booking({eventId}) {
       <a className="back" href="./"><ArrowLeft size={16}/>All events</a>
       {error && <p className="warning" role="alert">{error}</p>}
       {orderId && account ? account.user ?
-        <React.Suspense fallback={<div className="skeleton"/>}>
+        <React.Suspense fallback={<Skeleton kind="booking" label="Loading booking"/>}>
           <Checkout id={orderId} key={account.user.id} account={account} signIn={signIn}/>
         </React.Suspense> : <section className="sheet">
           <h2>Sign in to see your order</h2>
           <button className="link mt-4" onClick={signIn}>Sign in to continue</button>
-        </section> : !show ? !error && <div className="skeleton"/> : <>
+        </section> : !show ? !error && <Skeleton kind="booking" label="Loading booking"/> : <>
         <div className="event-head">
-          <div>
+          <img src={photo(event)} alt="" className="show-cover" width="172" height="114"/>
+          <div className="show-caption">
             <div className="type">{event.category} · {event.hostName}</div>
             <h1>{event.title}</h1>
             <div className="meta">
@@ -258,7 +261,7 @@ function Performance({show,account,signIn,pending,wait}) {
         <h2>{quote?'Your reserved seats':'Choose your seats'}</h2>
         <button className="link" disabled={syncing || pending} onClick={()=>{fail('');tell('');reload(n=>n+1);}}><RefreshCw size={15}/>Refresh</button>
       </div>
-      {!map ? <p role="status" className="py-10">{error?'Unable to load seats.':'Loading seat map…'}</p> :
+      {!map ? error ? <p role="status">Unable to load seats.</p> : <Skeleton kind="seats" label="Loading seat map"/> :
         !map.rows.length ? <p className="py-10">No seats are listed yet.</p> :
         <SeatMap seats={map.rows} chosen={chosen} held={quote} disabled={pending || syncing} choose={choose}/>}
       {!quote && map && !map.rows.some(s=>s.available) && <p className="warning">No seats available. Try another showtime.</p>}

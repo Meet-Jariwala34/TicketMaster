@@ -106,6 +106,10 @@ export async function checkAccount(t,owner,role,url) {
     }
     await owner.query(await readFile(new URL('../../db/postgres/inspect-account.sql',import.meta.url),'utf8'));
   });
+  if(process.env.DESIGN_BROWSER==='1') {
+    const {review}=await import('../e2e/design.cjs');
+    await review(origin);
+  }
   if(process.env.ACCOUNT_BROWSER==='1') {
     const {review}=await import('../e2e/account.cjs');
     await review(origin,png);

@@ -1,5 +1,7 @@
 # Ticketing · Project structure
 
+**Phase 13 · Discover and refresh experience.** [Setup and visual checks](docs/design.md) · [Desktop](docs/design-discover.webp) · [Mobile](docs/design-mobile.webp) · [Refresh](docs/design-refresh.webp) · [Skeleton](docs/design-skeleton.webp)
+
 **Phase 12 · Buyer accounts.** [Setup, browser checks, Thunder Client and SQL](docs/account.md) · [Profile](docs/account-profile.png) · [Mobile preferences](docs/account-mobile.png)
 
 **Phase 11 · Performance.** [VS Code walkthrough, timing report and PostgreSQL plans](docs/performance.md)

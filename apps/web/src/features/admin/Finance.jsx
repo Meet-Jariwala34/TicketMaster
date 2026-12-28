@@ -1,3 +1,4 @@
+import {Skeleton} from '../../app/Skeleton';
 import React, { useEffect, useState } from 'react';
 import { Plus, TrendingUp, ReceiptText, Wallet, ArrowDownLeft, ChartColumn } from 'lucide-react';
 import { api } from '../seat-picker/api';
@@ -50,7 +51,7 @@ export function Finance({revision,open,fail}) {
       <label>Host ID<input name="hostId" placeholder="All hosts" maxLength={36}/></label>
       <button className="secondary">Apply</button>
     </form>
-    {busy ? <div className="loading" role="status">Reading the ledger…</div> : report && <>
+    {busy ? <Skeleton label="Reading the ledger"/> : report && <>
       <div className="metrics">
         {metrics.map(([key,Icon])=><article className="panel" key={key}>
           <div className="row">{fields[key]} <Icon size={19}/></div><strong>{money(report.totals[key])}</strong>

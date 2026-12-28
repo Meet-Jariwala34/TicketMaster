@@ -59,6 +59,7 @@
     "stage:rollback-test": "node infra/deploy/staging/stage.js rollback-test",
     "stage:stop": "node infra/deploy/staging/stage.js stop",
     "setup:account": "npm run setup:coupons",
+    "setup:design": "node infra/local/setup.js --booking --payments --catalog && npm run build:discovery",
     "test:account": "node --env-file-if-exists=.env --test --test-name-pattern=Phase.12 tests/integration/database.test.js",
     "test:performance": "node --env-file-if-exists=.env --test --test-name-pattern=Phase.1[01] tests/integration/database.test.js",
     "test:scaling": "node --env-file-if-exists=.env --test --test-name-pattern=\"Phase 10\" tests/integration/database.test.js"

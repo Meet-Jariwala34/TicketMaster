@@ -1,3 +1,4 @@
+import {Skeleton} from '../../app/Skeleton';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Clock3, CreditCard, RefreshCw, ShieldCheck, Ticket } from 'lucide-react';
 import { api, message, money, when } from '../seat-picker/api';
@@ -79,7 +80,7 @@ export default function Checkout({id,account,signIn}) {
   }
 
   if (!order) return error ? <div className="sheet"><p role="alert">{error}</p>
-    <button className="link mt-4" onClick={refresh}>Try again</button></div> : <div className="skeleton"/>;
+    <button className="link mt-4" onClick={refresh}>Try again</button></div> : <Skeleton kind="booking" label="Loading checkout"/>;
   const total=money(order.currency,order.totalMinor);
   const clock=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
   const back='?event='+order.eventId+'&show='+order.performanceId;
@@ -89,7 +90,7 @@ export default function Checkout({id,account,signIn}) {
       {status==='confirmed'?<><CheckCircle2 size={16}/> Booking confirmed</>:<>Order · {id.slice(0,8)}</>}
     </div>
     <h1>{titles[status]}</h1>
-    {status==='confirmed' ? <React.Suspense fallback={<p role="status">Loading your tickets…</p>}>
+    {status==='confirmed' ? <React.Suspense fallback={<Skeleton label="Loading your tickets"/>}>
       <Passes url={url} total={total} order={order}/>
     </React.Suspense> : <div className="pay-grid">
       <section className="sheet">

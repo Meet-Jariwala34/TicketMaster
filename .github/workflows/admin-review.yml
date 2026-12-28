@@ -1,7 +1,7 @@
 name: Ticketing integration and browser review
 on:
   push:
-    branches: [phase-8/admin, phase-8.5/host-portal, phase-9/observability, phase-9.5/checkout-and-discovery, phase-10/scaling, phase-11/performance, phase-12/account, main]
+    branches: [phase-8/admin, phase-8.5/host-portal, phase-9/observability, phase-9.5/checkout-and-discovery, phase-10/scaling, phase-11/performance, phase-12/account, phase-13/design, main]
   workflow_dispatch:
 
 permissions:
@@ -44,7 +44,7 @@ jobs:
         env:
           LOCAL_DB_PASSWORD: ci_disposable_database
         run: |
-          node infra/local/setup.js --services-running --booking --payments
+          node infra/local/setup.js --services-running --booking --payments --catalog
           npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund playwright-core@1.58.2
       - name: Check the SQL walkthrough and focused suite
         env:
@@ -59,8 +59,8 @@ jobs:
         run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node --env-file=.env tests/e2e/admin.cjs
       - name: Test host portal in Chrome
         run: HOST_BROWSER=1 NODE_PATH="$RUNNER_TEMP/browser/node_modules" npm run test:host
-      - name: Check customer account and personalized discovery in Chrome
-        run: ACCOUNT_BROWSER=1 NODE_PATH="$RUNNER_TEMP/browser/node_modules" npm run test:account
+      - name: Check refresh, responsive layouts and customer accounts in Chrome
+        run: ACCOUNT_BROWSER=1 DESIGN_BROWSER=1 NODE_PATH="$RUNNER_TEMP/browser/node_modules" npm run test:account
       - name: Test monitoring in Chrome
         run: MONITOR_BROWSER=1 NODE_PATH="$RUNNER_TEMP/browser/node_modules" npm run test:monitoring
       - name: Check new publications against a warm Redis cache and Elasticsearch

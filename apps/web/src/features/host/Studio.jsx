@@ -1,5 +1,7 @@
+import {Brand} from '../../app/Brand';
+import {currentTheme,applyTheme} from '../../app/theme';
 import React, { useEffect, useState } from 'react';
-import { Ticket, LayoutDashboard, CalendarDays, Landmark, ChartNoAxesCombined, Users, Settings,
+import { LayoutDashboard, CalendarDays, Landmark, ChartNoAxesCombined, Users, Settings,
   Moon, Sun, RotateCw, LogOut, Plus, ArrowUpRight, ArrowRight } from 'lucide-react';
 import { api, session } from '../seat-picker/api';
 import { StudioContext, allPages, explain, fields, useStudio, Loading, Tag, Heading, Save, Page } from './shared';
@@ -21,7 +23,7 @@ export default function Studio() {
   const [account,connect]=useState();
   const [hosts,setHosts]=useState([]);
   const [route,navigate]=useState(current);
-  const [dark,toggle]=useState(()=>localStorage.theme?localStorage.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches);
+  const [dark,toggle]=useState(currentTheme);
   const [busy,working]=useState(false);
   const [error,warn]=useState('');
   const [note,notice]=useState('');
@@ -38,8 +40,7 @@ export default function Studio() {
     return ()=>window.removeEventListener('hashchange',change);
   },[]);
   useEffect(()=>{
-    document.documentElement.classList.toggle('dark',dark);
-    localStorage.theme=dark?'dark':'light';
+    applyTheme(dark);
   },[dark]);
   useEffect(()=>{
     const c=new AbortController();
@@ -81,7 +82,7 @@ export default function Studio() {
   return <StudioContext.Provider value={{host,account,owner,edit,finance,base,busy,revision,fail,run,send,mutate,reload}}>
     <div className="studio">
       <header><div className="hs-frame hs-line">
-        <a href="./" className="brand"><Ticket size={29} className="-rotate-12"/>TicketMaster</a>
+        <Brand/>
         <span className="hs-wordmark">Host studio</span>
         <div className="hs-tools">
           <button title="Refresh" aria-label="Refresh" onClick={reload}><RotateCw/></button>

@@ -1,3 +1,4 @@
+import {Skeleton} from '../../app/Skeleton';
 import React, { useEffect, useState } from 'react';
 import { CalendarDays, MapPin, Printer, Ticket } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
@@ -10,7 +11,7 @@ export default function Passes({url,total,order}) {
     api(url+'/tickets').then(data=>set(data.items)).catch(error=>fail(message(error)));
   },[url]);
   if (error) return <p role="alert" className="warning">{error} <a href={location.href}>Reload tickets</a></p>;
-  if (!items) return <p role="status">Loading tickets…</p>;
+  if (!items) return <Skeleton label="Loading tickets"/>;
   return <>
     <div className="pass-actions">
       <span className="muted">{items.length} {items.length===1?'ticket':'tickets'} · {total} · Test booking</span>

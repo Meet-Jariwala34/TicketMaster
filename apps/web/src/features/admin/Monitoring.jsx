@@ -1,3 +1,4 @@
+import {Skeleton} from '../../app/Skeleton';
 import React, {useEffect,useState} from 'react';
 import {Activity, Timer, ShieldAlert, ServerCrash, RefreshCw, Pause, Play} from 'lucide-react';
 import {api} from '../seat-picker/api';
@@ -40,7 +41,7 @@ export default function Monitoring({fail}) {
       </div>
     </div>
     {error && <p role="alert">{error}</p>}
-    {!data && !error && <p className="loading" role="status">Reading service health…</p>}
+    {!data && !error && <Skeleton label="Reading service health"/>}
     {data && <>
       <p>Updated {time(data.asOf)} · {live?'Every 10 seconds':'Paused'} · Last 5 minutes, up to {data.capacity.toLocaleString()} API requests</p>
       <div className="metrics">

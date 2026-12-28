@@ -1,3 +1,4 @@
+import {Skeleton} from '../../app/Skeleton';
 import React, { useEffect, useRef, useState } from 'react';
 import { Plus, Search, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { api } from '../seat-picker/api';
@@ -64,7 +65,7 @@ export function Directory({section,title,admin,open,fail,revision}) {
     <div className="panel directory">
       <label className="lookup"><Search size={17}/><input value={search} onChange={e=>type(e.target.value)}
         placeholder={'Search '+title.toLowerCase()} aria-label={'Search '+title.toLowerCase()} type="search" maxLength={120}/></label>
-      {busy ? <div className="loading" role="status">Loading records…</div> : page &&
+      {busy ? <Skeleton label="Loading records"/> : page &&
         (!page.items.length ? <p className="quiet">No records found. {query && 'Try a different search.'}</p> :
           <ul>{page.items.map(row=><li key={row.id}>
             <div className="record"><div className="flex items-center flex-wrap gap-2"><h3>{row.name}</h3><span className="staff-tag">{row.status}</span></div>
