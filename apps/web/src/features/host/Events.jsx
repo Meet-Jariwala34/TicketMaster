@@ -26,8 +26,8 @@ export function Draft({id}) {
   if(event && event.status!=='draft') return <p>Only drafts can be edited.</p>;
   function submit(e) {
     e.preventDefault();
-    const {performers,...data}=fields(e);
-    data.metadata={...event?.metadata,performers:performers.split(',').map(s=>s.trim()).filter(Boolean)};
+    const {performers,language,genre,...data}=fields(e);
+    data.metadata={...event?.metadata,language:language?.trim()||undefined,genre:genre?.trim()||undefined,performers:performers.split(',').map(s=>s.trim()).filter(Boolean)};
     if(id) data.expectedVersion=event.version;
     mutate(id?'/events/'+id:base+'/events',data,id?'PATCH':'POST','Draft saved.',result=>{location.hash='event/'+result.id;});
   }
@@ -38,6 +38,8 @@ export function Draft({id}) {
         <label>Event title<input required maxLength={240} name="title" defaultValue={event?.title}/></label>
         <label>Category<input required maxLength={60} list="hs-category" name="category" defaultValue={event?.category}/></label>
         <datalist id="hs-category">{['Concert','Sports','Comedy','Theatre','Film'].map(c=><option key={c}>{c}</option>)}</datalist>
+        <label>Language (optional)<input maxLength={60} name="language" defaultValue={event?.metadata.language}/></label>
+        <label>Genre (optional)<input maxLength={60} name="genre" defaultValue={event?.metadata.genre}/></label>
         <label>Performers (comma separated)<input name="performers" defaultValue={event?.metadata.performers?.join(', ')}/></label>
         <label>Description<textarea name="description" maxLength={4000} defaultValue={event?.description}/></label>
         <Save>{id?'Save changes':'Save draft & continue'}</Save>

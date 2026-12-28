@@ -14,7 +14,7 @@ function Modal({title,close,children}) {
   </dialog>;
 }
 
-export function SignIn({csrf,connected,close}) {
+export function SignIn({csrf,connected,close,accountPage=false}) {
   const [create,change]=useState(false);
   const [error,fail]=useState('');
   const [busy,save]=useState(false);
@@ -31,7 +31,7 @@ export function SignIn({csrf,connected,close}) {
     finally { save(false); }
   }
   return <Modal title={create?'Create account':'Sign in'} close={()=>{if (!busy) close();}}>
-    <p className="muted mb-5">Your selection stays here while you sign in. Seats are reserved only after you place a hold.</p>
+    <p className="muted mb-5">{accountPage?'Manage your preferences, saved events and bookings.':'Your selection stays here while you sign in. Seats are reserved only after you place a hold.'}</p>
     <form onSubmit={submit}>
       {create && <label>Name<input required autoComplete="name" name="name" maxLength={120}/></label>}
       <label>Email<input required type="email" name="email" autoComplete="email" maxLength={320}/></label>

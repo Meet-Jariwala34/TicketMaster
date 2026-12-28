@@ -49,7 +49,7 @@ export const event = z.strictObject({
   posterAssetId: asset.optional(),
   metadata: z.strictObject({
     performers: z.array(text(120)).max(40).optional(),
-    language: text(60).optional(), ageRating: text(20).optional(),
+    genre: text(60).optional(), language: text(60).optional(), ageRating: text(20).optional(),
     durationMinutes: positive.max(1440).optional()
   }).optional()
 });

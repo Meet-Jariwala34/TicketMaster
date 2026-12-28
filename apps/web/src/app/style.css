@@ -84,3 +84,11 @@ footer {font-size:14px;text-align:center;padding:28px 0 40px}
   header .wrap:has(.host-link) .gap-4 {gap:6px}
   .host-link {font-size:12px}
 }
+.account-link,.personal-heading {display:flex;align-items:center;gap:6px}
+.account-link {font-weight:700;font-size:14px}
+.account-link:hover,.personal-heading a {color:var(--accent)}
+.personal-heading {justify-content:space-between;margin:32px 0 18px;font-weight:700;font-size:14px}
+.personal-heading h2 {font-size:24px;letter-spacing:-.04em}
+.recent-link {padding:10px 14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}
+@media(max-width:650px){.account-link span{display:none}.account-link{padding:7px}}
+@media(max-width:380px){header .wrap:has(.host-link) .brand svg{display:none}.host-link{max-width:60px}}

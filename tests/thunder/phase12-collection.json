@@ -1,0 +1,401 @@
+{
+  "client": "Thunder Client",
+  "collectionName": "TicketMaster Phase 12",
+  "collectionId": "753a7a33-f7e6-4f72-91f5-8f3c7e8f4120",
+  "dateExported": "2026-12-28T22:39:50.145Z",
+  "version": "1.2",
+  "folders": [],
+  "requests": [
+    {
+      "_id": "da404f9c-72b5-4d4b-8d7f-40c828d0a6b2",
+      "colId": "753a7a33-f7e6-4f72-91f5-8f3c7e8f4120",
+      "containerId": "",
+      "name": "01  Get csrfToken  [200]",
+      "url": "{{baseUrl}}/api/v1/csrf",
+      "method": "GET",
+      "sortNum": 10000,
+      "created": "2026-12-28T22:39:50.145Z",
+      "modified": "2026-12-28T22:39:50.145Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "7af8dd7d-95d5-4260-a1e7-75e82b3e1b78",
+      "colId": "753a7a33-f7e6-4f72-91f5-8f3c7e8f4120",
+      "containerId": "",
+      "name": "02  Register a new test buyer  [201]",
+      "url": "{{baseUrl}}/api/v1/users",
+      "method": "POST",
+      "sortNum": 20000,
+      "created": "2026-12-28T22:39:50.145Z",
+      "modified": "2026-12-28T22:39:50.145Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"name\": \"Mira\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "899a790f-fce2-43ca-8769-dfa198388af2",
+      "colId": "753a7a33-f7e6-4f72-91f5-8f3c7e8f4120",
+      "containerId": "",
+      "name": "03  Sign in and replace csrfToken  [200]",
+      "url": "{{baseUrl}}/api/v1/sessions",
+      "method": "POST",
+      "sortNum": 30000,
+      "created": "2026-12-28T22:39:50.145Z",
+      "modified": "2026-12-28T22:39:50.145Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "987e4ca8-019e-4642-a1c2-85169842d85a",
+      "colId": "753a7a33-f7e6-4f72-91f5-8f3c7e8f4120",
+      "containerId": "",
+      "name": "04  Check private defaults  [200]",
+      "url": "{{baseUrl}}/api/v1/me/account",
+      "method": "GET",
+      "sortNum": 40000,
+      "created": "2026-12-28T22:39:50.145Z",
+      "modified": "2026-12-28T22:39:50.145Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "e5272cf6-3d6d-4b4f-8b73-b27e00747bdd",
+      "colId": "753a7a33-f7e6-4f72-91f5-8f3c7e8f4120",
+      "containerId": "",
+      "name": "05  Save profile and preferences  [200]",
+      "url": "{{baseUrl}}/api/v1/me/account",
+      "method": "PUT",
+      "sortNum": 50000,
+      "created": "2026-12-28T22:39:50.145Z",
+      "modified": "2026-12-28T22:39:50.145Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"name\": \"Mira Shah\",\n  \"revision\": 0,\n  \"bio\": \"Live music fan\",\n  \"phone\": \"\",\n  \"birthday\": \"\",\n  \"city\": \"Surat\",\n  \"interests\": [\n    \"concert\",\n    \"film\"\n  ],\n  \"languages\": [\n    \"hindi\",\n    \"gujarati\"\n  ],\n  \"genres\": [\n    \"pop\"\n  ],\n  \"personalized\": true,\n  \"remember\": true,\n  \"offers\": false,\n  \"reminders\": true\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "52401a09-8a3a-4da6-a025-7450c79725b6",
+      "colId": "753a7a33-f7e6-4f72-91f5-8f3c7e8f4120",
+      "containerId": "",
+      "name": "06  Reject a stale edit  [409]",
+      "url": "{{baseUrl}}/api/v1/me/account",
+      "method": "PUT",
+      "sortNum": 60000,
+      "created": "2026-12-28T22:39:50.145Z",
+      "modified": "2026-12-28T22:39:50.145Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"name\": \"Mira Shah\",\n  \"revision\": 0,\n  \"bio\": \"Live music fan\",\n  \"phone\": \"\",\n  \"birthday\": \"\",\n  \"city\": \"Surat\",\n  \"interests\": [\n    \"concert\",\n    \"film\"\n  ],\n  \"languages\": [\n    \"hindi\",\n    \"gujarati\"\n  ],\n  \"genres\": [\n    \"pop\"\n  ],\n  \"personalized\": true,\n  \"remember\": true,\n  \"offers\": false,\n  \"reminders\": true\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "2f341931-2d37-419a-b085-ed2e518c92a1",
+      "colId": "753a7a33-f7e6-4f72-91f5-8f3c7e8f4120",
+      "containerId": "",
+      "name": "07  Save Echo Harbor  [200]",
+      "url": "{{baseUrl}}/api/v1/me/favorites/{{eventId}}",
+      "method": "PUT",
+      "sortNum": 70000,
+      "created": "2026-12-28T22:39:50.145Z",
+      "modified": "2026-12-28T22:39:50.145Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "f4f9caa4-0526-4a71-b6e0-073786853df3",
+      "colId": "753a7a33-f7e6-4f72-91f5-8f3c7e8f4120",
+      "containerId": "",
+      "name": "08  Check saved events  [200]",
+      "url": "{{baseUrl}}/api/v1/me/favorites",
+      "method": "GET",
+      "sortNum": 80000,
+      "created": "2026-12-28T22:39:50.145Z",
+      "modified": "2026-12-28T22:39:50.145Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "46bf4fa2-7876-4db2-8541-1067d23228a2",
+      "colId": "753a7a33-f7e6-4f72-91f5-8f3c7e8f4120",
+      "containerId": "",
+      "name": "09  Remember Echo Harbor  [204]",
+      "url": "{{baseUrl}}/api/v1/me/account/recent/{{eventId}}",
+      "method": "PUT",
+      "sortNum": 90000,
+      "created": "2026-12-28T22:39:50.145Z",
+      "modified": "2026-12-28T22:39:50.145Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "204"
+        }
+      ]
+    },
+    {
+      "_id": "d86754d5-86f8-4619-a700-c219b23c3993",
+      "colId": "753a7a33-f7e6-4f72-91f5-8f3c7e8f4120",
+      "containerId": "",
+      "name": "10  Check recommendations and recent events  [200]",
+      "url": "{{baseUrl}}/api/v1/me/account/feed",
+      "method": "GET",
+      "sortNum": 100000,
+      "created": "2026-12-28T22:39:50.145Z",
+      "modified": "2026-12-28T22:39:50.145Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "c42af736-e9ed-4ee5-afa3-fd36233c12c3",
+      "colId": "753a7a33-f7e6-4f72-91f5-8f3c7e8f4120",
+      "containerId": "",
+      "name": "11  List active sessions  [200]",
+      "url": "{{baseUrl}}/api/v1/me/account/sessions",
+      "method": "GET",
+      "sortNum": 110000,
+      "created": "2026-12-28T22:39:50.145Z",
+      "modified": "2026-12-28T22:39:50.145Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "b208ef74-3ea9-4520-b2d3-c0011cfac406",
+      "colId": "753a7a33-f7e6-4f72-91f5-8f3c7e8f4120",
+      "containerId": "",
+      "name": "12  Clear recently viewed events  [204]",
+      "url": "{{baseUrl}}/api/v1/me/account/recent",
+      "method": "DELETE",
+      "sortNum": 120000,
+      "created": "2026-12-28T22:39:50.145Z",
+      "modified": "2026-12-28T22:39:50.145Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "204"
+        }
+      ]
+    },
+    {
+      "_id": "9c43663a-f662-45f8-a6cc-e7bbae321821",
+      "colId": "753a7a33-f7e6-4f72-91f5-8f3c7e8f4120",
+      "containerId": "",
+      "name": "13  Check history is empty  [200]",
+      "url": "{{baseUrl}}/api/v1/me/account/feed",
+      "method": "GET",
+      "sortNum": 130000,
+      "created": "2026-12-28T22:39:50.145Z",
+      "modified": "2026-12-28T22:39:50.145Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "20e3ec53-c94d-45bc-9e76-7ecda5e4654b",
+      "colId": "753a7a33-f7e6-4f72-91f5-8f3c7e8f4120",
+      "containerId": "",
+      "name": "14  Sign out  [204]",
+      "url": "{{baseUrl}}/api/v1/sessions/current",
+      "method": "DELETE",
+      "sortNum": 140000,
+      "created": "2026-12-28T22:39:50.145Z",
+      "modified": "2026-12-28T22:39:50.145Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "204"
+        }
+      ]
+    },
+    {
+      "_id": "ea83926e-7eef-4312-ad70-dd599a2487ae",
+      "colId": "753a7a33-f7e6-4f72-91f5-8f3c7e8f4120",
+      "containerId": "",
+      "name": "15  Reject signed-out profile read  [401]",
+      "url": "{{baseUrl}}/api/v1/me/account",
+      "method": "GET",
+      "sortNum": 150000,
+      "created": "2026-12-28T22:39:50.145Z",
+      "modified": "2026-12-28T22:39:50.145Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "401"
+        }
+      ]
+    }
+  ]
+}
