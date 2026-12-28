@@ -55,6 +55,8 @@ try {
       await db.query('CREATE ROLE ticketing_search LOGIN PASSWORD '+pg.escapeLiteral(password));
     }
     await grantRuntime(db,'ticketing_search',true);
+  }
+  if (discovery || process.argv.includes('--catalog')) {
     const sql = await readFile(new URL('../../db/postgres/seeds/discovery.sql',import.meta.url),'utf8');
     await db.query('BEGIN');
     await db.query('SET LOCAL search_path=ticketing,pg_catalog');

@@ -4,7 +4,7 @@
 .customer nav button{padding:13px 16px;border-radius:12px;gap:14px;font-weight:650;color:var(--muted)}
 .customer nav svg{width:19px;height:19px}
 .customer nav button[aria-current]{background:var(--light);color:var(--accent)}
-.account-content section,.customer .save-row{background:var(--surface);border:1px solid var(--line);padding:clamp(20px,3vw,36px);border-radius:20px;margin-bottom:16px}
+.account-content section,.customer .save-row{background:var(--surface);border:1px solid var(--line);padding:clamp(20px,3vw,36px);border-radius:16px;box-shadow:var(--shadow);margin-bottom:16px}
 .account-content p,.customer small{display:block;font-size:14px;color:var(--muted);font-weight:450;line-height:1.55;margin-top:5px}
 .customer fieldset{min-width:0}
 .photo-row,.setting-row,.save-row,.library-item,.library-item a,.photo-picker{display:flex;align-items:center;gap:14px}
@@ -32,7 +32,7 @@
 .customer .choices{margin-top:22px}
 .customer .choices legend{margin-bottom:10px}
 .library-item a{overflow-wrap:anywhere}
-.library-item a svg{width:82px;border-radius:8px;flex:none}
+.library-item a img{width:82px;border-radius:8px;flex:none}
 .customer .warning{color:var(--ink);background:var(--light);margin-bottom:18px}
 @media(max-width:800px){
   .customer .account-layout{display:block;padding-top:18px}
@@ -45,6 +45,6 @@
   .customer .save-row{padding:12px;font-size:13px}
   .save-action{padding:12px;flex:none}
   .photo-row>span,.photo-row img{width:62px;height:62px}
-  .library-item a svg{width:58px}
+  .library-item a img{width:58px}
   .customer .account-link{font-size:13px}
 }

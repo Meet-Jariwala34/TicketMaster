@@ -1,7 +1,7 @@
 name: Staging load and recovery
 on:
   push:
-    branches: [phase-10/scaling, phase-11/performance, phase-12/account, main]
+    branches: [phase-10/scaling, phase-11/performance, phase-12/account, phase-13/design, main]
   workflow_dispatch:
 permissions:
   contents: read

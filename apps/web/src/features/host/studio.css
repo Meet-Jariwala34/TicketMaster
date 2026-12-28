@@ -126,3 +126,18 @@
 }
 .hs-seats>span {min-width:34px;padding:6px;text-align:center;font-size:13px;border:1px solid var(--line);background:var(--surface);border-radius:7px}
 .hs-seats>span[data-accessible=true] {background:var(--button);color:white}
+
+.studio header {background:#151923;color:#fff;border-color:#292f3a}
+.studio header .brand,.studio .hs-tools button {color:inherit}
+.studio header .hs-wordmark {color:#d4dae5;border-color:#474e5c}
+.studio .hs-tools button {border-color:#474e5c}
+.studio .hs-tools button:hover {background:#303645}
+.studio .hs-box {box-shadow:var(--shadow);border-radius:15px}
+.studio nav a[aria-current] {box-shadow:inset 3px 0 var(--brand)}
+.hs-metric:last-child {background:#173f39;color:#bdedda}
+.hs-bars,.hs-chart {--accent:var(--good);--light:var(--tint)}
+@media(min-width:900px){
+  .studio .hs-entry:has(.hs-login) {max-width:1000px}
+  .studio .hs-login {position:relative;overflow:hidden;max-width:none;padding:46px 5% 40px 49%}
+  .studio .hs-login::before {content:"";position:absolute;inset:0 56% 0 0;background:#151923 url('/photos/festival-wide.webp') center/cover}
+}

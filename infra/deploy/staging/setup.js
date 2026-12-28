@@ -21,6 +21,7 @@ try {
   await db.query('BEGIN');
   await db.query('SET LOCAL search_path=ticketing,pg_catalog');
   await db.query(await readFile('db/postgres/seeds/booking.sql','utf8'));
+  await db.query(await readFile('db/postgres/seeds/discovery.sql','utf8'));
   await db.query('COMMIT');
   console.log('Isolated staging database ready');
 } finally {await db.end();}

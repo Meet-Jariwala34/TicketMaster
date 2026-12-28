@@ -1,8 +1,10 @@
+import {Skeleton} from '../../app/Skeleton';
+import {Brand} from '../../app/Brand';
 import React,{useState,useEffect} from 'react';
 import {ArrowLeft,Ticket,UserRound,Heart,SlidersHorizontal,ShieldCheck,LogOut,Camera,Check,Monitor,ArrowUpRight} from 'lucide-react';
 import {api,session} from '../seat-picker/api';
 import {SignIn,History} from '../seat-picker/Account';
-import {Poster} from '../discovery/Poster';
+import {photo} from '../discovery/EventCard';
 import '../seat-picker/booking.css';
 import './account.css';
 
@@ -19,15 +21,14 @@ export default function Account({initial}) {
   const [error,fail]=useState('');
   useEffect(()=>{
     document.title='My account · TicketMaster';
-    document.documentElement.classList.toggle('dark',localStorage.theme==='dark');
     session().then(connect).catch(e=>fail(problem(e)));
   },[]);
   return <div className="booking customer">
     <header><div className="wrap flex items-center justify-between">
-      <a className="brand" href="./"><Ticket className="-rotate-12" size={30}/>TicketMaster</a>
+      <Brand/>
       <a href="./" className="account-link"><ArrowLeft size={16}/>Discover</a>
     </div></header>
-    {error ? <p role="alert" className="empty">{error}</p> : !auth ? <p className="empty">Opening your account…</p> :
+    {error ? <p role="alert" className="empty">{error}</p> : !auth ? <Skeleton kind="panel" label="Opening your account"/> :
       !auth.user ? <SignIn accountPage csrf={auth.csrf} connected={connect} close={()=>location.replace('./')}/> :
       <Settings auth={auth} initial={initial}/>}
   </div>;
@@ -64,7 +65,7 @@ function Settings({auth,initial}) {
     window.addEventListener('beforeunload',warn);
     return ()=>window.removeEventListener('beforeunload',warn);
   },[dirty]);
-  if (!profile) return <p role="status" className="empty">{error||'Loading profile…'}</p>;
+  if (!profile) return error?<p role="alert" className="empty">{error}</p>:<Skeleton kind="panel" label="Loading profile"/>;
   function save(e){
     e.preventDefault();
     const {email,hasPhoto,...data}=profile;
@@ -201,7 +202,7 @@ function Library({auth,enabled}) {
   const remove=path=>api(path,{method:'DELETE',csrf:auth.csrf});
   function row(event,favorite) {
     return <div className="library-item" key={event.id}>
-      <a href={'?event='+event.id}><Poster event={event}/><span>{event.title}<small>{event.category}</small></span></a>
+      <a href={'?event='+event.id}><img src={photo(event)} loading="lazy" width="82" height="52" alt=""/><span>{event.title}<small>{event.category}</small></span></a>
       {favorite ? <button className="link" disabled={busy} aria-label={'Remove '+event.title} onClick={()=>run(async()=>{
         await remove('/me/favorites/'+event.id);save(items=>items.filter(e=>e.id!==event.id));
       })}>Remove</button> : <ArrowUpRight size={18}/>}
@@ -212,7 +213,7 @@ function Library({auth,enabled}) {
     <section><h2>Saved events</h2>
       {saved.map(event=>row(event,true))}
       {!busy && !saved.length && <p>Choose “Save event” on a show page to keep it here.</p>}
-      {busy && <p role="status">Updating…</p>}
+      {busy && <Skeleton label="Updating events"/>}
       {cursor && <button className="link" disabled={busy} onClick={()=>run(()=>page(cursor))}>Load more</button>}
     </section>
     <section><h2>Recently viewed</h2>

@@ -4,11 +4,30 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="%BASE_URL%mark.svg">
   <title>Discover events · TicketMaster</title>
+  <script vite-ignore src="%BASE_URL%boot.js"></script>
+  <style>
+    html{background:#f7f8fa;color:#14171f;color-scheme:light}
+    html.dark{background:#101217;color:#f5f6f8;color-scheme:dark}
+    #root:not(:empty)+#launch{display:none}
+    #launch{position:fixed;inset:0;display:grid;align-content:center;justify-items:center;gap:22px;font:700 26px/1.2 system-ui,sans-serif;letter-spacing:-1.4px}
+    #launch strong{display:flex;align-items:center;gap:8px}
+    #launch div{height:4px;width:200px;border-radius:4px;background:#8c93a333;overflow:hidden}
+    #launch div:before{content:"";display:block;width:45%;height:100%;border-radius:inherit;background:#ff4838;animation:travel 1.2s ease-in-out infinite alternate}
+    #launch a,#launch noscript{font-size:15px;letter-spacing:0;color:inherit;text-decoration:underline}
+    @keyframes travel{to{transform:translateX(123%)}}
+    @media(prefers-reduced-motion:reduce){#launch div:before{animation:none;width:100%}}
+  </style>
 </head>
 <body>
   <div id="root"></div>
-  <script type="module" src="/src/app/main.jsx"></script>
+  <div id="launch" role="status" aria-label="Loading TicketMaster">
+    <strong><img src="%BASE_URL%mark.svg" width="40" height="40" alt="">TicketMaster</strong>
+    <div></div>
+    <a id="retry-launch" href="" hidden>Taking too long? Reload</a>
+    <noscript>Enable JavaScript to browse tickets.</noscript>
+  </div>
+  <script type="module" src="/src/app/entry.js"></script>
 </body>
 </html>

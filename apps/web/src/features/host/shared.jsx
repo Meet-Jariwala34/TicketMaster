@@ -1,3 +1,4 @@
+import {Skeleton} from '../../app/Skeleton';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { api } from '../seat-picker/api';
 
@@ -73,7 +74,7 @@ export function Page({path,empty,children}) {
   </>;
 }
 export function Loading({failed}) {
-  return <div role="status" className="hs-quiet">{failed?'Data unavailable. Use Refresh to retry.':'Loading…'}</div>;
+  return failed ? <div role="status" className="hs-quiet">Data unavailable. Use Refresh to retry.</div> : <Skeleton label="Loading host data"/>;
 }
 export function Tag({value}) {
   return <span className="hs-tag" data-tone={value}>{value.replaceAll('_',' ')}</span>;

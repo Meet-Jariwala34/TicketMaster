@@ -93,3 +93,21 @@
 .coupon-summary>div {justify-content:space-between;margin-bottom:8px}
 .coupon-saving {color:var(--accent);font-weight:700}
 .coupon-saving b,.coupon-saving svg {flex-shrink:0}
+
+.show-caption {min-width:0;flex:1;overflow-wrap:anywhere}
+.show-cover {width:clamp(124px,14vw,172px);height:114px;object-fit:cover;border-radius:14px;flex:none}
+.booking .sheet {box-shadow:var(--shadow)}
+.chairs,.keyline,.stage-view,.selection,.coupon-saving {
+  --accent:#096957;--button:#08725d;--light:#e9f9f2;
+}
+.dark :is(.chairs,.keyline,.stage-view,.selection,.coupon-saving) {--accent:#80e9c5;--light:#153932}
+@media(max-width:1000px){
+  .booking .event-head {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center}
+  .showtimes {grid-column:1/-1;justify-self:start}
+}
+@media(max-width:620px){
+  .show-cover {width:clamp(72px,22vw,116px);height:116px}
+  .booking h1 {font-size:26px;margin:5px 0 8px}
+  .show-caption .type {font-size:10px;letter-spacing:.08em}
+  .show-caption .meta {gap:4px}
+}

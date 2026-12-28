@@ -1,3 +1,4 @@
+import {Skeleton} from '../../app/Skeleton';
 import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { api, message, money } from './api';
@@ -67,7 +68,7 @@ export function History({close}) {
   return <Modal title="My orders" close={close}>
     {items.map(order=><Order key={order.id} order={order}/>)}
     {error && <p role="alert">{error}</p>}
-    {busy ? <p>Loading orders…</p> : !items.length && !error && <p>No orders yet. Reserve seats and start checkout to create one.</p>}
+    {busy ? <Skeleton label="Loading orders"/> : !items.length && !error && <p>No orders yet. Reserve seats and start checkout to create one.</p>}
     {cursor && <button className="link mt-4" disabled={busy} onClick={()=>load(cursor)}>Show more</button>}
   </Modal>;
 }
