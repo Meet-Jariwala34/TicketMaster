@@ -84,3 +84,12 @@
   .chairs h3 {margin:13px 0 8px}
   .booking-grid {gap:14px}
 }
+.coupon-entry,.coupon-summary {margin-bottom:18px;font-size:14px}
+.coupon-entry label,.coupon-entry>div,.coupon-summary>div,.coupon-saving span {display:flex;align-items:center;gap:8px}
+.coupon-entry label {font-weight:700}
+.coupon-entry input {flex:1;min-width:0;background:var(--page);padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-size:16px}
+.coupon-entry button {background:var(--light);color:var(--accent);font-weight:750;border-radius:10px;padding:11px 16px}
+.coupon-entry>div {margin:8px 0}
+.coupon-summary>div {justify-content:space-between;margin-bottom:8px}
+.coupon-saving {color:var(--accent);font-weight:700}
+.coupon-saving b,.coupon-saving svg {flex-shrink:0}

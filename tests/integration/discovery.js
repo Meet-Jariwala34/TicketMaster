@@ -183,6 +183,9 @@ export async function checkDiscovery(t,db,role,url) {
       await db.query('COMMIT');
     } catch (error) { await db.query('ROLLBACK'); throw error; }
     assert.equal((await fallback(key)).items.length,1);
+    const waiting=await search(key);
+    assert.equal(waiting.source,'postgres');
+    assert.equal(waiting.items[0].title,'Daybreak');
     assert.equal(await worker.drain(),1);
     const visible=await search(key);
     assert.equal(visible.cache,'miss');

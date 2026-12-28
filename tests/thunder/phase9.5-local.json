@@ -1,0 +1,61 @@
+{
+  "client": "Thunder Client",
+  "environmentName": "TicketMaster Phase 9.5 local",
+  "environmentId": "54475266-957c-4e24-9803-f503241e0dd1",
+  "dateExported": "2026-12-28T18:32:05.207Z",
+  "version": "1.0",
+  "variables": [
+    {
+      "name": "baseUrl",
+      "value": "http://127.0.0.1:8001"
+    },
+    {
+      "name": "email",
+      "value": "buyer95@example.test"
+    },
+    {
+      "name": "password",
+      "value": ""
+    },
+    {
+      "name": "csrfToken",
+      "value": ""
+    },
+    {
+      "name": "eventName",
+      "value": "Echo Harbor"
+    },
+    {
+      "name": "performanceId",
+      "value": ""
+    },
+    {
+      "name": "seatId",
+      "value": ""
+    },
+    {
+      "name": "priceVersion",
+      "value": "1"
+    },
+    {
+      "name": "holdId",
+      "value": ""
+    },
+    {
+      "name": "couponCode",
+      "value": "SURAT20"
+    },
+    {
+      "name": "orderId",
+      "value": ""
+    },
+    {
+      "name": "holdKey",
+      "value": "a3d25e29-bfca-484f-96c2-cc7153c3d46c"
+    },
+    {
+      "name": "orderKey",
+      "value": "6a32a5df-0627-4227-984b-a5484a10929b"
+    }
+  ]
+}

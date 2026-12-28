@@ -1,4 +1,6 @@
 const errors = {
+  COUPON_UNAVAILABLE:'This code is invalid, expired or unavailable for these seats. Try another code or clear it.',
+  ORDER_ALREADY_PRICED:'This order already has a final price. Review it before paying.',
   LOGIN_REQUIRED:'Sign in again to continue.',
   INVALID_CSRF:'Your session changed. Refresh the page and sign in again.',
   INVALID_CREDENTIALS:'Check your email and password.',

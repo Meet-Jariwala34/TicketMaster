@@ -10,4 +10,5 @@
 | 8 | Administration and financial reporting |
 | 8.5 | Host registration, publishing and sales dashboard |
 | 9 | Monitoring, security and automated testing |
+| 9.5 | Coupons, showtime validation and public listings |
 | 10 | Load testing, deployment and independent scaling |

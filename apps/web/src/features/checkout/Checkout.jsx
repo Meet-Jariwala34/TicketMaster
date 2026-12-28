@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Clock3, CreditCard, RefreshCw, ShieldCheck, Ticket } from 'lucide-react';
 import { api, message, money, when } from '../seat-picker/api';
+import {Savings} from '../seat-picker/Coupon';
 import './checkout.css';
 
 const Passes=React.lazy(()=>import('../my-tickets/Passes'));
@@ -102,6 +103,7 @@ export default function Checkout({id,account,signIn}) {
             <strong>{item.row}{item.label}</strong><span>{item.section}</span><b>{money(order.currency,item.totalMinor)}</b>
           </div>)}
         </div>
+        <Savings offer={order}/>
         <div className="total"><span>Total · {order.items.length} {order.items.length===1?'seat':'seats'}</span><b>{total}</b></div>
         {active && <div className="timer"><Clock3 size={18}/>Time left <b role="timer">{clock}</b></div>}
         <p className="muted text-xs mt-5 break-all">Order {order.id}</p>

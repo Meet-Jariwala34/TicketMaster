@@ -9,7 +9,7 @@ const hint={
   users:'Create a buyer account. The account holder sets their password by requesting a reset email.',
   hosts:'The owner must already have an active account. New hosts await verification.',
   events:'The host can add showtimes and publish this draft in the host studio.',
-  offers:'Offers are saved for planning. They do not change checkout prices.',
+  offers:'Buyers can apply one active code after holding seats. Leave Event ID blank for all events.',
   entries:'Record a fee or expense for one host. This permanent entry affects reports only.'
 };
 function actions(section,row) {

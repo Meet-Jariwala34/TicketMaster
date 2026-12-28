@@ -27,6 +27,7 @@ export function Schedule({event}) {
   const venues=useData(base+'/venues',true);
   const [map,choose]=useState('');
   const [currency,set]=useState('INR');
+  const [problems,flag]=useState({});
   const [issue,warn]=useState('');
   if(!venues) return <Loading failed={venues===null}/>;
   const plans=venues.flatMap(v=>v.plans.map(p=>({...p,zone:v.timeZone,title:v.name+' · '+p.name+' · '+v.city})));
@@ -34,17 +35,45 @@ export function Schedule({event}) {
   if(!plan) return <section className="hs-box"><h2>Set up seating first</h2>
     <p>Your draft is saved. Add a venue, then return to Events to schedule it.</p><a href="#venue">Add venue</a></section>;
   const digits=new Intl.NumberFormat('en',{style:'currency',currency}).resolvedOptions().maximumFractionDigits;
+  function field(name,label,required=false) {
+    return <div><label>{label}<input name={name} type="datetime-local" required={required}
+      aria-invalid={!!problems[name]} aria-describedby={problems[name]?name+'-error':undefined}
+      onChange={()=>flag({})}/></label>
+      {problems[name] && <p role="alert" className="hs-error" id={name+'-error'}>{problems[name]}</p>}</div>;
+  }
+  function defaults(e) {
+    const form=e.currentTarget.form;
+    form.elements.opens.value='';
+    form.elements.closes.value='';
+    flag({});warn('');
+  }
   function submit(e) {
     e.preventDefault();
     const form=e.currentTarget;
     try {
       const data=fields(e);
-      const when=k=>instant(data[k],plan.zone);
+      const errors={};
+      const when=k=>{
+        try {return instant(data[k],plan.zone);}
+        catch (error) {errors[k]=error.message;}
+      };
       const startsAt=when('startsAt'),endsAt=when('endsAt');
-      const salesOpenAt=data.opens?when('opens'):new Date().toISOString();
+      const now=new Date().toISOString();
+      const salesOpenAt=data.opens?when('opens'):now;
       const salesCloseAt=data.closes?when('closes'):startsAt;
-      if(!(salesOpenAt<salesCloseAt && salesCloseAt<=startsAt && startsAt<endsAt && Date.parse(salesCloseAt)>Date.now()))
-        throw Error('Sales must close in the future, after opening and by showtime. The show must end after it starts.');
+      if(startsAt<=now) errors.startsAt='Choose a future start time in '+plan.zone+'.';
+      if(endsAt<=startsAt) errors.endsAt='The show must end after it starts.';
+      if(data.opens && salesOpenAt>=startsAt)
+        errors.opens='Sales must open before the show starts. Clear this field to open immediately.';
+      else if(data.opens && salesOpenAt>=salesCloseAt) errors.opens='Open sales before the closing time.';
+      if(data.closes && salesCloseAt>startsAt)
+        errors.closes='Sales must close by the start of the show. Clear this field to close at showtime.';
+      else if(data.closes && salesCloseAt<=now) errors.closes='Choose a future closing time.';
+      flag(errors);warn('');
+      if(Object.keys(errors).length) {
+        form.elements[Object.keys(errors)[0]].focus();
+        return;
+      }
       const tiers=Object.keys(plan.sections).map((section,i)=>({section,priceMinor:minor(data['tier'+i],digits)}));
       warn('');
       mutate('/events/'+event.id+'/performances',{expectedVersion:event.version,mapId:plan.mapId,startsAt,endsAt,
@@ -57,12 +86,17 @@ export function Schedule({event}) {
     <form onSubmit={submit}>
       <label>Venue and hall<select value={plan.mapId} onChange={e=>choose(e.target.value)}>
         {plans.map(p=><option key={p.mapId} value={p.mapId}>{p.title}</option>)}</select></label>
-      <p>Enter times in <strong>{plan.zone}</strong>. Leave sales times blank to open immediately and close at showtime.</p>
+      <p>Enter one performance in <strong>{plan.zone}</strong>. For a run of shows, add each date separately.</p>
       <div className="hs-grid">
-        <label>Starts<input name="startsAt" type="datetime-local" required/></label>
-        <label>Ends<input name="endsAt" type="datetime-local" required/></label>
-        <label>Open sales (optional)<input name="opens" type="datetime-local"/></label>
-        <label>Close sales (optional)<input name="closes" type="datetime-local"/></label>
+        {field('startsAt','Starts',true)}
+        {field('endsAt','Ends',true)}
+      </div>
+      <div className="hs-line"><h3>Ticket sales</h3>
+        <button type="button" onClick={defaults}>Use default sales times</button></div>
+      <p>Leave both fields blank to open sales immediately and close when the show starts.</p>
+      <div className="hs-grid">
+        {field('opens','Open sales (optional)')}
+        {field('closes','Close sales (optional)')}
       </div>
       <h3>Ticket pricing</h3>
       <div className="hs-grid">

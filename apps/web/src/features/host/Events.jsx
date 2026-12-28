@@ -60,7 +60,10 @@ export function EventDetail({id}) {
     <Heading title={event.title}><Tag value={event.status}/></Heading>
     <section className="hs-box"><div className="hs-line"><h2>{event.category}</h2>
       {draft && edit && <a href={'#edit/'+id}>Edit draft</a>}
-      {event.status==='published' && <a href={'?event='+id}>Open ticket page <ArrowRight/></a>}
+      {event.status==='published' && <>
+        <a href={'?hostId='+host.id}>View host on Discover <ArrowRight/></a>
+        <a href={'?event='+id}>Open ticket page <ArrowRight/></a>
+      </>}
     </div>
       {event.metadata.performers?.length>0 && <p>{event.metadata.performers.join(' · ')}</p>}
       {event.description && <p>{event.description}</p>}
