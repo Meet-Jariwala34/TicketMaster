@@ -2,7 +2,7 @@ import { writeFile, mkdir } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import nodemailer from 'nodemailer';
-import { createApp } from './app.js';
+import { tracing } from '@ticketing/platform/telemetry/tracing.js';
 
 const env=process.env;
 const port=Number(env.PORT || 3000);
@@ -10,6 +10,8 @@ const origin=env.APP_ORIGIN || 'http://127.0.0.1:'+port;
 const production=env.NODE_ENV==='production';
 if (!env.DATABASE_URL) throw Error('Missing restricted DATABASE_URL. For local Docker, run npm run setup:local successfully before npm start.');
 if (production && !origin.startsWith('https://')) throw Error('HTTPS origin required');
+const telemetry=tracing(env);
+const { createApp }=await import('./app.js');
 const pool=new pg.Pool({connectionString:env.DATABASE_URL,max:10,connectionTimeoutMillis:3000,
   idleTimeoutMillis:30000,statement_timeout:4000,query_timeout:5000});
 pool.on('error',()=>console.error(JSON.stringify({event:'pool_error'})));
@@ -21,9 +23,10 @@ const {rows:[permissions]}=await pool.query(`SELECT
     AND coalesce(has_function_privilege(to_regprocedure('ticketing.start_checkout(uuid,text,bytea)'),'EXECUTE'),false)
     AND coalesce(has_function_privilege(to_regprocedure('ticketing.begin_payment(uuid,text,text,bytea)'),'EXECUTE'),false)
     AND coalesce(has_function_privilege(to_regprocedure('ticketing.staff_request(bytea,text,jsonb)'),'EXECUTE'),false)
-    AND coalesce(has_function_privilege(to_regprocedure('ticketing.host_event_report(uuid,uuid)'),'EXECUTE'),false) AS ready
+    AND coalesce(has_function_privilege(to_regprocedure('ticketing.host_event_report(uuid,uuid)'),'EXECUTE'),false)
+    AND coalesce(has_function_privilege(to_regprocedure('ticketing.admin_health(bytea)'),'EXECUTE'),false) AS ready
   FROM pg_roles WHERE rolname=current_user AND NOT (rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb)`);
-if (!permissions?.ready || permissions.privileged) throw Error('Use a restricted runtime login and apply migrations and db:grant. Run npm run setup:host for local Phase 8.5.');
+if (!permissions?.ready || permissions.privileged) throw Error('Use a restricted runtime login and apply migrations and db:grant. Run npm run setup:monitoring for local Phase 9.');
 
 function mailer() {
   if (env.SMTP_URL && env.MAIL_FROM) {
@@ -39,7 +42,7 @@ function mailer() {
     await writeFile('.local-mail/'+(purpose==='admin'?'admin-':'')+randomUUID()+'.json',JSON.stringify({to,token}),{mode:0o600,flag:'wx'});
   };
 }
-const app=await createApp({pool,origin,secret:env.SESSION_SECRET,deliver:mailer(),localPreview:!production,searchEnv:env,paymentEnv:env});
+const app=await createApp({pool,origin,secret:env.SESSION_SECRET,deliver:mailer(),localPreview:!production,searchEnv:env,paymentEnv:env,monitorEnv:env,telemetry});
 // Keep plaintext HTTP local. Production requires a same-host HTTPS reverse proxy.
 const host = '127.0.0.1';
 // Express 5 also invokes this callback when binding the socket fails.
@@ -51,7 +54,7 @@ const server = app.listen(port, host, error => {
     console.error(JSON.stringify({event:'listen_failed', code:error.code, host, port, message}));
     process.exitCode = 1;
     app.locals.closeSearch();
-    void pool.end();
+    void Promise.all([pool.end(),telemetry.shutdown()]);
     return;
   }
   const boundPort = server.address().port;
@@ -63,4 +66,4 @@ const server = app.listen(port, host, error => {
 server.requestTimeout=15000;
 server.headersTimeout=10000;
 server.setTimeout(30000,socket=>socket.destroy());
-for(const signal of ['SIGTERM','SIGINT']) process.once(signal,()=>server.close(()=>{app.locals.closeSearch(); void pool.end();}));
+for(const signal of ['SIGTERM','SIGINT']) process.once(signal,()=>server.close(()=>{app.locals.closeSearch(); void Promise.all([pool.end(),telemetry.shutdown()]);}));

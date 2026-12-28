@@ -1,7 +1,7 @@
-name: Admin and host review
+name: Ticketing integration and browser review
 on:
   push:
-    branches: [phase-8/admin, phase-8.5/host-portal]
+    branches: [phase-8/admin, phase-8.5/host-portal, phase-9/observability, main]
   workflow_dispatch:
 
 permissions:
@@ -31,6 +31,11 @@ jobs:
         with:
           node-version: 22.18.0
       - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
+      - name: Validate Prometheus rules
+        run: |
+          docker run --rm --entrypoint /bin/promtool -v "$PWD/infra/monitoring:/config:ro" prom/prometheus:v3.5.0 check rules /config/alerts.yml
+          docker run --rm --entrypoint /bin/promtool -v "$PWD/infra/monitoring:/config:ro" prom/prometheus:v3.5.0 check config --syntax-only /config/prometheus.yml
       - run: npm run build:discovery
       - run: npm test
         env:
@@ -47,14 +52,17 @@ jobs:
         run: |
           psql -h 127.0.0.1 -U ticketing_owner -d ticketing_dev -X -v ON_ERROR_STOP=1 -f db/postgres/inspect-admin.sql
           psql -h 127.0.0.1 -U ticketing_owner -d ticketing_dev -X -v ON_ERROR_STOP=1 -f db/postgres/inspect-studio.sql
+          psql -h 127.0.0.1 -U ticketing_owner -d ticketing_dev -X -v ON_ERROR_STOP=1 -f db/postgres/inspect-monitoring.sql
           npm run test:admin
       - name: Test staff flows in Chrome
         run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node --env-file=.env tests/e2e/admin.cjs
       - name: Test host portal in Chrome
         run: HOST_BROWSER=1 NODE_PATH="$RUNNER_TEMP/browser/node_modules" npm run test:host
+      - name: Test monitoring in Chrome
+        run: MONITOR_BROWSER=1 NODE_PATH="$RUNNER_TEMP/browser/node_modules" npm run test:monitoring
       - uses: actions/upload-artifact@v4
         with:
-          name: phase-8-screens
+          name: ticketing-screens
           path: test-results/*.png
           if-no-files-found: error
           retention-days: 14

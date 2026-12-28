@@ -8,5 +8,6 @@
 | 6 | Seat inventory and concurrent booking |
 | 7 | Payments, webhooks and ticket generation |
 | 8 | Administration and financial reporting |
+| 8.5 | Host registration, publishing and sales dashboard |
 | 9 | Monitoring, security and automated testing |
 | 10 | Load testing, deployment and independent scaling |

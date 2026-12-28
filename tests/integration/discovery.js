@@ -27,6 +27,8 @@ export async function checkDiscovery(t,db,role,url) {
     await db.query('DROP ROLE '+name);
   });
   await grantRuntime(db,name,true);
+  await workerPool.query('SELECT ticketing.search_heartbeat()');
+  await assert.rejects(workerPool.query('SELECT ticketing.payment_heartbeat()'),{code:'42501'});
   const seed = await readFile(new URL('../../db/postgres/seeds/discovery.sql',import.meta.url),'utf8');
   await db.query(seed);
   await db.query(seed);

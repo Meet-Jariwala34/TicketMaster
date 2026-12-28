@@ -49,3 +49,7 @@ Follow the [administration walkthrough](admin.md) to verify a staff session, rev
 ## Web phases · UI review plan
 
 Include a local start command, route list, desktop and phone screenshots, and a walkthrough for each working flow. Pair visible outcomes with API responses and database checks. Cover loading, empty, error, permission and keyboard states. For seat selection, verify that two browsers cannot both claim the same seat.
+
+## Phase 9 · Monitoring and security
+
+[Open the dashboard and run 16 Thunder Client checks](monitoring.md). Compare [desktop](monitoring.png) and [mobile](monitoring-mobile.png), match a trace ID to the API terminal, inspect worker permissions and simulate an outage locally.

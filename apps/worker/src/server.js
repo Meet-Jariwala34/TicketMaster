@@ -1,3 +1,4 @@
+import { heartbeat } from '@ticketing/platform/telemetry/heartbeat.js';
 import pg from 'pg';
 import { setTimeout as wait } from 'node:timers/promises';
 import { searchWorker } from './jobs/search.js';
@@ -8,6 +9,7 @@ const pool = new pg.Pool({connectionString:env.SEARCH_DATABASE_URL,max:2,stateme
 const log = data => console.log(JSON.stringify(data));
 pool.on('error',()=>log({event:'worker_pool_error'}));
 const worker = searchWorker(pool,env,log);
+const beat=heartbeat(pool,'search',log);
 let running = true;
 for (const signal of ['SIGINT','SIGTERM']) process.once(signal,()=>{running=false;});
 try {
@@ -27,7 +29,9 @@ try {
         reconcileAt = Date.now()+3600000;
         await worker.rebuild();
       }
-      if (await worker.drain()) continue;
+      const count=await worker.drain();
+      await beat();
+      if (count) continue;
       if (once) break;
       await wait(1000);
     } catch (error) {

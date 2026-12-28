@@ -65,8 +65,10 @@ export function management(pool, auth) {
 
   router.get('/me/hosts', session, handle((db, p, req) => hosts.myHosts(db, page(req))));
   router.get('/hosts/:hostId', session, handle((db, p) => hosts.myHost(db, p.hostId)));
-  router.post('/hosts', writes, session, handle((db, p, req) =>
-    hosts.createHost(db, parse(schema.host, req.body)), 201));
+  router.post('/hosts', writes, session, handle((db, p, req) => {
+    if (!req.app.locals.operations.registration) throw new Problem(503,'REGISTRATION_PAUSED');
+    return hosts.createHost(db, parse(schema.host, req.body));
+  }, 201));
   router.patch('/hosts/:hostId', writes, session, handle((db, p, req) =>
     hosts.updateHost(db, p.hostId, parse(schema.profile, req.body))));
   router.get('/hosts/:hostId/members', session, memberList(hosts.members));

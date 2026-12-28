@@ -102,3 +102,24 @@
   .ops button {transition:none}
   .ops button:active:not(:disabled) {transform:none}
 }
+.ops .signals>.panel {margin-bottom:18px}
+.ops .signal-line {padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ops .signal-line:last-child {border:0;padding-bottom:0}
+.ops .signal-line b,.ops .signal-line small {display:block}
+.ops .signal-line b:first-letter {text-transform:uppercase}
+.ops .signal-line code {overflow-wrap:anywhere;user-select:all;color:var(--muted)}
+.ops .signals .row input {width:min(100%,240px)}
+.ops .signals .staff-tag[data-warn=true] {background:#ffe9b9;color:#773500}
+.ops .signal-scroll {overflow:auto;max-height:440px}
+.ops .signal-scroll th:first-child {position:sticky;left:0;background:var(--surface)}
+.ops .signal-scroll thead {z-index:1}
+@media(max-width:680px) {
+  .ops .signal-scroll table,.ops .signal-scroll tbody {display:block}
+  .ops .signal-scroll thead {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  .ops .signal-scroll tbody tr {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);padding:12px 0;gap:8px 4px}
+  .ops .signal-scroll tbody th:first-child {position:static;grid-column:1/-1;white-space:normal;overflow-wrap:anywhere}
+  .ops .signal-scroll :is(th,td) {text-align:left;border:0;padding:0}
+  .ops .signal-scroll td {white-space:normal;overflow-wrap:anywhere;font-size:12px}
+  .ops .signal-scroll td::before {content:attr(data-label);display:block;color:var(--muted)}
+  .ops .signals .heading button {padding:8px 10px}
+}

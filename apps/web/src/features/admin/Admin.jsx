@@ -1,14 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { Ticket, Moon, Sun, ShieldCheck, LogOut, ChartColumn, Users, Building2, CalendarDays, ClipboardCheck, Tags, History } from 'lucide-react';
+import { Ticket, Moon, Sun, ShieldCheck, LogOut, ChartColumn, Users, Building2, CalendarDays, ClipboardCheck, Tags, History, Activity } from 'lucide-react';
 import { api, session } from '../seat-picker/api';
 import { Finance } from './Finance';
 import { Directory, Change } from './Directory';
 import './admin.css';
 
+const Monitoring=React.lazy(()=>import('./Monitoring'));
 const sections = {
   reports:['Finances',ChartColumn,'finance'], users:['Users',Users,'support'],
   hosts:['Hosts',Building2,'support'], events:['Events',CalendarDays,'support'],
-  tasks:['Tasks',ClipboardCheck,'support'], offers:['Offers',Tags], audit:['Audit log',History]
+  tasks:['Tasks',ClipboardCheck,'support'], offers:['Offers',Tags], audit:['Audit log',History], monitoring:['Monitoring',Activity]
 };
 const messages = {
   FORBIDDEN:'Your role does not allow that action.', PROTECTED_ACCOUNT:'Staff accounts are protected.',
@@ -125,7 +126,9 @@ export default function Admin() {
       })}</nav>}
       {!edit && issue && <p role="alert">{issue}</p>}
       {notice && <p role="status" className="notice">{notice}</p>}
-      {until>0 && active && (active==='reports' ?
+      {until>0 && active && (active==='monitoring' ?
+        <React.Suspense fallback={<p className="loading">Loading monitoring…</p>}><Monitoring fail={fail}/></React.Suspense> :
+        active==='reports' ?
         <Finance revision={revision} open={user.roles.includes('admin')?open:null} fail={fail}/> :
         <Directory key={active} section={active} title={sections[active][0]} admin={user.roles.includes('admin')}
           fail={fail} open={open} revision={revision}/>)}

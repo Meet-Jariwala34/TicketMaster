@@ -1,4 +1,4 @@
-import { randomInt } from 'node:crypto';
+import { createHash, randomInt } from 'node:crypto';
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
@@ -72,6 +72,12 @@ export function administration(pool,auth,deliver) {
   router.post('/admin/challenge/verify',verifyLimit,run((call,req)=>{
     const {code}=parse(z.strictObject({code:z.string().regex(/^\d{8}$/)}),req.body);
     return call('verify',{digest:codeDigest(req.tokens.access,code)});
+  }));
+  router.get('/admin/monitoring',run(async (call,req,db)=>{
+    if (!req.user.roles.includes('admin')) throw new Problem(403,'FORBIDDEN');
+    const key=createHash('sha256').update(req.tokens.access).digest();
+    const {rows:[{health}]}=await db.query('SELECT admin_health($1) AS health',[key]);
+    return req.app.locals.operations.snapshot(health);
   }));
   router.get('/admin/reports',run(async (call,req)=>{
     const filters=parse(period.extend({hostId:id.optional()}),req.query);

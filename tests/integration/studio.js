@@ -4,6 +4,8 @@ import {randomUUID} from 'node:crypto';
 import {createServer} from 'node:http';
 import {once} from 'node:events';
 import pg from 'pg';
+import {SimpleSpanProcessor,InMemorySpanExporter} from '@opentelemetry/sdk-trace';
+import {tracing} from '../../packages/platform/telemetry/tracing.js';
 import {configuration} from '@ticketing/payments';
 import {settle,runPaymentBatch} from '@ticketing/payments/worker.js';
 import {grantRuntime} from '../../db/postgres/cli.js';
@@ -19,17 +21,22 @@ export async function checkStudio(t,db,role,url) {
   await once(server,'listening');
   const origin='http://127.0.0.1:'+server.address().port;
   const paymentEnv={PAYMENT_MODE:'local',TICKET_SIGNING_SECRET:randomUUID(),LOCAL_PAYMENT_WEBHOOK_SECRET:randomUUID()};
-  const app=await createApp({pool,origin,secret:randomUUID(),paymentEnv,localPreview:true,
+  const exporter=new InMemorySpanExporter();
+  const telemetry=tracing({OTEL_SAMPLE_RATE:'1'},'test',new SimpleSpanProcessor({exporter}));
+  const app=await createApp({telemetry,pool,origin,secret:randomUUID(),paymentEnv,localPreview:true,
     log:e=>{if(e.event==='error') console.error(e.code);}});
   server.on('request',app);
   t.after(async()=>{
     server.close();
+    await telemetry.shutdown();
     app.locals.closeSearch();
     await Promise.all([pool.end(),worker.end()]);
     await db.query('DROP OWNED BY '+name);
     await db.query('DROP ROLE '+name);
   });
   await grantRuntime(db,name,'payments');
+  await worker.query('SELECT ticketing.payment_heartbeat()');
+  await assert.rejects(worker.query('SELECT ticketing.search_heartbeat()'),{code:'42501'});
   async function account(label) {
     const {send}=client(server,origin);
     const login={email:'studio-'+label+'@example.test',password:randomUUID()};
@@ -50,7 +57,11 @@ export async function checkStudio(t,db,role,url) {
     const path='/orders/'+order.id+'/payment';
     const attempt=await buyer('POST',path,201,{},key());
     await buyer('POST',path+'/simulate',202,{attemptId:attempt.id,outcome:'captured'});
-    await settle(worker,configuration(paymentEnv,origin));
+    await settle(worker,{...configuration(paymentEnv,origin),tracer:telemetry.tracer});
+    const spans=exporter.getFinishedSpans();
+    const consumer=spans.filter(s=>s.name==='payment.settle').at(-1);
+    const request=spans.filter(s=>s.name.endsWith('/simulate')).at(-1);
+    assert.equal(consumer.spanContext().traceId,request.spanContext().traceId);
     await buyer('GET','/orders/'+order.id+'/tickets',200);
     return order.id;
   }

@@ -24,7 +24,7 @@
     "start": "node --env-file-if-exists=.env apps/api/src/server.js",
     "dev": "node --env-file-if-exists=.env --watch apps/api/src/server.js",
     "setup:local": "node infra/local/setup.js",
-    "test:setup": "node --test tests/unit/local-setup.test.js",
+    "test:setup": "node --test tests/unit/local-setup.test.js tests/unit/monitoring.test.js",
     "host:verify": "node --env-file-if-exists=.env infra/local/verify-host.js",
     "setup:discovery": "node infra/local/setup.js --discovery && npm run search:reindex && npm run build:discovery",
     "search:worker": "node --env-file-if-exists=.env apps/worker/src/server.js",
@@ -42,6 +42,9 @@
     "admin:grant": "node --env-file-if-exists=.env infra/local/grant-admin.js",
     "test:admin": "node --env-file-if-exists=.env --test --test-name-pattern=\"Phase 8\" tests/integration/database.test.js",
     "setup:host": "npm run setup:payments",
-    "test:host": "node --env-file-if-exists=.env --test --test-name-pattern=\"Phase 8.5|Host studio\" tests/integration/database.test.js"
+    "test:host": "node --env-file-if-exists=.env --test --test-name-pattern=\"Phase 8.5|Host studio\" tests/integration/database.test.js",
+    "setup:monitoring": "npm run setup:host",
+    "test:monitoring": "node --env-file-if-exists=.env --test --test-name-pattern=\"Phase 9\" tests/unit/monitoring.test.js tests/integration/database.test.js",
+    "monitor": "node --env-file-if-exists=.env infra/monitoring/watch.js"
   }
 }

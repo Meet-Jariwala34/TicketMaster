@@ -1,0 +1,29 @@
+{
+  "client": "Thunder Client",
+  "environmentName": "TicketMaster Phase 9 local",
+  "environmentId": "a5d61644-0137-4d1d-b9b1-07a1e6e3ee59",
+  "dateExported": "2026-12-28T17:57:25.348Z",
+  "version": "1.0",
+  "variables": [
+    {
+      "name": "baseUrl",
+      "value": "http://127.0.0.1:8001"
+    },
+    {
+      "name": "email",
+      "value": "staff8@example.test"
+    },
+    {
+      "name": "password",
+      "value": ""
+    },
+    {
+      "name": "csrfToken",
+      "value": ""
+    },
+    {
+      "name": "code",
+      "value": ""
+    }
+  ]
+}

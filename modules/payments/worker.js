@@ -1,3 +1,4 @@
+import { consume } from '@ticketing/platform/telemetry/tracing.js';
 import Stripe from 'stripe';
 import { withActor, command } from '@ticketing/platform/postgres/index.js';
 import { newPasses, record, stripeProof } from './index.js';
@@ -64,10 +65,10 @@ async function refund(pool,job,config,stripe) {
 export async function settle(pool,config,mode=config.mode) {
   return withActor(pool,null,async db=>{
     await db.query("SET LOCAL lock_timeout='750ms'");
-    const eid=await command(db,'SELECT next_payment_event($1) AS result',[mode]);
-    if (!eid) return null;
-    return command(db,'SELECT settle_payment($1,$2,$3) AS result',
-      [mode,eid,JSON.stringify(newPasses(config.signing))]);
+    const event=await command(db,'SELECT claim_traced_event($1) AS result',[mode]);
+    if (!event) return null;
+    return consume(config.tracer,event.parent,()=>command(db,'SELECT settle_payment($1,$2,$3) AS result',
+      [mode,event.id,JSON.stringify(newPasses(config.signing))]));
   });
 }
 

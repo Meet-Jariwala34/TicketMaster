@@ -113,8 +113,18 @@ function Discover() {
 }
 class Boundary extends React.Component {
   state={failed:false};
+  async componentDidCatch() {
+    // Send an allowlisted screen name only. Never forward exceptions or URLs.
+    try {
+      const signal=AbortSignal.timeout(4000);
+      const {csrfToken}=await (await fetch('/api/v1/csrf',{signal})).json();
+      await fetch('/api/v1/telemetry/frontend',{method:'POST',signal,
+        headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
+        body:JSON.stringify({surface:hosting?'host':staff?'admin':eventId?'booking':'discover'})});
+    } catch { /* The fallback still works offline. */ }
+  }
   static getDerivedStateFromError() { return {failed:true}; }
-  render() { return this.state.failed ? <p className="empty">Unable to show these events. <a href="./">Restart search</a></p> : this.props.children; }
+  render() { return this.state.failed ? <p className="empty">This page could not be displayed. <a href="./">Restart search</a></p> : this.props.children; }
 }
 const Studio = React.lazy(()=>import('../features/host/Studio'));
 const hosting = new URLSearchParams(location.search).get('host')==='1';

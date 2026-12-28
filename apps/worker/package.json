@@ -5,6 +5,7 @@
   "dependencies": {
     "@ticketing/discovery": "*",
     "@ticketing/payments": "*",
+    "@ticketing/platform": "*",
     "pg": "8.23.1"
   }
 }

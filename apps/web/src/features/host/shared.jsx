@@ -17,6 +17,7 @@ export function amount(currency,value) {
 }
 
 const errors={
+  REGISTRATION_PAUSED:'Host registration is temporarily paused. Try again later.',
   FORBIDDEN:'Your current role does not allow that action.',
   NOT_FOUND:'Record unavailable. Check the ID and your organization access.',
   INVALID_INPUT:'Check the required fields, time zone and identifiers.',
