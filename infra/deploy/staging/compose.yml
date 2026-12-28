@@ -1,0 +1,139 @@
+name: ticketmaster-stage
+x-app: &app
+  image: ticketmaster-stage:${STAGE_RELEASE}
+  init: true
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  security_opt: [no-new-privileges:true]
+  stop_grace_period: 30s
+x-api: &api
+  <<: *app
+  healthcheck:
+    test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health/ready').then(r=>process.exit(r.ok?0:1))"]
+    interval: 5s
+    timeout: 4s
+    retries: 5
+    start_period: 10s
+  volumes: [mail:/srv/.local-mail]
+x-api-env: &api-env
+  NODE_ENV: staging
+  STAGE_CONTAINER: "1"
+  APP_RELEASE: ${STAGE_RELEASE}
+  APP_ORIGIN: http://127.0.0.1:${STAGE_PORT}
+  LOCAL_RESET_MAILBOX: "1"
+  DATABASE_URL: postgresql://stage_api:${STAGE_API}@postgres:5432/ticketing_stage
+  SESSION_SECRET: ${STAGE_SESSION}
+  PAYMENT_MODE: local
+  TICKET_SIGNING_SECRET: ${STAGE_SIGNING}
+  LOCAL_PAYMENT_WEBHOOK_SECRET: ${STAGE_WEBHOOK}
+  ELASTICSEARCH_URL: http://elasticsearch:9200
+  REDIS_URL: redis://redis:6379
+x-worker-health: &worker-health
+  test: ["CMD", "node", "-e", "process.exit(Date.now()-require('fs').statSync('/tmp/heartbeat').mtimeMs<45000?0:1)"]
+  interval: 10s
+  timeout: 4s
+  retries: 3
+  start_period: 20s
+
+services:
+  postgres:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: stage_owner
+      POSTGRES_PASSWORD: ${STAGE_OWNER}
+      POSTGRES_DB: ticketing_stage
+    volumes: [database:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -h 127.0.0.1 -U stage_owner -d ticketing_stage"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru", "--save", ""]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.10
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      xpack.ml.enabled: "false"
+      ingest.geoip.downloader.enabled: "false"
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    volumes: [search_index:/usr/share/elasticsearch/data]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s' | grep -qE 'green|yellow'"]
+      interval: 5s
+      timeout: 8s
+      retries: 30
+  setup:
+    image: ticketmaster-stage:${STAGE_RELEASE}
+    profiles: [maintenance]
+    command: ["node","infra/deploy/staging/setup.js"]
+    environment:
+      NODE_ENV: staging
+      STAGE_OWNER: ${STAGE_OWNER}
+      STAGE_API: ${STAGE_API}
+      STAGE_PAYMENT: ${STAGE_PAYMENT}
+      STAGE_SEARCH: ${STAGE_SEARCH}
+  backup:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      PGPASSWORD: ${STAGE_OWNER}
+    volumes: [archives:/backups, "../../backups/stage.sh:/stage.sh:ro"]
+    command: ["sh","/stage.sh","schedule"]
+  browse:
+    <<: *api
+    environment: *api-env
+    deploy:
+      replicas: ${STAGE_BROWSE}
+  booking:
+    <<: *api
+    environment: *api-env
+    deploy:
+      replicas: ${STAGE_BOOKING}
+  payment:
+    <<: *app
+    deploy:
+      replicas: ${STAGE_PAYMENT_COUNT}
+    command: ["node","apps/worker/src/payments.js"]
+    environment:
+      NODE_ENV: staging
+      STAGE_CONTAINER: "1"
+      APP_ORIGIN: http://127.0.0.1:${STAGE_PORT}
+      PAYMENT_DATABASE_URL: postgresql://stage_payment:${STAGE_PAYMENT}@postgres:5432/ticketing_stage
+      PAYMENT_MODE: local
+      TICKET_SIGNING_SECRET: ${STAGE_SIGNING}
+    healthcheck: *worker-health
+  indexer:
+    <<: *app
+    deploy:
+      replicas: ${STAGE_INDEXERS}
+    command: ["node","apps/worker/src/server.js"]
+    environment:
+      NODE_ENV: staging
+      STAGE_CONTAINER: "1"
+      SEARCH_DATABASE_URL: postgresql://stage_search:${STAGE_SEARCH}@postgres:5432/ticketing_stage
+      ELASTICSEARCH_URL: http://elasticsearch:9200
+      REDIS_URL: redis://redis:6379
+    healthcheck: *worker-health
+  gateway:
+    image: haproxy:3.2-alpine
+    restart: unless-stopped
+    ports: ["127.0.0.1:${STAGE_PORT}:8080"]
+    volumes: ["../../gateway/staging.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro"]
+
+volumes:
+  database:
+  search_index:
+  archives:
+  mail:

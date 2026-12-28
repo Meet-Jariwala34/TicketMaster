@@ -35,7 +35,8 @@ export function discovery({pool, secret, env = {}, log = () => {}}) {
   const cache = index && searchCache(env);
   const codec = cursors(secret);
   const pending = new Map();
-  let failures = 0, retryAt = 0, fallbackCount = 0;
+  const fallbackReads=new Map();
+  let failures = 0, retryAt = 0;
   async function resolve(q, position) {
     const {ids,next} = await index.search(q,position);
     const rows = await listings(pool,q,ids);
@@ -77,15 +78,20 @@ export function discovery({pool, secret, env = {}, log = () => {}}) {
     }
     if (hit) return {items:hit.items,nextCursor:codec.encode(hash,hit.next),source:'elasticsearch',cache:hit.cache};
     if (position?.pit) throw new SearchError(503,'SEARCH_UNAVAILABLE');
-    if (fallbackCount>=4) throw new SearchError(503,'SEARCH_BUSY');
-    fallbackCount++;
-    try {
-      const rows = await listings(pool,q,null,position?.pg);
-      const last = rows[q.limit-1];
-      const next = rows.length>q.limit ? {pg:[last.ranking,last.instant,last.id]} : null;
-      const items = rows.slice(0,q.limit).map(({ranking,instant,...card})=>card);
-      return {items,nextCursor:codec.encode(hash,next),source:'postgres',cache:'bypass'};
-    } finally { fallbackCount--; }
+    // Coalesce identical public reads during index lag or an outage. Bound
+    // distinct in-flight queries per process, including each pagination cursor.
+    const key=hash+':'+(cursor || '');
+    if (!fallbackReads.has(key)) {
+      if (fallbackReads.size>=4) throw new SearchError(503,'SEARCH_BUSY');
+      const read=listings(pool,q,null,position?.pg).then(rows=>{
+        const last=rows[q.limit-1];
+        const next=rows.length>q.limit ? {pg:[last.ranking,last.instant,last.id]} : null;
+        const items=rows.slice(0,q.limit).map(({ranking,instant,...card})=>card);
+        return {items,nextCursor:codec.encode(hash,next),source:'postgres',cache:'bypass'};
+      });
+      fallbackReads.set(key,read.finally(()=>fallbackReads.delete(key)));
+    }
+    return fallbackReads.get(key);
   }
   return {search,close:()=>cache?.close()};
 }

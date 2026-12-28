@@ -7,12 +7,15 @@ import { tracing } from '@ticketing/platform/telemetry/tracing.js';
 const env=process.env;
 const port=Number(env.PORT || 3000);
 const origin=env.APP_ORIGIN || 'http://127.0.0.1:'+port;
+const staging=env.NODE_ENV==='staging' && env.STAGE_CONTAINER==='1';
+if (staging && (!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin) || env.PAYMENT_MODE!=='local'))
+  throw Error('Staging requires loopback and simulated payments');
 const production=env.NODE_ENV==='production';
 if (!env.DATABASE_URL) throw Error('Missing restricted DATABASE_URL. For local Docker, run npm run setup:local successfully before npm start.');
 if (production && !origin.startsWith('https://')) throw Error('HTTPS origin required');
 const telemetry=tracing(env);
 const { createApp }=await import('./app.js');
-const pool=new pg.Pool({connectionString:env.DATABASE_URL,max:10,connectionTimeoutMillis:3000,
+const pool=new pg.Pool({connectionString:env.DATABASE_URL,max:staging?6:10,connectionTimeoutMillis:3000,
   idleTimeoutMillis:30000,statement_timeout:4000,query_timeout:5000});
 pool.on('error',()=>console.error(JSON.stringify({event:'pool_error'})));
 const {rows:[permissions]}=await pool.query(`SELECT
@@ -46,8 +49,8 @@ function mailer() {
   };
 }
 const app=await createApp({pool,origin,secret:env.SESSION_SECRET,deliver:mailer(),localPreview:!production,searchEnv:env,paymentEnv:env,monitorEnv:env,telemetry});
-// Keep plaintext HTTP local. Production requires a same-host HTTPS reverse proxy.
-const host = '127.0.0.1';
+// Only the gateway publishes a host port on the isolated staging network.
+const host = staging?'0.0.0.0':'127.0.0.1';
 // Express 5 also invokes this callback when binding the socket fails.
 const server = app.listen(port, host, error => {
   if (error) {

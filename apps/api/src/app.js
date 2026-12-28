@@ -29,6 +29,13 @@ export async function createApp({pool,origin,secret,deliver,localPreview=false,s
   const ops=monitor({pool,log,env:monitorEnv,telemetry});
   app.locals.operations=ops;
   app.use(ops.middleware);
+  if (monitorEnv.NODE_ENV==='staging' && monitorEnv.STAGE_CONTAINER==='1') {
+    app.set('trust proxy',1);
+    app.use((req,res,next)=>{
+      res.set('X-Stage-Release',monitorEnv.APP_RELEASE);
+      next();
+    });
+  }
   if (monitorEnv.NODE_ENV==='production') {
     // The listener is bound to loopback. Exactly one trusted proxy terminates TLS.
     app.set('trust proxy',1);

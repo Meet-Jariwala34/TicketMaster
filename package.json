@@ -47,6 +47,17 @@
     "test:coupons": "node --env-file-if-exists=.env --test --test-name-pattern=\"Phase 9.5|Phase 8.5|Phase 5|Phase 6|Phase 7\" tests/integration/database.test.js",
     "setup:monitoring": "npm run setup:host",
     "test:monitoring": "node --env-file-if-exists=.env --test --test-name-pattern=\"Phase 9\" tests/unit/monitoring.test.js tests/integration/database.test.js",
-    "monitor": "node --env-file-if-exists=.env infra/monitoring/watch.js"
+    "monitor": "node --env-file-if-exists=.env infra/monitoring/watch.js",
+    "stage:config": "node infra/deploy/staging/stage.js config",
+    "stage:up": "node infra/deploy/staging/stage.js up",
+    "stage:status": "node infra/deploy/staging/stage.js status",
+    "stage:check": "node infra/deploy/staging/stage.js check",
+    "stage:scale": "node infra/deploy/staging/stage.js scale",
+    "stage:load": "node infra/deploy/staging/stage.js load",
+    "stage:backup": "node infra/deploy/staging/stage.js backup",
+    "stage:restore-check": "node infra/deploy/staging/stage.js restore-check",
+    "stage:rollback-test": "node infra/deploy/staging/stage.js rollback-test",
+    "stage:stop": "node infra/deploy/staging/stage.js stop",
+    "test:scaling": "node --env-file-if-exists=.env --test --test-name-pattern=\"Phase 10\" tests/integration/database.test.js"
   }
 }
