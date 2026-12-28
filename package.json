@@ -22,6 +22,8 @@
     "test": "npm run test:setup && npm run db:test",
     "db:explore": "node --env-file-if-exists=.env tests/integration/export.js",
     "start": "node --env-file-if-exists=.env apps/api/src/server.js",
+    "start:local": "node --env-file=.env infra/local/start.js",
+    "payment:status": "node --env-file=.env infra/local/payment-status.js",
     "dev": "node --env-file-if-exists=.env --watch apps/api/src/server.js",
     "setup:local": "node infra/local/setup.js",
     "test:setup": "node --test tests/unit/local-setup.test.js tests/unit/monitoring.test.js tests/unit/discovery-pressure.test.js",

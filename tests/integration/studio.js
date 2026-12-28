@@ -1,3 +1,5 @@
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
 import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
@@ -23,7 +25,9 @@ export async function checkStudio(t,db,role,url) {
   const paymentEnv={PAYMENT_MODE:'local',TICKET_SIGNING_SECRET:randomUUID(),LOCAL_PAYMENT_WEBHOOK_SECRET:randomUUID()};
   const exporter=new InMemorySpanExporter();
   const telemetry=tracing({OTEL_SAMPLE_RATE:'1'},'test',new SimpleSpanProcessor({exporter}));
-  const app=await createApp({telemetry,pool,origin,secret:randomUUID(),paymentEnv,localPreview:true,
+  let staffCode;
+  const app=await createApp({telemetry,pool,origin,
+    deliver:async(to,code,purpose)=>{if(purpose==='admin') staffCode=code;},secret:randomUUID(),paymentEnv,localPreview:true,
     log:e=>{if(e.event==='error') console.error(e.code);}});
   server.on('request',app);
   t.after(async()=>{
@@ -177,6 +181,21 @@ export async function checkStudio(t,db,role,url) {
     config:configuration(paymentEnv,origin)});
   if(process.env.HOST_BROWSER==='1') {
     const {review}=await import('../e2e/studio.cjs');
-    await t.test('Chrome host portal through a paid sale',()=>review({origin,staffId,approve,buyer,purchase}));
+    const reviewer=await account('independent-reviewer');
+    await db.query("INSERT INTO user_roles VALUES($1,'admin')",[reviewer.id]);
+    const offline=()=>db.query("DELETE FROM worker_heartbeats WHERE service='payments'");
+    async function drain() {
+      const target=new URL(url);
+      target.searchParams.set('options','-c role='+name);
+      const {stdout}=await promisify(execFile)(process.execPath,['apps/worker/src/payments.js','--once'],{
+        timeout:15000,env:{...process.env,...paymentEnv,APP_ORIGIN:origin,PAYMENT_DATABASE_URL:target.href}
+      });
+      const logs=stdout.trim().split('\n').map(line=>JSON.parse(line));
+      assert.ok(logs.some(e=>e.event==='payment_event' && e.result==='confirmed'),stdout);
+      assert.ok(logs.some(e=>e.event==='payments_drained' && e.processed>=1),stdout);
+    }
+    await t.test('Chrome host verification, publishing and checkout across a worker restart',()=>review({
+      origin,staffId,buyer,purchase,reviewer:reviewer.login,code:()=>staffCode,offline,drain
+    }));
   }
 }

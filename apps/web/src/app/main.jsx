@@ -142,7 +142,7 @@ function Discover() {
         <div className="chips">{personal.recent.slice(0,6).map(item=><a className="recent-link" key={item.id} href={'?event='+item.id}>{item.title}</a>)}</div>
       </>}
     </main>
-    <footer className="wrap"><Brand/><a href="?account=saved">Saved events</a><a href="?host=1">Host studio</a></footer>
+    <footer className="wrap"><Brand/><a href="?account=saved">Saved events</a><a href="?host=1">Host studio</a><a href="?admin=1">Staff sign in</a></footer>
   </div>;
 }
 class Boundary extends React.Component {

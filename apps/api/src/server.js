@@ -25,6 +25,7 @@ const {rows:[permissions]}=await pool.query(`SELECT
     AND coalesce(has_function_privilege(to_regprocedure('ticketing.reserve_seats(uuid,uuid[],integer,text,bytea)'),'EXECUTE'),false)
     AND coalesce(has_function_privilege(to_regprocedure('ticketing.start_checkout(uuid,text,bytea)'),'EXECUTE'),false)
     AND coalesce(has_function_privilege(to_regprocedure('ticketing.begin_payment(uuid,text,text,bytea)'),'EXECUTE'),false)
+    AND coalesce(has_function_privilege(to_regprocedure('ticketing.checkout_progress(uuid)'),'EXECUTE'),false)
     AND coalesce(has_function_privilege(to_regprocedure('ticketing.staff_request(bytea,text,jsonb)'),'EXECUTE'),false)
     AND coalesce(has_function_privilege(to_regprocedure('ticketing.host_event_report(uuid,uuid)'),'EXECUTE'),false)
     AND coalesce(has_function_privilege(to_regprocedure('ticketing.admin_health(bytea)'),'EXECUTE'),false)
@@ -33,7 +34,7 @@ const {rows:[permissions]}=await pool.query(`SELECT
     AND coalesce(has_function_privilege(to_regprocedure('ticketing.customer_change(text,jsonb,bytea)'),'EXECUTE'),false)
     AND coalesce(has_function_privilege(to_regprocedure('ticketing.publication_pending()'),'EXECUTE'),false) AS ready
   FROM pg_roles WHERE rolname=current_user AND NOT (rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb)`);
-if (!permissions?.ready || permissions.privileged) throw Error('Use a restricted runtime login and apply migrations and db:grant. Run npm run setup:account for local Phase 12.');
+if (!permissions?.ready || permissions.privileged) throw Error('Use a restricted runtime login and apply migrations and db:grant. Run npm run setup:design for local development.');
 
 function mailer() {
   if (env.SMTP_URL && env.MAIL_FROM) {

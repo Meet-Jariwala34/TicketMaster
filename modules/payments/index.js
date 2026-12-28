@@ -33,7 +33,7 @@ export function start(db,orderId,key,mode) {
 }
 
 export const state=(db,id,attempt=null)=>command(db,`
-  SELECT (SELECT payment_state(o.id,$2) || jsonb_build_object('timeZone',p.time_zone,
+  SELECT (SELECT CASE WHEN $2::uuid IS NULL THEN checkout_progress(o.id) ELSE payment_state(o.id,$2) END || jsonb_build_object('timeZone',p.time_zone,
     'venue',p.venue,'city',p.city,'hall',p.hall)
   FROM orders o LEFT JOIN public_performances p ON p.id=o.performance_id
   WHERE o.id=$1 AND o.buyer_id=actor_id()) AS result`,[id,attempt]);

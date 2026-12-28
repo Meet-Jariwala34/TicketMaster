@@ -27,7 +27,7 @@ before(async () => {
   pool = new pg.Pool({ connectionString: url.href, max: 16, connectionTimeoutMillis: 10000 });
   owner = await pool.connect();
   assert.equal((await owner.query('SELECT current_database() AS db')).rows[0].db,name);
-  assert.equal((await migrate(owner)).length,18);
+  assert.equal((await migrate(owner)).length,19);
   await grantRuntime(owner,role);
   await owner.query('SET search_path=ticketing,pg_catalog');
   await seed(owner);

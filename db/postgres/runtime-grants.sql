@@ -32,7 +32,7 @@ GRANT EXECUTE ON FUNCTION ticketing.reserve_seats(uuid,uuid[],int,text,bytea),
   ticketing.booking_details(uuid,boolean),ticketing.expire_booking_batch() TO :runtime;
 
 GRANT EXECUTE ON FUNCTION ticketing.begin_payment(uuid,text,text,bytea),
-  ticketing.payment_state(uuid,uuid), ticketing.accept_payment_event(text,jsonb),
+  ticketing.payment_state(uuid,uuid), ticketing.checkout_progress(uuid), ticketing.accept_payment_event(text,jsonb),
   ticketing.ticket_info(uuid), ticketing.match_passes(uuid,jsonb) TO :runtime;
 
 -- Retire the pre-challenge grant on previously initialized databases.
