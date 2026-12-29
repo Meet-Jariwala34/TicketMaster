@@ -160,6 +160,34 @@ export async function checkStudio(t,db,role,url) {
     assert.equal(report.net,'75000');
     assert.equal((await owner('GET',bookings,200)).items.length,2);
   });
+  await t.test('Phase 15 draft images are scoped, replaceable and removed atomically',async()=>{
+    const data={title:'Private concert',category:'concert'};
+    const headers={'content-type':'application/vnd.ticketing.draft+json'};
+    const file=await readFile('apps/web/public/photos/band.webp');
+    const thumbnail='data:image/webp;base64,'+file.toString('base64');
+    const create=body=>owner('POST',base+'/events',415,{...data,thumbnail:body},headers);
+    await create('data:image/webp;base64,ZmFrZQ==');
+    await create(thumbnail.replace('webp','png'));
+    await owner('POST',base+'/events',413,{...data,thumbnail:'x'.repeat(2900000)},headers);
+    const draft=await owner('POST',base+'/events',201,{...data,thumbnail},headers);
+    const path='/events/'+draft.id;
+    const current=async()=> (await owner('GET',base+path,200)).posterAssetId;
+    const first=await current();
+    assert.match(first,/^thumb_/);
+    await guest('GET',path+'/thumbnail/'+first,404);
+    await buyer('GET',base+path+'/thumbnail/'+first,404);
+    await buyer('PATCH',path,404,{thumbnail,expectedVersion:1},headers);
+    await owner('PATCH',path,200,{title:'Renamed',expectedVersion:1});
+    assert.equal(await current(),first);
+    await owner('PATCH',path,409,{thumbnail:null,expectedVersion:1});
+    assert.equal(await current(),first);
+    await owner('PATCH',path,200,{thumbnail,expectedVersion:2},headers);
+    assert.notEqual(await current(),first);
+    await owner('GET',base+path+'/thumbnail/'+first,404);
+    await owner('PATCH',path,200,{thumbnail:null,expectedVersion:3});
+    assert.equal(await current(),null);
+    assert.equal((await db.query('SELECT FROM event_thumbnails WHERE event_id=$1',[draft.id])).rowCount,0);
+  });
   async function replay(phase,credentials) {
     const file=part=>readFile(new URL('../thunder/phase'+phase+'-'+part+'.json',import.meta.url),'utf8').then(JSON.parse);
     const env=Object.fromEntries((await file('local')).variables.map(v=>[v.name,v.value]));

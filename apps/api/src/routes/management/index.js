@@ -1,3 +1,4 @@
+import {draftBody,prepareThumbnail,saveDraft} from './thumbnail.js';
 import { child } from '@ticketing/platform/telemetry/tracing.js';
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
@@ -53,6 +54,17 @@ export function management(pool, auth) {
     return query(db, hostId, page(req));
   });
 
+  async function thumbnail(req,res) {
+    const {eventId,hostId}=req.params;
+    const {rows:[row]}=await withActor(pool,req.user?.id,db=>db.query(
+      `SELECT t.image FROM event_thumbnails t JOIN events e ON e.id=t.event_id
+       WHERE e.id=$1 AND e.poster_asset_id=$2 AND ($3::uuid IS NULL OR e.host_id=$3)`,
+      [eventId,req.params.asset,hostId??null]));
+    if (!row) throw new Problem(404,'NOT_FOUND');
+    res.set('Cache-Control',hostId?'private, no-store':'public, max-age=60').type('image/webp').send(row.image);
+  }
+  router.get('/events/:eventId/thumbnail/:asset',thumbnail);
+  router.get('/hosts/:hostId/events/:eventId/thumbnail/:asset',session,thumbnail);
   router.get('/events/:eventId', handle((db, p) => catalog.publicEvent(db, p.eventId)));
   router.get('/events/:eventId/performances', handle((db, p, req) => catalog.showtimes(db, p.eventId, page(req))));
 
@@ -98,10 +110,10 @@ export function management(pool, auth) {
   router.get('/hosts/:hostId/events', session, memberList(catalog.events));
   router.get('/hosts/:hostId/events/:eventId', session, handle((db, p) =>
     catalog.managedEvent(db, p.hostId, p.eventId)));
-  router.post('/hosts/:hostId/events', writes, session, handle((db, p, req) =>
-    catalog.createEvent(db, p.hostId, parse(schema.event, req.body)), 201));
-  router.patch('/events/:eventId', writes, session, handle((db, p, req) =>
-    catalog.editEvent(db, p.eventId, parse(schema.eventPatch, req.body))));
+  router.post('/hosts/:hostId/events', writes, session, draftBody,prepareThumbnail,handle((db, p, req) =>
+    saveDraft(db,req,()=>catalog.createEvent(db, p.hostId, parse(schema.event, req.body))), 201));
+  router.patch('/events/:eventId', writes, session, draftBody,prepareThumbnail,handle((db, p, req) =>
+    saveDraft(db,req,()=>catalog.editEvent(db, p.eventId, parse(schema.eventPatch, req.body)))));
   router.post('/events/:eventId/performances', writes, session, handle((db, p, req) =>
     catalog.schedule(db, p.eventId, parse(schema.performance, req.body)), 201));
   router.delete('/events/:eventId/performances/:performanceId', writes, session, handle((db, p, req) =>

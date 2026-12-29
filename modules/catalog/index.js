@@ -38,7 +38,7 @@ export async function venues(db, hostId, { cursor, limit }) {
 
 export async function events(db, hostId, { cursor, limit }) {
   const { rows } = await db.query(`
-    SELECT id,title,category,status,version::int FROM events
+    SELECT id,host_id AS "hostId",title,category,poster_asset_id AS "posterAssetId",status,version::int FROM events
     WHERE host_id=$1 AND ($2::uuid IS NULL OR id>$2)
       AND EXISTS (SELECT FROM host_members WHERE host_id=$1 AND user_id=actor_id())
     ORDER BY id LIMIT $3`, [hostId, cursor, limit+1]);

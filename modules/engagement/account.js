@@ -19,7 +19,7 @@ export async function feed(db) {
   const {rows:[settings]}=await db.query(`
     SELECT personalized,remember FROM user_profiles WHERE user_id=actor_id()`);
   const recent=settings?.remember ? (await db.query(`
-    SELECT e.id,e.title,e.category FROM user_profiles p
+    SELECT e.id,e.title,e.category,e.poster_asset_id AS "posterAssetId" FROM user_profiles p
     CROSS JOIN LATERAL unnest(p.recent) WITH ORDINALITY r(id,pos)
     JOIN events e ON e.id=r.id
     WHERE p.user_id=actor_id() AND p.remember
@@ -36,7 +36,7 @@ export async function feed(db) {
       JOIN events e ON e.id=p.event_id WHERE o.buyer_id=actor_id() AND o.status='confirmed'
       ORDER BY o.created_at DESC LIMIT 20
     ), scored AS (
-      SELECT d.event_id AS id,d.title,d.category,d.city,d.venue,d.starts_at AS "startsAt",
+      SELECT d.event_id AS id,d.title,d.category,d.poster_asset_id AS "posterAssetId",d.city,d.venue,d.starts_at AS "startsAt",
         d.performance_id AS "performanceId", d.time_zone AS "timeZone",d.currency,
         d.prices[1]::float8 AS "priceMinor",
         (CASE WHEN lower(d.category)=ANY(p.interests) THEN 30 ELSE 0 END

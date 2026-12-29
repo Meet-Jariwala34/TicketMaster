@@ -8,6 +8,7 @@ const genres={sports:'match',match:'court',concert:'vocal',film:'film',movie:'fi
   theatre:'theatre',comedy:'sound',dance:'blue'};
 const wides={song:'singer',film:'planet',match:'court',sound:'com',blue:'festival'};
 export function photo(event,large=false){
+  if (event.posterAssetId?.startsWith('thumb_')) return '/api/v1/events/'+event.id+'/thumbnail/'+event.posterAssetId;
   const type=event.category.toLowerCase();
   const key=Object.hasOwn(covers,event.title)?covers[event.title]:
     Object.hasOwn(genres,type)?genres[type]:'festival';

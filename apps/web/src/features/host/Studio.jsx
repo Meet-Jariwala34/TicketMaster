@@ -78,7 +78,7 @@ export default function Studio() {
   const permissions={sales:finance,team:owner,new:edit,edit,venue:edit,hall:edit};
   const selected=({new:'events',edit:'events',event:'events',venue:'venues',hall:'venues'})[view]||view;
   const pages={home:<Overview/>,sales:<Sales/>,team:<Team/>,settings:<Profile/>,events:<Events/>,
-    event:<EventDetail id={id}/>,new:<Draft/>,edit:<Draft id={id}/>,venues:<Venues/>,venue:<VenueForm/>,hall:<VenueForm venueId={id}/>};
+    event:<EventDetail id={id}/>,new:<Draft/>,edit:<Draft key={id} id={id}/>,venues:<Venues/>,venue:<VenueForm/>,hall:<VenueForm venueId={id}/>};
   return <StudioContext.Provider value={{host,account,owner,edit,finance,base,busy,revision,fail,run,send,mutate,reload}}>
     <div className="studio">
       <header><div className="hs-frame hs-line">

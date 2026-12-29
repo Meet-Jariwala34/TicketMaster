@@ -146,3 +146,10 @@
 .hs-amounts [data-amount=hostNet] dd {color:var(--good)}
 .hs-amounts dt {text-transform:none}
 @media(max-width:980px){.hs-amounts {grid-template-columns:repeat(2,minmax(0,1fr))}}
+.studio .hs-event img {width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px}
+.hs-art {display:grid;grid-template-columns:minmax(140px,32%) minmax(0,1fr);align-items:center;gap:20px;margin:18px 0;padding:16px;background:var(--soft);border-radius:14px}
+.hs-art-preview {display:grid;place-items:center;width:min(100%,360px);aspect-ratio:11/7;object-fit:cover;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.hs-art-preview img {width:100%;height:100%;object-fit:cover;min-height:0}
+.hs-art input::file-selector-button {cursor:pointer;font-weight:700;margin-right:12px;color:var(--accent)}
+.studio .hs-art button {margin-top:10px;font-weight:700;text-decoration:underline}
+@media(max-width:680px){.hs-art {grid-template-columns:minmax(0,1fr);gap:6px}}

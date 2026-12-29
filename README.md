@@ -1,5 +1,7 @@
 # Ticketing · Project structure
 
+**Phase 15 · Event thumbnails.** [Setup and verification](docs/thumbnails.md) · [Upload](docs/event-thumbnail.webp) · [Mobile](docs/event-thumbnail-mobile.webp) · [Search](docs/event-public.webp)
+
 **Phase 14 · Platform coupons and host commission.** [Setup and reconciliation](docs/settlements.md) · [Admin desktop](docs/finance-desktop.webp) · [Mobile](docs/finance-mobile.webp) · [Host earnings](docs/host-earnings.webp) · [SQL](db/postgres/inspect-settlements.sql)
 
 **Phase 13.5 · Local checkout and host approval.** [Start both services, approve a host and diagnose waiting payments](docs/payment-recovery.md)

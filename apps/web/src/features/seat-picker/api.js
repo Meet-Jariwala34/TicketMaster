@@ -27,7 +27,7 @@ export async function api(path, {method='GET',data,csrf,key,signal}={}) {
   const deadline=AbortSignal.timeout(8000);
   const response=await fetch('/api/v1'+path,{
     method, signal:signal ? AbortSignal.any([deadline,signal]) : deadline,
-    headers:{...(data && {'Content-Type':'application/json'}),
+    headers:{...(data && {'Content-Type':data.thumbnail?'application/vnd.ticketing.draft+json':'application/json'}),
       ...(csrf && {'X-CSRF-Token':csrf}),...(key && {'Idempotency-Key':key})},
     body:JSON.stringify(data)
   });

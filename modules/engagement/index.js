@@ -17,7 +17,7 @@ export async function favorite(db, eventId, saved) {
 
 export async function favorites(db, {cursor,limit}) {
   const {rows} = await db.query(`
-    SELECT e.id,e.title,e.category,f.created_at AS "savedAt" FROM favorites f
+    SELECT e.id,e.title,e.category,e.poster_asset_id AS "posterAssetId",f.created_at AS "savedAt" FROM favorites f
     JOIN events e ON e.id=f.event_id JOIN hosts h ON h.id=e.host_id
     WHERE f.user_id=actor_id() AND e.status='published' AND h.status='verified'
       AND ($1::uuid IS NULL OR f.event_id>$1)
