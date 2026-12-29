@@ -48,3 +48,7 @@
   .pass-main dt,.checkout .muted,.checkout h1 {color:#222}
   .pass-stub::before,.pass-stub::after {display:none}
 }
+
+.worker-notice {margin-top:18px;border:1px solid var(--line);border-left:4px solid #d38a15;border-radius:12px;padding:16px;font-size:14px}
+.worker-notice p {margin-top:8px;color:var(--muted)}
+.worker-notice code {display:block;background:var(--page);border-radius:6px;padding:9px;margin-top:10px;user-select:all;overflow-wrap:anywhere}

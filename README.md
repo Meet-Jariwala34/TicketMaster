@@ -1,5 +1,7 @@
 # Ticketing · Project structure
 
+**Phase 13.5 · Local checkout and host approval.** [Start both services, approve a host and diagnose waiting payments](docs/payment-recovery.md)
+
 **Phase 13 · Discover and refresh experience.** [Setup and visual checks](docs/design.md) · [Desktop](docs/design-discover.webp) · [Mobile](docs/design-mobile.webp) · [Refresh](docs/design-refresh.webp) · [Skeleton](docs/design-skeleton.webp)
 
 **Phase 12 · Buyer accounts.** [Setup, browser checks, Thunder Client and SQL](docs/account.md) · [Profile](docs/account-profile.png) · [Mobile preferences](docs/account-mobile.png)

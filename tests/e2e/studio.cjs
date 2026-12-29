@@ -2,7 +2,7 @@ const {chromium}=require('playwright-core');
 const {randomUUID}=require('node:crypto');
 const assert=require('node:assert/strict');
 
-exports.review=async function review({origin,staffId,approve,buyer,purchase}) {
+exports.review=async function review({origin,staffId,buyer,purchase,reviewer,code,offline,drain}) {
   const browser=await chromium.launch(process.env.HOST_CHROME?{executablePath:process.env.HOST_CHROME}:{channel:'chrome'});
   try {
     const page=await browser.newPage({viewport:{width:1366,height:960},colorScheme:'light',timezoneId:'UTC'});
@@ -75,7 +75,31 @@ exports.review=async function review({origin,staffId,approve,buyer,purchase}) {
     await click('Add showtime');
     await visible('Seat inventory · 1 show');
     assert.equal(await button('Publish event').isDisabled(),true);
-    await approve(org);
+    // Independent session. A member cannot approve their own organization.
+    const staff=await browser.newPage({viewport:{width:1280,height:900}});
+    staff.setDefaultTimeout(10000);
+    const staffClick=name=>staff.getByRole('button',{name,exact:true}).click();
+    await staff.goto(origin+'/local/discover/');
+    await staff.getByRole('link',{name:'Staff sign in'}).click();
+    await staff.getByLabel('Email',{exact:true}).fill(reviewer.email);
+    await staff.getByLabel('Password',{exact:true}).fill(reviewer.password);
+    await staffClick('Sign in');
+    await staffClick('Send code');
+    await staff.getByLabel('One-time code').waitFor();
+    await staff.getByLabel('One-time code').fill(code());
+    await staffClick('Verify code');
+    await staffClick('Hosts');
+    const filtered=staff.waitForResponse(r=>r.url().includes('/api/v1/admin/hosts?') && r.url().includes(org));
+    await staff.getByLabel('Search hosts').fill(org);
+    await filtered;
+    const row=staff.getByRole('listitem').filter({hasText:org});
+    await row.getByText('pending').waitFor();
+    await row.getByRole('button',{name:'Verify'}).click();
+    await staff.getByLabel('Reason').fill('Local venue details verified');
+    await staff.screenshot({path:'test-results/studio-verify.png'});
+    await staffClick('Confirm verify');
+    await row.getByText('verified',{exact:true}).waitFor();
+    await staff.close();
     await click('Refresh');
     await click('Publish event');
     await visible('Open ticket page');
@@ -162,6 +186,21 @@ exports.review=async function review({origin,staffId,approve,buyer,purchase}) {
     await button('Start payment · ₹520').waitFor();
     await page.setViewportSize({width:1366,height:960});
     await capture('coupon-payment');
+    await offline();
+    await click('Start payment · ₹520');
+    await click('Approve test payment · ₹520');
+    await visible('Waiting for the local payment worker');
+    await page.reload();
+    await visible('Waiting for the local payment worker');
+    assert.equal(await button('Approve test payment · ₹520').count(),0);
+    await capture('payment-waiting');
+    await drain();
+    await visible('Your tickets are ready');
+    await page.locator('.pass').waitFor();
+    assert.equal(await page.locator('.pass').count(),1);
+    await page.reload();
+    await page.locator('.pass').waitFor();
+    assert.equal(await page.locator('.pass').count(),1);
     assert.deepEqual(errors,[]);
   } finally {
     await browser.close();

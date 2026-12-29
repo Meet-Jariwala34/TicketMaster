@@ -25,7 +25,7 @@ try {
     AND NOT has_function_privilege('ticketing.begin_payment(uuid,text,text,bytea)','EXECUTE')
     AND NOT has_table_privilege('ticketing.payment_attempts','UPDATE') AS restricted`);
   if (!access.restricted) throw Error('Use a restricted payment worker');
-  log({event:'payments_ready',mode:config.mode});
+  let ready=false,processed=0;
   let sweep=0,failures=0;
   while (running) {
     try {
@@ -37,9 +37,17 @@ try {
       }
       const count=await runPaymentBatch(pool,config,stripe,log);
       await beat();
+      processed+=count;
+      if (!ready) {
+        ready=true;
+        log({event:'payments_ready',mode:config.mode});
+      }
       failures=0;
       if (count || !sweep) continue;
-      if (once) break;
+      if (once) {
+        log({event:'payments_drained',processed});
+        break;
+      }
       await wait(750);
     } catch (error) {
       if (once) throw error;

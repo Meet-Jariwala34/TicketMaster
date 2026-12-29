@@ -8,6 +8,25 @@ import './checkout.css';
 const Passes=React.lazy(()=>import('../my-tickets/Passes'));
 const titles={confirmed:'Your tickets are ready',pending_payment:'Checkout',expired:'Reservation expired',cancelled:'Order cancelled',refunded:'Order refunded'};
 
+function Confirmation({payment}) {
+  const [delayed,delay]=useState(false);
+  useEffect(()=>{
+    const timer=setTimeout(()=>delay(true),10000);
+    return ()=>clearTimeout(timer);
+  },[]);
+  if (payment.mode==='local' && !payment.workerRecent) return <div className="worker-notice" role="status">
+    <strong>Waiting for the local payment worker</strong>
+    <p>No successful worker check in the last 30 seconds. Start the worker in a second terminal if it’s stopped.</p>
+    <code>npm run payment:worker</code>
+    <p>Keep this order open. We’ll check automatically until the reservation expires. Don’t submit again.</p>
+  </div>;
+  return <div className="mt-5" role="status">
+    <strong>{payment.provider==='stripe'?'Waiting for Stripe Checkout…':'Confirming your order…'}</strong>
+    {delayed && <p className="muted mt-2">This is taking longer than usual. Don’t pay again.
+      {payment.mode==='local' && <> Check the queue with <code>npm run payment:status</code>.</>}</p>}
+  </div>;
+}
+
 export default function Checkout({id,account,signIn}) {
   const url='/orders/'+encodeURIComponent(id);
   const [order,setOrder]=useState(null);
@@ -35,14 +54,18 @@ export default function Checkout({id,account,signIn}) {
 
   const status=payment?.orderStatus;
   const active=status==='pending_payment';
-  const confirming=payment?.status==='pending' && (payment.provider!=='local' || submitted===payment.id);
+  const confirming=payment?.status==='pending' && (payment.provider!=='local' || payment.submitted || submitted===payment.id);
   useEffect(()=>{
     if (!active) return;
     const end=order.received+Date.parse(order.expiresAt)-Date.parse(order.serverTime);
+    let expired=false;
     function update() {
       const remaining=Math.max(0,Math.ceil((end-Date.now())/1000));
       tick(remaining);
-      if (!remaining) load().catch(error=>fail(message(error)));
+      if (!remaining && !expired) {
+        expired=true;
+        load().catch(error=>fail(message(error)));
+      }
     }
     update();
     const timer=setInterval(update,1000);
@@ -51,8 +74,19 @@ export default function Checkout({id,account,signIn}) {
 
   useEffect(()=>{
     if (pending || error || !((active && confirming) || payment?.refundStatus==='pending')) return;
-    const timer=setTimeout(()=>load().catch(error=>fail(message(error))),payment.checkoutUrl?4000:1500);
-    return ()=>clearTimeout(timer);
+    // Only retry status reads. A failed connection must never replay a payment.
+    let stopped=false,timer;
+    async function poll(retries=0) {
+      try { await load(); }
+      catch (error) {
+        if (stopped) return;
+        if (retries<3 && (!error.status || error.status>=500))
+          timer=setTimeout(()=>poll(retries+1),1500*2**retries);
+        else fail(message(error));
+      }
+    }
+    timer=setTimeout(poll,payment.checkoutUrl?4000:1500);
+    return ()=>{stopped=true;clearTimeout(timer);};
   },[payment,pending,error,active,confirming,load]);
 
   async function act(action) {
@@ -125,7 +159,7 @@ export default function Checkout({id,account,signIn}) {
           {payment.status==='failed' && <p className="warning" role="alert">Payment failed. Your seats are held until the timer ends. Try again.</p>}
           {confirming ? payment.checkoutUrl ?
             <a className="primary flex items-center" href={payment.checkoutUrl}>Open Stripe Checkout · {total}</a>
-            : <p role="status" className="mt-5">{payment.provider==='stripe'?'Waiting for Stripe Checkout…':'Checking your order with the payment worker…'}</p>
+            : <Confirmation key={payment.id} payment={payment}/>
             : payment.status==='pending' && payment.provider==='local' && local ?
             <><button className="primary" disabled={pending || !seconds} onClick={()=>act('captured')}>Approve test payment · {total}</button>
               <button className="secondary" disabled={pending || !seconds} onClick={()=>act('failed')}>Simulate decline</button></>

@@ -151,14 +151,21 @@ export async function checkPayments(t,db,role,url) {
   await t.test('decline, same-key replay and retry with a fresh attempt before expiry',async()=>{
     const o=await order(a,4);
     const k=key(),p=await start(a,o.id,k);
+    assert.equal((await lookup(a,o.id)).submitted,false);
     await simulate(a,p,'failed');
+    assert.equal((await lookup(a,o.id)).submitted,true);
+    await b('GET',path(o.id),404);
     assert.equal(await process(),'failed');
     assert.equal((await lookup(a,o.id)).status,'failed');
     assert.deepEqual(await start(a,o.id,k),p);
     const next=await start(a,o.id);
     assert.notEqual(next.id,p.id);
+    assert.equal((await lookup(a,o.id)).submitted,false);
     assert.equal((await simulate(a,next)).accepted,true);
     assert.equal((await simulate(a,next)).accepted,false);
+    assert.equal((await lookup(a,o.id)).submitted,true);
+    await worker.query('SELECT ticketing.payment_heartbeat()');
+    assert.equal((await lookup(a,o.id)).workerRecent,true);
     assert.equal(await process(),'confirmed');
     assert.equal((await a('GET',passes(o.id),200)).items.length,1);
   });
