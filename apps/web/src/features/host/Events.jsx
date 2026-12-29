@@ -1,12 +1,17 @@
 import React, {useState} from 'react';
-import {ArrowRight, CalendarDays, Plus} from 'lucide-react';
+import {ImagePlus,ArrowRight, CalendarDays, Plus} from 'lucide-react';
 import {amount,fields,useStudio,Heading,Page,Tag,Save,useData,Loading,localTime} from './shared';
 import {Schedule} from './Schedule';
 import {Balance} from './Reports';
 
+function savedThumbnail(event) {
+  return event?.posterAssetId?.startsWith('thumb_')
+    ? '/api/v1/hosts/'+event.hostId+'/events/'+event.id+'/thumbnail/'+event.posterAssetId : null;
+}
+
 export function EventLink({event}) {
   return <a href={'#event/'+event.id} className="hs-event">
-    <CalendarDays/><div><strong>{event.title}</strong><small>{event.category}</small></div>
+    {savedThumbnail(event)?<img alt="" loading="lazy" src={savedThumbnail(event)}/>:<CalendarDays/>}<div><strong>{event.title}</strong><small>{event.category}</small></div>
     <Tag value={event.status}/><ArrowRight/>
   </a>;
 }
@@ -20,13 +25,33 @@ export function Events() {
 }
 
 export function Draft({id}) {
-  const {base,mutate}=useStudio();
+  const {base,mutate,busy}=useStudio();
+  const picker=React.useRef(null);
+  const [thumbnail,setThumbnail]=useState();
+  const [reading,read]=useState(false);
+  const [warning,warn]=useState('');
+  function choose(e) {
+    const file=e.target.files[0];
+    if (!file) return;
+    if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size>2097152 || !file.size)
+      return warn('Choose a JPEG, PNG or WebP up to 2 MB.');
+    warn('');
+    read(true);
+    const reader=new FileReader();
+    reader.onload=()=>setThumbnail(reader.result);
+    reader.onerror=()=>warn('Unable to read this file. Please choose another.');
+    reader.onloadend=()=>read(false);
+    reader.readAsDataURL(file);
+  }
   const event=useData(id?base+'/events/'+id:null);
   if(id && !event) return <Loading failed={event===null}/>;
   if(event && event.status!=='draft') return <p>Only drafts can be edited.</p>;
+  const preview=thumbnail===undefined?savedThumbnail(event):thumbnail;
   function submit(e) {
     e.preventDefault();
     const {performers,language,genre,...data}=fields(e);
+    if (reading || warning) return;
+    if (thumbnail!==undefined) data.thumbnail=thumbnail;
     data.metadata={...event?.metadata,language:language?.trim()||undefined,genre:genre?.trim()||undefined,performers:performers.split(',').map(s=>s.trim()).filter(Boolean)};
     if(id) data.expectedVersion=event.version;
     mutate(id?'/events/'+id:base+'/events',data,id?'PATCH':'POST','Draft saved.',result=>{location.hash='event/'+result.id;});
@@ -35,6 +60,19 @@ export function Draft({id}) {
     <Heading title={id?'Edit draft':'Create event'}/>
     <section className="hs-box"><span className="hs-kicker">Step 1 of 3</span><h2>Event details</h2>
       <form onSubmit={submit}>
+        <div className="hs-art">
+          <div className="hs-art-preview">{preview?<img src={preview} alt="Event thumbnail preview"/>:<ImagePlus size={36}/>}</div>
+          <div>
+            <label>Event thumbnail (optional)
+              <input ref={picker} type="file" accept="image/jpeg,image/png,image/webp" disabled={busy||reading} onChange={choose}/>
+            </label>
+            <small>Shown on Discover and search. Use a landscape JPEG, PNG or WebP up to 2 MB. Aim for 1320 × 840 with the subject centered.</small>
+            {reading && <p role="status">Reading image…</p>}
+            {warning && <p role="alert">{warning}</p>}
+            {warning && <button type="button" onClick={()=>{picker.current.value='';warn('');}}>Discard invalid file</button>}
+            {preview && <button type="button" disabled={busy||reading} onClick={()=>{picker.current.value='';setThumbnail(null);warn('');}}>Remove thumbnail</button>}
+          </div>
+        </div>
         <label>Event title<input required maxLength={240} name="title" defaultValue={event?.title}/></label>
         <label>Category<input required maxLength={60} list="hs-category" name="category" defaultValue={event?.category}/></label>
         <datalist id="hs-category">{['Concert','Sports','Comedy','Theatre','Film'].map(c=><option key={c}>{c}</option>)}</datalist>
@@ -42,13 +80,13 @@ export function Draft({id}) {
         <label>Genre (optional)<input maxLength={60} name="genre" defaultValue={event?.metadata.genre}/></label>
         <label>Performers (comma separated)<input name="performers" defaultValue={event?.metadata.performers?.join(', ')}/></label>
         <label>Description<textarea name="description" maxLength={4000} defaultValue={event?.description}/></label>
-        <Save>{id?'Save changes':'Save draft & continue'}</Save>
+        <Save disabled={reading||!!warning}>{id?'Save changes':'Save draft & continue'}</Save>
       </form>
     </section></>;
 }
 
 export function EventDetail({id}) {
-  const {base,host,owner,edit,mutate,busy}=useStudio();
+  const {base,host,owner,edit,finance,mutate,busy}=useStudio();
   const event=useData(base+'/events/'+id);
   const report=useData(base+'/events/'+id+'/report');
   if(!event) return <Loading failed={event===null}/>;
@@ -67,6 +105,7 @@ export function EventDetail({id}) {
         <a href={'?event='+id}>Open ticket page <ArrowRight/></a>
       </>}
     </div>
+      {savedThumbnail(event) && <img className="hs-art-preview" src={savedThumbnail(event)} alt="Saved event thumbnail"/>}
       {event.metadata.performers?.length>0 && <p>{event.metadata.performers.join(' · ')}</p>}
       {event.description && <p>{event.description}</p>}
       <small>Event ID · {id}</small>

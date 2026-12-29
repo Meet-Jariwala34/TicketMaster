@@ -27,7 +27,7 @@ before(async () => {
   pool = new pg.Pool({ connectionString: url.href, max: 16, connectionTimeoutMillis: 10000 });
   owner = await pool.connect();
   assert.equal((await owner.query('SELECT current_database() AS db')).rows[0].db,name);
-  assert.equal((await migrate(owner)).length,20);
+  assert.equal((await migrate(owner)).length,21);
   await grantRuntime(owner,role);
   await owner.query('SET search_path=ticketing,pg_catalog');
   await seed(owner);
@@ -265,7 +265,7 @@ test('every business table enforces RLS and hot-path indexes support their predi
     bool_and(relrowsecurity AND relforcerowsecurity) AS protected
     FROM pg_class WHERE relnamespace='ticketing'::regnamespace AND relkind='r'
     AND relname<>'schema_migrations'`);
-  assert.deepEqual(summary,{tables:36,protected:true});
+  assert.deepEqual(summary,{tables:37,protected:true});
   await tx(async db=>{
     // With tiny fixtures a sequential scan is normally cheaper. Check eligibility,
     // not production query latency or the cost-based planner's actual choice.

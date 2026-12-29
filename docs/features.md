@@ -13,7 +13,7 @@ This is a plan for the requested features. Numbers match the original list. Each
 | 3 | Brotli compression | `infra/gateway` | Precompress static JS, CSS and large public text when useful. Negotiate encoding and skip precompressed media or sensitive reflected content. Measure the CPU cost. |
 | 4 | Lazy images | `packages/ui/components` | Load below-fold posters lazily with explicit dimensions and responsive sizes. Prioritize the first visible hero image so it appears early. |
 | 5 | N+1 queries | `modules/discovery/adapters` | Fetch summaries in one query or bounded batches and precompute repeated aggregates. Test query counts as page size increases. |
-| 6 | WebP conversion | `modules/catalog/adapters` | Have Cloudinary transform approved originals into sized WebP or AVIF variants with fallbacks. Avoid making mobile users download original posters. |
+| 6 | WebP conversion | `apps/api/src/routes/management/thumbnail.js` | Sharp validates and converts [event thumbnails](thumbnails.md) to WebP before saving the draft. |
 | 7 | Search debounce | `apps/web/src/features/discovery` | Start with a 250 ms delay, cancel superseded requests and ignore stale responses. Let Enter run an immediate search. |
 | 8 | Server secrets | `packages/platform/config` | Validate server configuration at startup. Use an ignored local .env and inject managed secrets in production. Never expose private keys in a Vite variable or log. |
 | 9 | Rate limiting | `infra/gateway` | Limit by route and IP at the edge, then by account and performance at the API. Use distributed counters, 429 responses and sale admission controls to reduce abuse. |

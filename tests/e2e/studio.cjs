@@ -56,7 +56,22 @@ exports.review=async function review({origin,staffId,buyer,purchase,reviewer,cod
     await fill('Category','Concert');
     await fill('Performers (comma separated)','The Bluebirds');
     await fill('Description','An evening of acoustic music on the riverfront.');
+    const image=page.getByLabel('Event thumbnail (optional)');
+    await image.setInputFiles('apps/web/public/photos/band.webp');
+    await page.getByAltText('Event thumbnail preview').waitFor();
+    await click('Remove thumbnail');
+    await image.setInputFiles('apps/web/public/photos/guy.webp');
+    await page.getByAltText('Event thumbnail preview').waitFor();
+    await capture('thumbnail');
+    await page.setViewportSize({width:390,height:844});
+    await capture('thumbnail-mobile');
+    await page.setViewportSize({width:1366,height:960});
     await click('Save draft & continue');
+    const saved=page.getByAltText('Saved event thumbnail');
+    await saved.waitFor();
+    await saved.evaluate(img=>img.decode());
+    const guestUrl=(await saved.getAttribute('src')).replace(/\/hosts\/[^/]+/,'');
+    assert.equal((await page.request.get(origin+guestUrl)).status(),404);
     const date=new Date(Date.now()+30*86400000).toISOString().slice(0,10);
     await fill('Starts',date+'T19:30');
     await fill('Ends',date+'T21:00');
@@ -153,8 +168,15 @@ exports.review=async function review({origin,staffId,buyer,purchase,reviewer,cod
     await page.waitForURL(url=>url.searchParams.get('city')==='Surat');
     await page.locator('section[aria-busy=false] a.card').first().waitFor();
     assert.equal(await card.getAttribute('href'),'/local/discover/?event='+event+'&show='+show.id);
+    assert.equal(await card.locator('img').getAttribute('src'),guestUrl);
+    await card.locator('img').evaluate(img=>img.decode());
+    const response=await page.request.get(origin+guestUrl);
+    assert.equal(response.status(),200);
+    assert.equal(response.headers()['content-type'],'image/webp');
     await capture('public');
     await card.click();
+    await page.locator('.show-cover').waitFor();
+    assert.equal(await page.locator('.show-cover').getAttribute('src'),guestUrl);
     // The earlier purchase picks three seats by UUID, so any label can be sold.
     const available=page.getByRole('button',{name:/^Stalls [A-Z][0-9]+$/,disabled:false});
     await available.first().waitFor();

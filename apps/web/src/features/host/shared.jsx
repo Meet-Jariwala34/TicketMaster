@@ -18,6 +18,8 @@ export function amount(currency,value) {
 }
 
 const errors={
+  INVALID_THUMBNAIL:'Choose a valid still JPEG, PNG or WebP image up to 2 MB and 16 megapixels.',
+  BODY_TOO_LARGE:'Choose a smaller image (maximum 2 MB) or reduce the event details.',
   REGISTRATION_PAUSED:'Host registration is temporarily paused. Try again later.',
   FORBIDDEN:'Your current role does not allow that action.',
   NOT_FOUND:'Record unavailable. Check the ID and your organization access.',
@@ -79,9 +81,9 @@ export function Loading({failed}) {
 export function Tag({value}) {
   return <span className="hs-tag" data-tone={value}>{value.replaceAll('_',' ')}</span>;
 }
-export function Save({children}) {
+export function Save({children,disabled=false}) {
   const {busy}=useStudio();
-  return <button className="hs-primary" disabled={busy}>{busy?'Saving…':children}</button>;
+  return <button className="hs-primary" disabled={busy||disabled}>{busy?'Saving…':children}</button>;
 }
 export function Heading({title,children}) {
   return <div className="hs-line hs-heading"><h1>{title}</h1>{children}</div>;
