@@ -27,7 +27,7 @@ before(async () => {
   pool = new pg.Pool({ connectionString: url.href, max: 16, connectionTimeoutMillis: 10000 });
   owner = await pool.connect();
   assert.equal((await owner.query('SELECT current_database() AS db')).rows[0].db,name);
-  assert.equal((await migrate(owner)).length,19);
+  assert.equal((await migrate(owner)).length,20);
   await grantRuntime(owner,role);
   await owner.query('SET search_path=ticketing,pg_catalog');
   await seed(owner);
@@ -67,7 +67,7 @@ async function tx(fn, actor) {
 
 // Test fixture commands, not production booking endpoints. Use the same row ordering
 // as the planned API and let the database guard reject a conflicting assignment.
-async function reserve(buyer, numbers, performance = show) {
+async function reserve(buyer, numbers, performance = show, discount=0) {
   return tx(async db => {
     const keys = numbers.map(n => id(100 + n));
     const locked = await db.query(`SELECT seat_id FROM performance_seats
@@ -76,10 +76,10 @@ async function reserve(buyer, numbers, performance = show) {
     const { rows:[{hold}] } = await db.query(`INSERT INTO holds
       (buyer_id,performance_id,currency,price_version,expires_at)
       VALUES ($1,$2,'INR',1,clock_timestamp()+interval '5 minutes') RETURNING id AS hold`,[buyer,performance]);
-    await db.query(`INSERT INTO hold_items (hold_id,performance_id,seat_id,price_minor)
-      SELECT $1,s.performance_id,s.seat_id,t.price_minor FROM performance_seats s
+    await db.query(`INSERT INTO hold_items (hold_id,performance_id,seat_id,price_minor,discount_minor)
+      SELECT $1,s.performance_id,s.seat_id,t.price_minor,$4 FROM performance_seats s
       JOIN price_tiers t ON (s.performance_id,s.tier_id)=(t.performance_id,t.id)
-      WHERE s.performance_id=$2 AND s.seat_id=ANY($3::uuid[])`,[hold,performance,keys]);
+      WHERE s.performance_id=$2 AND s.seat_id=ANY($3::uuid[])`,[hold,performance,keys,discount]);
     const changed = await db.query(`UPDATE performance_seats SET hold_id=$1
       WHERE performance_id=$2 AND seat_id=ANY($3::uuid[])`,[hold,performance,keys]);
     assert.equal(changed.rowCount,keys.length);
@@ -248,12 +248,24 @@ test('no guest or host-only hold, expired deadline extension, quote injection or
   await capture(orderId);
   await assert.rejects(owner.query("UPDATE payment_attempts SET status='failed' WHERE order_id=$1",[orderId]),code('23514'));
 });
+test('Phase 14 rounds each seat independently and rolls back incomplete allocations',async()=>{
+  const hold=await reserve(jo,[18,19],id(41),10);
+  const oid=await order(hold);
+  await capture(oid);
+  await assert.rejects(confirm(hold,oid,true),code('23514'));
+  const allocation=()=>owner.query('SELECT commission_minor,host_minor FROM order_settlements WHERE order_id=$1',[oid]);
+  assert.equal((await allocation()).rowCount,0);
+  await confirm(hold,oid);
+  // 29,990 × 5% = 1,499.5 per seat. Rounding the group would give 2,999.
+  assert.deepEqual((await allocation()).rows,[{commission_minor:'3000',host_minor:'56980'}]);
+});
+
 test('every business table enforces RLS and hot-path indexes support their predicates',async () => {
   const {rows:[summary]} = await owner.query(`SELECT count(*)::int AS tables,
     bool_and(relrowsecurity AND relforcerowsecurity) AS protected
     FROM pg_class WHERE relnamespace='ticketing'::regnamespace AND relkind='r'
     AND relname<>'schema_migrations'`);
-  assert.deepEqual(summary,{tables:35,protected:true});
+  assert.deepEqual(summary,{tables:36,protected:true});
   await tx(async db=>{
     // With tiny fixtures a sequential scan is normally cheaper. Check eligibility,
     // not production query latency or the cost-based planner's actual choice.

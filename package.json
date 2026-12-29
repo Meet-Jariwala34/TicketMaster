@@ -42,6 +42,7 @@
     "test:payments": "node --env-file-if-exists=.env --test --test-name-pattern=\"Phase 7\" tests/integration/database.test.js",
     "setup:admin": "npm run setup:payments",
     "admin:grant": "node --env-file-if-exists=.env infra/local/grant-admin.js",
+    "test:settlements": "node --env-file-if-exists=.env --test --test-name-pattern=\"Phase 7|Phase 8|Phase 14\" tests/integration/database.test.js",
     "test:admin": "node --env-file-if-exists=.env --test --test-name-pattern=\"Phase 8\" tests/integration/database.test.js",
     "setup:host": "npm run setup:payments",
     "test:host": "node --env-file-if-exists=.env --test --test-name-pattern=\"Phase 8.5|Host studio\" tests/integration/database.test.js",
@@ -62,6 +63,7 @@
     "stage:stop": "node infra/deploy/staging/stage.js stop",
     "setup:account": "npm run setup:coupons",
     "setup:design": "node infra/local/setup.js --booking --payments --catalog && npm run build:discovery",
+    "setup:settlements": "npm run setup:design",
     "test:account": "node --env-file-if-exists=.env --test --test-name-pattern=Phase.12 tests/integration/database.test.js",
     "test:performance": "node --env-file-if-exists=.env --test --test-name-pattern=Phase.1[01] tests/integration/database.test.js",
     "test:scaling": "node --env-file-if-exists=.env --test --test-name-pattern=\"Phase 10\" tests/integration/database.test.js"

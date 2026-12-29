@@ -25,9 +25,9 @@ ORDER BY h.created_at DESC LIMIT 20;
 SELECT host_id, currency, created_at::date AS utc_day, count(*) AS entries,
   sum(CASE WHEN kind='fee' THEN amount_minor ELSE 0 END) AS fees,
   sum(CASE WHEN kind='cost' THEN amount_minor ELSE 0 END) AS costs,
-  sum(CASE WHEN kind IN ('fee','cost','adjustment') THEN amount_minor ELSE 0 END) AS recorded_profit,
+  sum(platform_minor) AS recorded_profit,
   sum(CASE WHEN kind IN ('sale','refund','chargeback') THEN amount_minor ELSE 0 END) AS net_sales
-FROM ledger_entries
+FROM financial_activity
 WHERE created_at >= current_date - 30
 GROUP BY host_id, currency, created_at::date
 ORDER BY utc_day DESC, host_id, currency LIMIT 100;

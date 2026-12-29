@@ -77,7 +77,7 @@ export function EventDetail({id}) {
         <div key={k}><dt>{k}</dt><dd>{sum(k)}</dd></div>)}</dl>
       {!draft && seats.length>1 && finance && currencies.map(currency=>{
         const rows=seats.filter(s=>s.currency===currency);
-        const totals=Object.fromEntries(['sales','refunds','chargebacks','net'].map(k=>
+        const totals=Object.fromEntries(['face','coupons','commission','hostNet'].map(k=>
           [k,rows.reduce((sum,row)=>sum+BigInt(row[k]),0n)]));
         return <div key={currency}><h3>Event totals · {currency}</h3><Balance row={totals} currency={currency}/></div>;
       })}
@@ -117,7 +117,9 @@ function Show({show,data,remove}) {
         {expanded && <Page path={base+'/performances/'+show.id+'/bookings'} empty="No completed bookings for this show.">
           {b=><div key={b.id} className="hs-line hs-item">
             <div>{localTime(b.createdAt,show.timeZone)} · {b.quantity} tickets<small>Order {b.id}</small></div>
-            <Tag value={b.status}/><strong>{amount(b.currency,b.totalMinor)}</strong>
+            <Tag value={b.status}/><div><small>Buyer paid {amount(b.currency,b.totalMinor)}</small>
+              {b.hostNet!==null && <><small>Platform coupon {amount(b.currency,b.coupons)} · {b.rateBps/100}% commission {amount(b.currency,b.commission)}</small>
+              <strong>Earned {amount(b.currency,b.hostNet)}</strong></>}</div>
           </div>}
         </Page>}
       </>}

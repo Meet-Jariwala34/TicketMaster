@@ -141,3 +141,8 @@
   .studio .hs-login {position:relative;overflow:hidden;max-width:none;padding:46px 5% 40px 49%}
   .studio .hs-login::before {content:"";position:absolute;inset:0 56% 0 0;background:#151923 url('/photos/festival-wide.webp') center/cover}
 }
+
+.hs-amounts {grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 12px}
+.hs-amounts [data-amount=hostNet] dd {color:var(--good)}
+.hs-amounts dt {text-transform:none}
+@media(max-width:980px){.hs-amounts {grid-template-columns:repeat(2,minmax(0,1fr))}}

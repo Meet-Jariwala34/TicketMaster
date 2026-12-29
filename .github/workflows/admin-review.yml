@@ -1,7 +1,7 @@
 name: Ticketing integration and browser review
 on:
   push:
-    branches: [phase-8/admin, phase-8.5/host-portal, phase-9/observability, phase-9.5/checkout-and-discovery, phase-10/scaling, phase-11/performance, phase-12/account, phase-13/design, phase-13.5/payment-recovery, main]
+    branches: [phase-8/admin, phase-8.5/host-portal, phase-9/observability, phase-9.5/checkout-and-discovery, phase-10/scaling, phase-11/performance, phase-12/account, phase-13/design, phase-13.5/payment-recovery, phase-14/settlements, main]
   workflow_dispatch:
 
 permissions:
@@ -54,6 +54,7 @@ jobs:
           psql -h 127.0.0.1 -U ticketing_owner -d ticketing_dev -X -v ON_ERROR_STOP=1 -f db/postgres/inspect-studio.sql
           psql -h 127.0.0.1 -U ticketing_owner -d ticketing_dev -X -v ON_ERROR_STOP=1 -f db/postgres/inspect-monitoring.sql
           psql -h 127.0.0.1 -U ticketing_owner -d ticketing_dev -X -v ON_ERROR_STOP=1 -f db/postgres/inspect-coupons.sql
+          psql -h 127.0.0.1 -U ticketing_owner -d ticketing_dev -X -v ON_ERROR_STOP=1 -f db/postgres/inspect-settlements.sql
           npm run test:admin
       - name: Test staff flows in Chrome
         run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" node --env-file=.env tests/e2e/admin.cjs

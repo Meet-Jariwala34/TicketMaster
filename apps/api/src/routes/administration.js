@@ -83,6 +83,13 @@ export function administration(pool,auth,deliver) {
     const filters=parse(period.extend({hostId:id.optional()}),req.query);
     return report(await call('reports',filters),filters);
   }));
+  router.get('/admin/transactions',run(async (call,req)=>{
+    const filters=parse(period.extend({
+      hostId:id.optional(),cursor:id.optional(),
+      limit:z.string().regex(/^[1-9]\d?$/).transform(Number).pipe(z.int().max(50)).default(15)
+    }),req.query);
+    return page(await call('reports',{...filters,transactions:true}),filters.limit);
+  }));
   router.get('/hosts/:hostId/sales',session,throttle(60),run((call,req,db)=>
     hostSales(db,parse(id,req.params.hostId),parse(period,req.query))));
   for (const section of ['users','hosts','events','tasks','offers','audit']) {

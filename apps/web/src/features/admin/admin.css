@@ -134,3 +134,30 @@
 .ops nav button[aria-pressed=true] {box-shadow:inset 0 -2px var(--accent)}
 .ops .metrics article:first-child {background:#192944;border-color:#192944;color:#d3e2ff}
 .ops :is(.metrics strong,dd,td) {font-variant-numeric:tabular-nums}
+
+.ops .transactions {margin-bottom:18px}
+.ops .transactions small {display:block;font-weight:500;margin-top:3px;overflow-wrap:anywhere}
+.ops .tx-line {display:grid;grid-template-columns:minmax(0,2.1fr) repeat(5,minmax(0,1fr));align-items:center;gap:12px;text-align:right;font-size:14px;font-weight:650;overflow-wrap:anywhere;padding:16px 12px;border-top:1px solid var(--line)}
+.ops .tx-head {font-size:12px;background:var(--page);color:var(--muted);border:0;border-radius:8px;padding-block:10px}
+.ops .tx-line>:first-child {text-align:left}
+.ops .transactions summary {cursor:pointer;list-style:none}
+.ops .transactions summary::-webkit-details-marker {display:none}
+.ops .transactions summary:hover,.ops .transactions details[open] {background:var(--page)}
+.ops .tx-title {display:flex;gap:10px;align-items:center;line-height:1.4}
+.ops .tx-title svg {flex:none;color:var(--accent)}
+.ops .transactions details[open] svg {transform:rotate(180deg)}
+.ops .tx-detail {padding:0 16px 18px 38px;overflow-wrap:anywhere}
+.ops .tx-detail p {margin-bottom:9px}
+.ops .transactions .loss {color:#a82827}
+.ops .transactions .gain {color:#07674d}
+.dark .ops .transactions .loss {color:#ffaba4}
+.dark .ops .transactions .gain {color:#8de7c7}
+.ops .cash-summary {margin:20px 0 0;border-top:1px solid var(--line);padding-top:8px}
+.ops .calculation p {margin:0}
+@media(max-width:880px){
+  .ops .tx-head {display:none}
+  .ops .transactions summary {grid-template-columns:repeat(3,minmax(0,1fr));text-align:left;gap:12px 6px;padding:16px 6px}
+  .ops .tx-title {grid-column:1/-1}
+  .ops .tx-line [data-label]::before {content:attr(data-label);display:block;color:var(--muted);font-size:12px;font-weight:500}
+  .ops .tx-detail {padding:0 8px 16px}
+}

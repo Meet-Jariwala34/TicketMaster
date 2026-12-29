@@ -29,13 +29,13 @@ export function Overview() {
       <Metric label="Published events" value={summary.published} icon={CalendarCheck}/>
       <Metric label="Drafts" value={summary.drafts} icon={NotebookPen}/>
       <Metric label="Venues" value={summary.venues} icon={Landmark}/>
-      {finance && <Metric label="14-day net sales" value={sales?amount(currency,sales.totals.net):'—'} icon={Wallet}/>}
+      {finance && <Metric label="14-day earnings" value={sales?amount(currency,sales.totals.hostNet):'—'} icon={Wallet}/>}
     </div>:<Loading failed={summary===null}/>}
     <div className="hs-split">
       {finance && <section className="hs-box hs-chart">
         <div className="hs-line"><h2>Ticket sales</h2><select aria-label="Overview currency" value={currency} onChange={e=>set(e.target.value)}>
           {Intl.supportedValuesOf('currency').map(c=><option key={c}>{c}</option>)}</select></div>
-        <p>Daily gross sales · Last 14 days, UTC</p>
+        <p>Daily ticket value · Last 14 days, UTC</p>
         {sales?<Bars data={sales}/>:<Loading failed={sales===null}/>}
       </section>}
       <section className="hs-box hs-steps">
@@ -57,7 +57,7 @@ export function Overview() {
 function Bars({data}) {
   const days=Array.from({length:14},(_,i)=>{
     const day=today(i-13);
-    return {day,value:BigInt(data.days.find(row=>row.day===day)?.sales||0)};
+    return {day,value:BigInt(data.days.find(row=>row.day===day)?.face||0)};
   });
   const max=days.reduce((n,d)=>n>d.value?n:d.value,0n);
   if(!max) return <div className="hs-quiet">No ticket sales in {data.currency} yet. Completed payments will appear here.</div>;
@@ -73,12 +73,13 @@ function Bars({data}) {
   })}</div>;
 }
 
+const allocation={face:'Ticket value',coupons:'Platform coupons',commission:'Commission',hostNet:'Your earnings'};
 export function Sales() {
   const [filters,set]=useState({from:today(-29),to:today(),currency:'INR'});
   const result=useSales(filters);
-  const columns={sales:'Gross sales',refunds:'Refunds',chargebacks:'Chargebacks',net:'Net sales',payouts:'Payouts'};
+  const columns={...allocation,sales:'Buyer payments',refunds:'Refunds',chargebacks:'Chargebacks',net:'Net collections',payouts:'Payouts'};
   return <><Heading title="Sales & refunds"/><section className="hs-box">
-    <h2>Organization ledger</h2><p>Inclusive UTC dates, up to 366 days. Payouts are shown separately.</p>
+    <h2>Organization ledger</h2><p>The platform covers coupons. Your earnings are the full ticket value less commission. Payouts are shown separately. Select up to 366 days in UTC.</p>
     <form className="hs-inline" onSubmit={e=>{e.preventDefault();set(fields(e));}}>
       <label>From<input required type="date" name="from" defaultValue={filters.from}/></label>
       <label>Through<input required type="date" name="to" defaultValue={filters.to}/></label>
@@ -90,14 +91,14 @@ export function Sales() {
       <section className="hs-box"><h2>Totals · {result.currency}</h2><Balance row={result.totals} columns={columns} currency={result.currency}/></section>
       <section className="hs-box"><h2>Daily breakdown</h2>
         {result.days.length?[...result.days].reverse().map(d=><details key={d.day}>
-          <summary>{d.day} · {amount(result.currency,d.net)} net</summary>
+          <summary>{d.day} · {amount(result.currency,d.hostNet)} earned</summary>
           <Balance row={d} columns={columns} currency={result.currency}/>
         </details>):<p>No transactions in this period and currency.</p>}
       </section></>}
   </>;
 }
 
-export function Balance({row,currency,columns={sales:'Gross sales',refunds:'Refunds',chargebacks:'Chargebacks',net:'Net sales'}}) {
-  return <dl className="hs-balance">{Object.entries(columns).map(([k,label])=><div key={k}>
+export function Balance({row,currency,columns=allocation}) {
+  return <dl className="hs-balance hs-amounts">{Object.entries(columns).map(([k,label])=><div key={k} data-amount={k}>
     <dt>{label}</dt><dd>{amount(currency,row[k])}</dd></div>)}</dl>;
 }

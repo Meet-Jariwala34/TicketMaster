@@ -34,7 +34,7 @@ export const eventReport = (db, hostId, eventId) =>
   command(db, 'SELECT host_event_report($1,$2) AS result', [hostId, eventId]);
 
 export async function bookings(db, hostId, performanceId, {cursor,limit}) {
-  const {rows} = await db.query('SELECT * FROM host_bookings($1,$2,$3,$4)',
+  const {rows} = await db.query('SELECT * FROM host_booking_amounts($1,$2,$3,$4)',
     [hostId,performanceId,cursor,limit+1]);
   return page(rows,limit);
 }
