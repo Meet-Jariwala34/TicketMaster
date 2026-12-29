@@ -41,12 +41,12 @@ export async function checkStudio(t,db,role,url) {
   await grantRuntime(db,name,'payments');
   await worker.query('SELECT ticketing.payment_heartbeat()');
   await assert.rejects(worker.query('SELECT ticketing.search_heartbeat()'),{code:'42501'});
-  async function account(label) {
+  async function account(label,{signIn=true}={}) {
     const {send}=client(server,origin);
     const login={email:'studio-'+label+'@example.test',password:randomUUID()};
     await send('GET','/csrf',200);
     const {id}=await send('POST','/users',201,{...login,name:label});
-    await send('POST','/sessions',200,login);
+    if(signIn) await send('POST','/sessions',200,login);
     return {send,id,login};
   }
   const {send:owner,login}=await account('host85');
@@ -177,17 +177,17 @@ export async function checkStudio(t,db,role,url) {
       if(result.csrfToken) env.csrfToken=result.csrfToken;
       if(request.url.endsWith('/admin/challenge')) env.code=staffCode;
     }
+    return send;
   }
   await t.test('replay Host studio Thunder requests against the published event',()=>replay('8.5',login));
   const {checkCoupons}=await import('./coupons.js');
   await checkCoupons(t,{db,pool,worker,buyer,owner,guest,show,event,key,read,origin,server,login,
     config:configuration(paymentEnv,origin)});
   await t.test('Phase 14 reconciles partial and full coupons, a late refund and order allocations',async()=>{
-    const backoffice=await account('finance14');
-    const send=backoffice.send;
+    const backoffice=await account('finance14',{signIn:false});
     await db.query("INSERT INTO user_roles VALUES($1,'finance')",[backoffice.id]);
-    await send('POST','/admin/challenge',202,{});
-    await send('POST','/admin/challenge/verify',200,{code:staffCode});
+    // Continue with the elevated session returned by the Thunder collection.
+    const send=await replay('14',backoffice.login);
     const day=days=>new Date(Date.now()+days*86400000).toISOString().slice(0,10);
     const range='?from='+day(-1)+'&to='+day(1)+'&currency=INR';
     const query=range+'&hostId='+id;
@@ -237,14 +237,9 @@ export async function checkStudio(t,db,role,url) {
       assert.deepEqual(balance,{platform:'0',host:'0'});
     } finally { await db.query('ROLLBACK'); }
   });
-  await t.test('replay Phase 14 Thunder requests as finance staff',async()=>{
-    const reviewer=await account('review14');
-    await db.query("INSERT INTO user_roles VALUES($1,'finance')",[reviewer.id]);
-    await replay('14',reviewer.login);
-  });
   if(process.env.HOST_BROWSER==='1') {
     const {review}=await import('../e2e/studio.cjs');
-    const reviewer=await account('independent-reviewer');
+    const reviewer=await account('independent-reviewer',{signIn:false});
     await db.query("INSERT INTO user_roles VALUES($1,'admin')",[reviewer.id]);
     const offline=()=>db.query("DELETE FROM worker_heartbeats WHERE service='payments'");
     async function drain() {
