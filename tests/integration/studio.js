@@ -130,12 +130,13 @@ export async function checkStudio(t,db,role,url) {
     });
     const second=await purchase(show.id,seats.slice(2,3));
     assert.deepEqual(await read(staff),{id:show.id,capacity:5,sold:3,available:2,held:0,
-      occupancyPct:60,currency:'INR',sales:'75000',net:'75000',refunds:'0',chargebacks:'0'});
+      occupancyPct:60,currency:'INR',sales:'75000',net:'75000',face:'75000',coupons:'0',commission:'3750',hostNet:'71250',refunds:'0',chargebacks:'0'});
     const page=await staff('GET',bookings+'?limit=1',200);
     assert.equal(page.nextCursor,second);
     const next=await staff('GET',bookings+'?limit=1&cursor='+page.nextCursor,200);
     const {createdAt,...record}=next.items[0];
-    assert.deepEqual(record,{id:first,quantity:'2',currency:'INR',totalMinor:'50000',status:'confirmed'});
+    assert.deepEqual(record,{id:first,quantity:'2',currency:'INR',totalMinor:'50000',status:'confirmed',
+      face:'50000',coupons:'0',commission:'2500',hostNet:'47500',rateBps:500});
     await owner('DELETE',member,204);
     await staff('GET',report,404);
     await staff('GET',bookings,404);
@@ -159,10 +160,10 @@ export async function checkStudio(t,db,role,url) {
     assert.equal(report.net,'75000');
     assert.equal((await owner('GET',bookings,200)).items.length,2);
   });
-  await t.test('replay Host studio Thunder requests against the published event',async()=>{
-    const file=part=>readFile(new URL('../thunder/phase8.5-'+part+'.json',import.meta.url),'utf8').then(JSON.parse);
+  async function replay(phase,credentials) {
+    const file=part=>readFile(new URL('../thunder/phase'+phase+'-'+part+'.json',import.meta.url),'utf8').then(JSON.parse);
     const env=Object.fromEntries((await file('local')).variables.map(v=>[v.name,v.value]));
-    Object.assign(env,login,{hostId:id,eventId:event.id,performanceId:show.id,day:new Date().toISOString().slice(0,10)});
+    Object.assign(env,credentials,{hostId:id,eventId:event.id,performanceId:show.id,day:new Date().toISOString().slice(0,10)});
     const expand=s=>s.replace(/\{\{(\w+)\}\}/g,(_,k)=>{
       assert.ok(env[k],'Missing '+k);
       return env[k];
@@ -174,11 +175,73 @@ export async function checkStudio(t,db,role,url) {
       const result=await send(request.method,expand(request.url).slice((env.baseUrl+'/api/v1').length),
         Number(request.tests[0].value),request.body?JSON.parse(expand(request.body.raw)):undefined,headers);
       if(result.csrfToken) env.csrfToken=result.csrfToken;
+      if(request.url.endsWith('/admin/challenge')) env.code=staffCode;
     }
-  });
+  }
+  await t.test('replay Host studio Thunder requests against the published event',()=>replay('8.5',login));
   const {checkCoupons}=await import('./coupons.js');
   await checkCoupons(t,{db,pool,worker,buyer,owner,guest,show,event,key,read,origin,server,login,
     config:configuration(paymentEnv,origin)});
+  await t.test('Phase 14 reconciles partial and full coupons, a late refund and order allocations',async()=>{
+    const backoffice=await account('finance14');
+    const send=backoffice.send;
+    await db.query("INSERT INTO user_roles VALUES($1,'finance')",[backoffice.id]);
+    await send('POST','/admin/challenge',202,{});
+    await send('POST','/admin/challenge/verify',200,{code:staffCode});
+    const day=days=>new Date(Date.now()+days*86400000).toISOString().slice(0,10);
+    const range='?from='+day(-1)+'&to='+day(1)+'&currency=INR';
+    const query=range+'&hostId='+id;
+    const {totals}=await send('GET','/admin/reports'+query,200);
+    const host=(await owner('GET',base+'/sales'+range,200)).totals;
+    const performance=await read();
+    for (const [k,v] of Object.entries({face:'125000',commission:'6250',coupons:'27500',hostNet:'118750',net:'97500'})) {
+      for(const view of [totals,host,performance]) assert.equal(view[k],v,k);
+    }
+    assert.equal(totals.earnings,'6250');
+    assert.equal(totals.profit,'-21250');
+    assert.equal(totals.transactions,'6');
+    assert.equal(host.profit,undefined);
+    const list='/admin/transactions'+query+'&limit=2';
+    await owner('GET',list,403);
+    await send('GET','/admin/transactions'+query+'&limit=51',400);
+    await send('GET',list+'&cursor='+randomUUID(),400);
+    const help=await account('support14');
+    await db.query("INSERT INTO user_roles VALUES($1,'support')",[help.id]);
+    await help.send('POST','/admin/challenge',202,{});
+    await help.send('POST','/admin/challenge/verify',200,{code:staffCode});
+    await help.send('GET',list,403);
+    const rows=[];
+    let cursor;
+    do {
+      const page=await send('GET',list+(cursor?'&cursor='+cursor:''),200);
+      rows.push(...page.items);
+      cursor=page.nextCursor;
+      assert.ok(rows.length<=6);
+    } while(cursor);
+    assert.equal(new Set(rows.map(r=>r.id)).size,6);
+    for(const key of ['commission','hostNet','profit','coupons'])
+      assert.equal(rows.reduce((n,r)=>n+BigInt(r[key]),0n).toString(),totals[key]);
+    const discounted=rows.find(r=>r.couponCode==='PAPER10');
+    const full=rows.find(r=>r.couponCode==='FREE95');
+    assert.equal(discounted.hostNet,'23750');
+    assert.equal(full.hostNet,discounted.hostNet);
+    assert.equal(full.amount,'0');
+    assert.equal(full.profit,'-23750');
+    assert.equal(rows.find(r=>r.kind==='refund').commission,'0');
+    await assert.rejects(db.query('UPDATE orders SET commission_bps=999 WHERE id=$1',[full.orderId]),{code:'23514'});
+    await assert.rejects(db.query('DELETE FROM order_settlements WHERE order_id=$1',[full.orderId]),{code:'23514'});
+    await db.query('BEGIN');
+    try {
+      await db.query("UPDATE orders SET status='refunded' WHERE id=$1",[full.orderId]);
+      const {rows:[balance]}=await db.query('SELECT sum(platform_minor) platform,sum(host_minor) host FROM order_settlements WHERE order_id=$1',[full.orderId]);
+      assert.deepEqual(balance,{platform:'0',host:'0'});
+    } finally { await db.query('ROLLBACK'); }
+  });
+  await t.test('replay Phase 14 Thunder requests as finance staff',async()=>{
+    const reviewer=await account('review14');
+    await db.query("INSERT INTO user_roles VALUES($1,'finance')",[reviewer.id]);
+    await replay('14',reviewer.login);
+  });
   if(process.env.HOST_BROWSER==='1') {
     const {review}=await import('../e2e/studio.cjs');
     const reviewer=await account('independent-reviewer');

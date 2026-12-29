@@ -1,5 +1,7 @@
 # Ticketing · Project structure
 
+**Phase 14 · Platform coupons and host commission.** [Setup and reconciliation](docs/settlements.md) · [Admin desktop](docs/finance-desktop.webp) · [Mobile](docs/finance-mobile.webp) · [Host earnings](docs/host-earnings.webp) · [SQL](db/postgres/inspect-settlements.sql)
+
 **Phase 13.5 · Local checkout and host approval.** [Start both services, approve a host and diagnose waiting payments](docs/payment-recovery.md)
 
 **Phase 13 · Discover and refresh experience.** [Setup and visual checks](docs/design.md) · [Desktop](docs/design-discover.webp) · [Mobile](docs/design-mobile.webp) · [Refresh](docs/design-refresh.webp) · [Skeleton](docs/design-skeleton.webp)

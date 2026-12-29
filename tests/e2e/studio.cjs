@@ -99,7 +99,7 @@ exports.review=async function review({origin,staffId,buyer,purchase,reviewer,cod
     await staff.screenshot({path:'test-results/studio-verify.png'});
     await staffClick('Confirm verify');
     await row.getByText('verified',{exact:true}).waitFor();
-    await staff.close();
+
     await click('Refresh');
     await click('Publish event');
     await visible('Open ticket page');
@@ -119,6 +119,9 @@ exports.review=async function review({origin,staffId,buyer,purchase,reviewer,cod
     await capture('event');
     await link('Sales');
     await visible('₹1,950');
+    await visible('₹97.50');
+    await visible('₹1,852.50');
+    await capture('host-earnings');
     await link('Team');
     await visible('Jo Patel');
     await fill('User ID',staffId);
@@ -129,7 +132,7 @@ exports.review=async function review({origin,staffId,buyer,purchase,reviewer,cod
     await click('Remove');
     await visible('Member removed.');
     await link('Overview');
-    await visible('₹1,950');
+    await visible('₹1,852.50');
     await visible('Midnight in Surat');
     await capture('dashboard');
     await page.setViewportSize({width:390,height:844});
@@ -201,6 +204,23 @@ exports.review=async function review({origin,staffId,buyer,purchase,reviewer,cod
     await page.reload();
     await page.locator('.pass').waitFor();
     assert.equal(await page.locator('.pass').count(),1);
+    await staffClick('Finances');
+    await staff.getByLabel('Host ID').fill(org);
+    await staffClick('Apply');
+    await staff.getByText('2 total',{exact:true}).waitFor();
+    await staff.locator('.metrics').getByText('₹2,470',{exact:true}).first().waitFor();
+    await staff.locator('.metrics').getByText('₹0',{exact:true}).waitFor();
+    const booking=staff.locator('.transactions summary').filter({hasText:'₹520'});
+    await booking.click();
+    await staff.getByText('SURAT20',{exact:true}).waitFor();
+    await booking.getByText('₹617.50',{exact:true}).waitFor();
+    await booking.getByText('-₹97.50',{exact:true}).waitFor();
+    for (const width of [1280,390]) {
+      await staff.setViewportSize({width,height:900});
+      assert.equal(await staff.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      await staff.screenshot({path:'test-results/finance-'+width+'.png',fullPage:true,animations:'disabled'});
+    }
+    await staff.close();
     assert.deepEqual(errors,[]);
   } finally {
     await browser.close();

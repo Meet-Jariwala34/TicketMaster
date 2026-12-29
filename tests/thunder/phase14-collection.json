@@ -1,0 +1,199 @@
+{
+  "client": "Thunder Client",
+  "collectionName": "TicketMaster Phase 14",
+  "collectionId": "5de6b30d-58c4-47a8-9571-de04b0f5db07",
+  "dateExported": "2026-12-29T00:31:34.000Z",
+  "version": "1.2",
+  "folders": [],
+  "requests": [
+    {
+      "_id": "e931b828-0a4d-4c40-af17-e102d82ea9ed",
+      "colId": "5de6b30d-58c4-47a8-9571-de04b0f5db07",
+      "containerId": "",
+      "name": "01  Save csrfToken  [200]",
+      "url": "{{baseUrl}}/api/v1/csrf",
+      "method": "GET",
+      "sortNum": 10000,
+      "created": "2026-12-29T00:31:34.000Z",
+      "modified": "2026-12-29T00:31:34.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "2c38c7a4-fa9e-4507-a27b-7fe9a9c7f614",
+      "colId": "5de6b30d-58c4-47a8-9571-de04b0f5db07",
+      "containerId": "",
+      "name": "02  Staff sign in and replace csrfToken  [200]",
+      "url": "{{baseUrl}}/api/v1/sessions",
+      "method": "POST",
+      "sortNum": 20000,
+      "created": "2026-12-29T00:31:34.000Z",
+      "modified": "2026-12-29T00:31:34.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "82d0925e-2cc7-45f5-b553-0853fba1a847",
+      "colId": "5de6b30d-58c4-47a8-9571-de04b0f5db07",
+      "containerId": "",
+      "name": "03  Send staff code  [202]",
+      "url": "{{baseUrl}}/api/v1/admin/challenge",
+      "method": "POST",
+      "sortNum": 30000,
+      "created": "2026-12-29T00:31:34.000Z",
+      "modified": "2026-12-29T00:31:34.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "202"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{}",
+        "form": []
+      }
+    },
+    {
+      "_id": "35d3bf9a-35ea-4077-83dd-e3ae3329dc8e",
+      "colId": "5de6b30d-58c4-47a8-9571-de04b0f5db07",
+      "containerId": "",
+      "name": "04  Verify staff code  [200]",
+      "url": "{{baseUrl}}/api/v1/admin/challenge/verify",
+      "method": "POST",
+      "sortNum": 40000,
+      "created": "2026-12-29T00:31:34.000Z",
+      "modified": "2026-12-29T00:31:34.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"code\": \"{{code}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "e36abb0e-32e2-473b-84b2-a3827c90240e",
+      "colId": "5de6b30d-58c4-47a8-9571-de04b0f5db07",
+      "containerId": "",
+      "name": "05  Host totals  [200]",
+      "url": "{{baseUrl}}/api/v1/admin/reports?currency=INR&from={{day}}&to={{day}}&hostId={{hostId}}",
+      "method": "GET",
+      "sortNum": 50000,
+      "created": "2026-12-29T00:31:34.000Z",
+      "modified": "2026-12-29T00:31:34.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "399b5178-cecc-45cf-8f58-1367e3a5b048",
+      "colId": "5de6b30d-58c4-47a8-9571-de04b0f5db07",
+      "containerId": "",
+      "name": "06  Host transactions  [200]",
+      "url": "{{baseUrl}}/api/v1/admin/transactions?currency=INR&from={{day}}&to={{day}}&hostId={{hostId}}&limit=10",
+      "method": "GET",
+      "sortNum": 60000,
+      "created": "2026-12-29T00:31:34.000Z",
+      "modified": "2026-12-29T00:31:34.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "a6bf5f76-ec4e-4206-a40a-0a1920e99425",
+      "colId": "5de6b30d-58c4-47a8-9571-de04b0f5db07",
+      "containerId": "",
+      "name": "07  All platform transactions  [200]",
+      "url": "{{baseUrl}}/api/v1/admin/transactions?currency=INR&from={{day}}&to={{day}}&limit=10",
+      "method": "GET",
+      "sortNum": 70000,
+      "created": "2026-12-29T00:31:34.000Z",
+      "modified": "2026-12-29T00:31:34.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    }
+  ]
+}

@@ -10,8 +10,8 @@ const hint={
   users:'Create a buyer account. The account holder sets their password by requesting a reset email.',
   hosts:'The owner must already have an active account. New hosts await verification.',
   events:'The host can add showtimes and publish this draft in the host studio.',
-  offers:'Buyers can apply one active code after holding seats. Leave Event ID blank for all events.',
-  entries:'Record a fee or expense for one host. This permanent entry affects reports only.'
+  offers:'The platform funds the entire coupon. Host earnings are unchanged. Leave Event ID blank for all events.',
+  entries:'Commission and coupons are automatic. Record only additional fees or costs. This permanent entry affects reports only.'
 };
 function actions(section,row) {
   if (section==='users' && row.status!=='closed' && !row.roles.some(role=>role!=='buyer'))

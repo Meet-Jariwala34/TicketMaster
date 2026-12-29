@@ -49,7 +49,8 @@ export async function checkAdmin(t,db,role,url) {
   await unlock(staff);
   await unlock(finance);
   await unlock(support);
-  for (const statement of ['SELECT * FROM ticketing.ledger_entries','SELECT * FROM ticketing.audit_log',
+  for (const statement of ['SELECT * FROM ticketing.ledger_entries','SELECT * FROM ticketing.order_settlements',
+    'SELECT * FROM ticketing.financial_activity','SELECT * FROM ticketing.settlement_quotes','SELECT * FROM ticketing.audit_log',
     "SELECT ticketing.admin_verify_host(NULL,'hello')","SELECT ticketing.staff_change('users','{}')"])
     await assert.rejects(pool.query(statement),{code:'42501'});
 
@@ -123,6 +124,11 @@ export async function checkAdmin(t,db,role,url) {
     await support.send('GET',report,403);
     await admin('GET','/admin/reports?currency=INR&from=2020-01-01&to=2023-01-01',400);
     const result=await finance.send('GET',report,200);
+    const transactions='/admin/transactions'+query+'&hostId='+org.id;
+    const activity=await admin('GET',transactions,200);
+    assert.equal(activity.items.length,4);
+    assert.equal(activity.items.find(e=>e.kind==='cost').profit,'-51');
+    assert.equal(activity.items.find(e=>e.kind==='sale').amount,'9007199254740993');
     assert.equal(result.totals.profit,'-11');
     assert.equal(result.totals.net,'9007199254740893');
     assert.equal(result.days.length,1);

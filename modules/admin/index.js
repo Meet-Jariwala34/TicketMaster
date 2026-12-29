@@ -15,8 +15,8 @@ export async function hostSales(db, hostId, data) {
 }
 
 export function report(days, filters, internal=true) {
-  const keys = ['sales','refunds','chargebacks','net','payouts'];
-  if (internal) keys.push('fees','costs','adjustments','profit','tax');
+  const keys = ['sales','refunds','chargebacks','net','payouts','face','coupons','commission','hostNet'];
+  if (internal) keys.push('fees','costs','adjustments','profit','tax','earnings','transactions');
   const totals = Object.fromEntries(keys.map(key =>
     [key,days.reduce((sum,row)=>sum+BigInt(row[key]),0n).toString()]));
   return {...filters,totals,days};

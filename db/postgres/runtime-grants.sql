@@ -40,7 +40,7 @@ REVOKE EXECUTE ON FUNCTION ticketing.admin_verify_host(uuid,text) FROM :runtime;
 GRANT EXECUTE ON FUNCTION ticketing.staff_request(bytea,text,jsonb),
   ticketing.host_sales(uuid,jsonb) TO :runtime;
 GRANT EXECUTE ON FUNCTION ticketing.host_event_report(uuid,uuid),
-  ticketing.host_bookings(uuid,uuid,uuid,int) TO :runtime;
+  ticketing.host_bookings(uuid,uuid,uuid,int),ticketing.host_booking_amounts(uuid,uuid,uuid,int) TO :runtime;
 GRANT EXECUTE ON FUNCTION ticketing.service_health(),ticketing.admin_health(bytea),
   ticketing.record_traced_event(text,jsonb,text) TO :runtime;
 GRANT EXECUTE ON FUNCTION ticketing.preview_coupon(uuid,text),ticketing.start_checkout(uuid,text,bytea,text),
