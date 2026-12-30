@@ -1,96 +1,96 @@
 .booking button:disabled {cursor:default}
 .booking button:disabled:not(.chair) {opacity:.58}
-.booking .link,.booking .back {color:var(--accent);font-weight:700;font-size:14px}
-.booking .back {display:inline-flex;gap:6px;align-items:center;margin:24px 0 20px}
-.booking .signout {font-size:14px;color:var(--muted);font-weight:600}
-.booking .event-head {display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:28px}
-.booking h1 {font-size:clamp(32px,4vw,46px);margin:6px 0 12px;overflow-wrap:anywhere}
-.booking h2 {font-weight:800;letter-spacing:-.04em;font-size:23px;line-height:1.2}
+.booking .link,.booking .back {color:var(--accent);font-weight:700;font-size:var(--type-meta)}
+.booking .back {display:inline-flex;gap:var(--s8);align-items:center;margin:var(--s24) 0 var(--s24)}
+.booking .signout {font-size:var(--type-meta);color:var(--muted);font-weight:600}
+.booking .event-head {display:flex;justify-content:space-between;align-items:center;gap:var(--s24);margin-bottom:var(--s32)}
+.booking h1 {font-size:var(--type-display);margin:var(--s8) 0 var(--s16);overflow-wrap:anywhere}
+.booking h2 {font-weight:800;letter-spacing:-.04em;font-size:var(--type-title);line-height:1.2}
 .meta,.meta span,.showtimes,.keyline,.keyline span,.chair-row,.timer,.total,.item {display:flex;align-items:center}
-.meta {gap:6px 20px;flex-wrap:wrap;color:var(--muted);font-size:15px}
-.meta span {gap:7px}
+.meta {gap:var(--s8) var(--s24);flex-wrap:wrap;color:var(--muted);font-size:var(--type-body)}
+.meta span {gap:var(--s8)}
 .meta svg {width:17px;height:17px;color:var(--accent);flex-shrink:0}
-.showtimes {flex-shrink:0;max-width:50%;overflow:auto;padding:6px;gap:12px}
-.showtimes button {display:block;white-space:nowrap;font-weight:750;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:12px 18px;text-align:left}
+.showtimes {flex-shrink:0;max-width:50%;overflow:auto;padding:var(--s8);gap:var(--s16)}
+.showtimes button {display:block;white-space:nowrap;font-weight:750;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:var(--s16) var(--s16);text-align:left}
 .showtimes button[aria-pressed=true] {color:var(--accent);border-color:var(--accent);background:var(--light);box-shadow:0 0 0 1px var(--accent)}
-.showtimes small {display:block;font-size:12px;font-weight:500;margin-bottom:3px}
-.booking-grid {display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:24px;padding-bottom:40px;align-items:start}
-.sheet,.box-dialog {background:var(--surface);color:var(--ink);border-radius:20px;border:1px solid var(--line);padding:28px;min-width:0;box-shadow:0 3px 8px #20153205}
+.showtimes small {display:block;font-size:var(--type-meta);font-weight:500;margin-bottom:3px}
+.booking-grid {display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:var(--s24);padding-bottom:var(--s40);align-items:start}
+.sheet,.box-dialog {background:var(--surface);color:var(--ink);border-radius:20px;border:1px solid var(--line);padding:var(--s32);min-width:0;box-shadow:0 3px 8px #20153205}
 .receipt {position:sticky;top:16px;overflow-wrap:anywhere}
-.keyline {flex-wrap:wrap;gap:8px 18px;color:var(--muted);font-size:13px;margin:18px 0 34px}
-.keyline span {gap:6px}
+.keyline {flex-wrap:wrap;gap:var(--s8) var(--s16);color:var(--muted);font-size:var(--type-meta);margin:var(--s16) 0 var(--s32)}
+.keyline span {gap:var(--s8)}
 .keyline i {width:15px;height:15px;border-radius:5px 5px 3px 3px;border:1px solid var(--accent);background:var(--light)}
-.stage-view {max-width:78%;margin:0 auto;text-align:center;color:var(--muted);font-weight:750;font-size:11px;letter-spacing:3px;text-transform:uppercase}
+.stage-view {max-width:78%;margin:0 auto;text-align:center;color:var(--muted);font-weight:750;font-size:var(--type-meta);letter-spacing:3px;text-transform:uppercase}
 .stage-view::before {content:'';display:block;height:22px;border-radius:50%;border-top:5px solid var(--accent);background:linear-gradient(to bottom,var(--light),transparent)}
-.chairs {overflow:auto;padding:0 4px 8px;scrollbar-width:thin}
-.chairs h3 {text-align:center;font-size:13px;margin:23px 0 10px;font-weight:700;color:var(--muted)}
-.chair-row {margin:0 auto 9px;gap:clamp(5px,.67vw,10px);width:max-content}
-.chair-row strong {color:var(--muted);font-size:13px;text-align:center;min-width:18px}
-.chair {display:grid;place-items:center;width:clamp(34px,3.25vw,44px);height:clamp(32px,3vw,40px);font-size:14px;font-weight:650;color:var(--accent);background:var(--light);border:1px solid color-mix(in srgb,var(--accent) 54%,transparent);border-bottom-width:3px;border-radius:12px 12px 6px 6px}
+.chairs {overflow:auto;padding:0 var(--s4) var(--s8);scrollbar-width:thin}
+.chairs h3 {text-align:center;font-size:var(--type-meta);margin:var(--s24) 0 var(--s8);font-weight:700;color:var(--muted)}
+.chair-row {margin:0 auto var(--s8);gap:clamp(5px,.67vw,10px);width:max-content}
+.chair-row strong {color:var(--muted);font-size:var(--type-meta);text-align:center;min-width:18px}
+.chair {display:grid;place-items:center;width:clamp(34px,3.25vw,44px);height:clamp(32px,3vw,40px);font-size:var(--type-meta);font-weight:650;color:var(--accent);background:var(--light);border:1px solid color-mix(in srgb,var(--accent) 54%,transparent);border-bottom-width:3px;border-radius:12px 12px 6px 6px}
 .chair.aisle {margin-left:clamp(10px,2vw,32px)}
 .chair svg {width:18px;height:18px}
 .chair:not(:disabled):hover {border-color:var(--accent);background:var(--surface)}
 .chair.picked,.keyline i.picked,.chair.picked:hover {background:var(--button);color:white;border-color:var(--button)}
 .chair.unavailable,.chair.unavailable:hover,.keyline i.unavailable {background:var(--line);color:var(--muted);border-color:transparent}
-.selection {margin:22px 0;padding:18px 0;border-block:1px dashed var(--line);font-size:15px}
-.item {gap:12px}
-.item+.item {margin-top:12px}
-.item strong {font-size:13px;text-align:center;background:var(--light);color:var(--accent);border-radius:7px;padding:6px 9px}
+.selection {margin:var(--s24) 0;padding:var(--s16) 0;border-block:1px dashed var(--line);font-size:var(--type-body)}
+.item {gap:var(--s16)}
+.item+.item {margin-top:var(--s16)}
+.item strong {font-size:var(--type-meta);text-align:center;background:var(--light);color:var(--accent);border-radius:7px;padding:var(--s8) var(--s8)}
 .item span {color:var(--muted);flex:1}
-.total {justify-content:space-between;gap:10px;font-weight:650}
-.total b {font-size:23px;letter-spacing:-.04em}
+.total {justify-content:space-between;gap:var(--s8);font-weight:650}
+.total b {font-size:var(--type-title);letter-spacing:-.04em}
 .booking .primary,.booking .secondary {width:100%;border-radius:12px;font-weight:700;justify-content:center;min-height:48px}
-.booking .primary {margin-top:20px;color:white;background:var(--button)}
+.booking .primary {margin-top:var(--s24);color:white;background:var(--button)}
 .booking .primary:hover:not(:disabled) {filter:brightness(1.12)}
-.booking .secondary {margin-top:14px;color:var(--accent);border:1px solid var(--line)}
-.timer,.order-note {padding:12px 14px;border-radius:12px;color:var(--accent);background:var(--light);margin-top:18px;font-weight:650;gap:9px}
-.timer b {margin-left:auto;font-size:21px;font-variant-numeric:tabular-nums}
-.order-note {background:var(--page);color:var(--ink);font-size:14px}
+.booking .secondary {margin-top:var(--s16);color:var(--accent);border:1px solid var(--line)}
+.timer,.order-note {padding:var(--s16) var(--s16);border-radius:12px;color:var(--accent);background:var(--light);margin-top:var(--s16);font-weight:650;gap:var(--s8)}
+.timer b {margin-left:auto;font-size:var(--type-title);font-variant-numeric:tabular-nums}
+.order-note {background:var(--page);color:var(--ink);font-size:var(--type-meta)}
 .order-note p {color:var(--muted);font-weight:500}
-.warning {color:#ad2335;font-weight:600;font-size:14px;margin-top:14px}
+.warning {color:#ad2335;font-weight:600;font-size:var(--type-meta);margin-top:var(--s16)}
 .dark .warning {color:#ffadab}
 .box-dialog {width:min(440px,94vw);margin:auto;max-height:92vh}
 .box-dialog::backdrop {background:#18132c99;backdrop-filter:blur(4px)}
-.box-dialog label {display:block;margin-top:14px;font-weight:600}
-.box-dialog input {display:block;width:100%;margin-top:6px;padding:11px;border:1px solid var(--line);background:var(--page);border-radius:10px}
-.box-dialog .muted {font-size:14px}
-.order-line {padding:14px 0;border-top:1px solid var(--line)}
+.box-dialog label {display:block;margin-top:var(--s16);font-weight:600}
+.box-dialog input {display:block;width:100%;margin-top:var(--s8);padding:var(--s8);border:1px solid var(--line);background:var(--page);border-radius:10px}
+.box-dialog .muted {font-size:var(--type-meta)}
+.order-line {padding:var(--s16) 0;border-top:1px solid var(--line)}
 .order-line button {font-weight:650}
 @media(max-width:1000px){
   .booking-grid {grid-template-columns:minmax(0,1fr)}
-  .booking .event-head {align-items:start;flex-direction:column;gap:12px;margin-bottom:16px}
+  .booking .event-head {align-items:start;flex-direction:column;gap:var(--s16);margin-bottom:var(--s16)}
   .showtimes {max-width:100%;margin-left:-4px}
 }
 @media(max-width:620px){
-  .booking .brand {font-size:17px;gap:4px}
-  .booking .signout,.booking .link {font-size:13px}
-  .booking .back {margin:14px 0}
-  .booking h2 {font-size:19px}
-  .sheet {padding:18px 12px;border-radius:16px}
-  .receipt {padding:18px}
-  .meta {font-size:13px}
-  .showtimes {gap:8px}
-  .showtimes button {padding:9px 7px}
-  .showtimes small {font-size:11px}
-  .keyline {gap:6px 10px;font-size:11px;margin:12px 0 20px}
-  .keyline span {gap:4px}
+  .booking .brand {font-size:var(--type-body);gap:var(--s4)}
+  .booking .signout,.booking .link {font-size:var(--type-meta)}
+  .booking .back {margin:var(--s16) 0}
+  .booking h2 {font-size:var(--type-title)}
+  .sheet {padding:var(--s16) var(--s16);border-radius:16px}
+  .receipt {padding:var(--s16)}
+  .meta {font-size:var(--type-meta)}
+  .showtimes {gap:var(--s8)}
+  .showtimes button {padding:var(--s8) var(--s8)}
+  .showtimes small {font-size:var(--type-meta)}
+  .keyline {gap:var(--s8) var(--s8);font-size:var(--type-meta);margin:var(--s16) 0 var(--s24)}
+  .keyline span {gap:var(--s4)}
   .keyline i {width:11px;height:11px}
-  .chair-row {gap:clamp(2px,1vw,6px);margin-bottom:6px}
-  .chair-row strong {font-size:11px;min-width:10px}
-  .chair {width:clamp(24px,6.35vw,34px);height:clamp(28px,7.3vw,34px);font-size:12px;border-radius:8px 8px 4px 4px}
+  .chair-row {gap:clamp(2px,1vw,6px);margin-bottom:var(--s8)}
+  .chair-row strong {font-size:var(--type-meta);min-width:10px}
+  .chair {width:clamp(24px,6.35vw,34px);height:clamp(28px,7.3vw,34px);font-size:var(--type-meta);border-radius:8px 8px 4px 4px}
   .chair.aisle {margin-left:2vw}
   .chair svg {width:15px}
-  .chairs {padding:0 2px 4px}
-  .chairs h3 {margin:13px 0 8px}
-  .booking-grid {gap:14px}
+  .chairs {padding:0 2px var(--s4)}
+  .chairs h3 {margin:var(--s16) 0 var(--s8)}
+  .booking-grid {gap:var(--s16)}
 }
-.coupon-entry,.coupon-summary {margin-bottom:18px;font-size:14px}
-.coupon-entry label,.coupon-entry>div,.coupon-summary>div,.coupon-saving span {display:flex;align-items:center;gap:8px}
+.coupon-entry,.coupon-summary {margin-bottom:var(--s16);font-size:var(--type-meta)}
+.coupon-entry label,.coupon-entry>div,.coupon-summary>div,.coupon-saving span {display:flex;align-items:center;gap:var(--s8)}
 .coupon-entry label {font-weight:700}
-.coupon-entry input {flex:1;min-width:0;background:var(--page);padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-size:16px}
-.coupon-entry button {background:var(--light);color:var(--accent);font-weight:750;border-radius:10px;padding:11px 16px}
-.coupon-entry>div {margin:8px 0}
-.coupon-summary>div {justify-content:space-between;margin-bottom:8px}
+.coupon-entry input {flex:1;min-width:0;background:var(--page);padding:var(--s8) var(--s16);border-radius:10px;border:1px solid var(--line);font-size:var(--type-body)}
+.coupon-entry button {background:var(--light);color:var(--accent);font-weight:750;border-radius:10px;padding:var(--s8) var(--s16)}
+.coupon-entry>div {margin:var(--s8) 0}
+.coupon-summary>div {justify-content:space-between;margin-bottom:var(--s8)}
 .coupon-saving {color:var(--accent);font-weight:700}
 .coupon-saving b,.coupon-saving svg {flex-shrink:0}
 
@@ -107,7 +107,7 @@
 }
 @media(max-width:620px){
   .show-cover {width:clamp(72px,22vw,116px);height:116px}
-  .booking h1 {font-size:26px;margin:5px 0 8px}
-  .show-caption .type {font-size:10px;letter-spacing:.08em}
-  .show-caption .meta {gap:4px}
+  .booking h1 {font-size:var(--type-title);margin:var(--s4) 0 var(--s8)}
+  .show-caption .type {font-size:var(--type-meta);letter-spacing:.08em}
+  .show-caption .meta {gap:var(--s4)}
 }
