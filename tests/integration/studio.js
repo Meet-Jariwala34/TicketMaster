@@ -54,19 +54,19 @@ export async function checkStudio(t,db,role,url) {
   const {send:staff,id:staffId}=await account('member85');
   const key=()=>({'Idempotency-Key':randomUUID()});
   const approve=id=>db.query("SELECT approve_host($1,NULL,'Test verification')",[id]);
-  async function purchase(show,seatIds,inspectHold) {
-    const hold=await buyer('POST','/holds',201,{performanceId:show,expectedPriceVersion:1,seatIds},key());
+  async function purchase(show,seatIds,inspectHold,customer=buyer) {
+    const hold=await customer('POST','/holds',201,{performanceId:show,expectedPriceVersion:1,seatIds},key());
     if(inspectHold) await inspectHold();
-    const order=await buyer('POST','/orders',201,{holdId:hold.id},key());
+    const order=await customer('POST','/orders',201,{holdId:hold.id},key());
     const path='/orders/'+order.id+'/payment';
-    const attempt=await buyer('POST',path,201,{},key());
-    await buyer('POST',path+'/simulate',202,{attemptId:attempt.id,outcome:'captured'});
+    const attempt=await customer('POST',path,201,{},key());
+    await customer('POST',path+'/simulate',202,{attemptId:attempt.id,outcome:'captured'});
     await settle(worker,{...configuration(paymentEnv,origin),tracer:telemetry.tracer});
     const spans=exporter.getFinishedSpans();
     const consumer=spans.filter(s=>s.name==='payment.settle').at(-1);
     const request=spans.filter(s=>s.name.endsWith('/simulate')).at(-1);
     assert.equal(consumer.spanContext().traceId,request.spanContext().traceId);
-    await buyer('GET','/orders/'+order.id+'/tickets',200);
+    await customer('GET','/orders/'+order.id+'/tickets',200);
     return order.id;
   }
   const {id}=await owner('POST','/hosts',201,{name:'Studio 85',kind:'organization'});
@@ -188,10 +188,10 @@ export async function checkStudio(t,db,role,url) {
     assert.equal(await current(),null);
     assert.equal((await db.query('SELECT FROM event_thumbnails WHERE event_id=$1',[draft.id])).rowCount,0);
   });
-  async function replay(phase,credentials) {
+  async function replay(phase,credentials,overrides={}) {
     const file=part=>readFile(new URL('../thunder/phase'+phase+'-'+part+'.json',import.meta.url),'utf8').then(JSON.parse);
     const env=Object.fromEntries((await file('local')).variables.map(v=>[v.name,v.value]));
-    Object.assign(env,credentials,{hostId:id,eventId:event.id,performanceId:show.id,day:new Date().toISOString().slice(0,10)});
+    Object.assign(env,credentials,{hostId:id,eventId:event.id,performanceId:show.id,day:new Date().toISOString().slice(0,10)},overrides);
     const expand=s=>s.replace(/\{\{(\w+)\}\}/g,(_,k)=>{
       assert.ok(env[k],'Missing '+k);
       return env[k];
@@ -264,6 +264,74 @@ export async function checkStudio(t,db,role,url) {
       const {rows:[balance]}=await db.query('SELECT sum(platform_minor) platform,sum(host_minor) host FROM order_settlements WHERE order_id=$1',[full.orderId]);
       assert.deepEqual(balance,{platform:'0',host:'0'});
     } finally { await db.query('ROLLBACK'); }
+  });
+  await t.test('Phase 17 gates admit a confirmed seat once, even with competing operators',async()=>{
+    const event=await owner('POST',base+'/events',201,{title:'Doors open',category:'concert'});
+    const path='/events/'+event.id;
+    const live=await owner('POST',path+'/performances',201,{mapId,expectedVersion:1,
+      salesOpenAt:hours(-1),salesCloseAt:hours(1),startsAt:hours(1),endsAt:hours(3),
+      currency:'INR',tiers:[{section:'Floor',priceMinor:25000}]});
+    await owner('POST',path+'/publish',200,{expectedVersion:2});
+    const seats=(await buyer('GET','/performances/'+live.id+'/seats',200)).items;
+    const order=await purchase(live.id,seats.slice(0,4).map(s=>s.id));
+    const tickets='/orders/'+order+'/tickets';
+    const {items}=await buyer('GET',tickets,200);
+    const {code}=items[0];
+    const gate=base+'/performances/'+live.id+'/admission';
+    const early=gate.replace(live.id,show.id);
+    await guest('GET',gate,401);
+    await buyer('POST',gate,404,{code});
+    await owner('POST',gate,403,{code},{'x-csrf-token':'bad'});
+    await owner('POST',gate,400,{code:items[0].id});
+    assert.equal((await owner('POST',early,409,{code})).error,'ENTRY_TOO_EARLY');
+    for (const role of ['viewer','finance','editor']) {
+      await owner('PUT',member,200,{role});
+      await staff('POST',gate,403,{code});
+    }
+    await owner('PUT',member,200,{role:'gate'});
+    await staff('GET',gate.replace('admission','bookings'),403);
+    await staff('POST',base+'/events',403,{title:'No',category:'test'});
+    await staff('POST',gate,404,{code:code.slice(0,-1)+(code.endsWith('A')?'B':'A')});
+    const earlier=await owner('GET',bookings,200);
+    const valid=earlier.items.find(x=>x.status==='confirmed');
+    const wrong=(await buyer('GET','/orders/'+valid.id+'/tickets',200)).items[0];
+    assert.equal((await staff('POST',gate,404,{code:wrong.code})).error,'INVALID_TICKET');
+    assert.equal((await staff('GET',gate,200)).admitted,0);
+    const results=await Promise.all(Array.from({length:10},(_,i)=>
+      (i%2?owner:staff)('POST',gate,[200,409],{code})));
+    assert.equal(results.filter(r=>r.usedAt).length,1);
+    assert.equal(results.filter(r=>r.error==='ALREADY_ADMITTED').length,9);
+    const after=await staff('GET',gate,200);
+    assert.equal(after.total,4);
+    assert.equal(after.admitted,1);
+    assert.equal(after.recent[0].label,items[0].label);
+    assert.equal(JSON.stringify(after).includes(code),false);
+    const refreshed=(await buyer('GET',tickets,200)).items;
+    assert.equal(refreshed[0].status,'used');
+    assert.equal(refreshed[0].code,undefined);
+    assert.equal(refreshed[1].code,items[1].code);
+    assert.equal((await db.query("SELECT FROM audit_log WHERE action='ticket.admit' AND target_id=$1",[items[0].id])).rowCount,1);
+    await db.query("UPDATE tickets SET status='revoked' WHERE id=$1",[items[1].id]);
+    await staff('POST',gate,404,{code:items[1].code});
+    await owner('DELETE',member,204);
+    await staff('POST',gate,404,{code:items[2].code});
+    await db.query("UPDATE performances SET status='paused' WHERE id=$1",[live.id]);
+    assert.equal((await owner('POST',gate,409,{code:items[2].code})).error,'ENTRY_CLOSED');
+    await db.query("UPDATE performances SET status='on_sale' WHERE id=$1",[live.id]);
+    await replay('17',login,{eventId:event.id,performanceId:live.id,entryCode:items[2].code});
+    assert.equal((await owner('GET',gate,200)).admitted,2);
+    const reports=await db.query(await readFile(new URL('../../db/postgres/inspect-admission.sql',import.meta.url),'utf8'));
+    const summary=reports.at(-4).rows.find(r=>r.performance_id===live.id);
+    assert.deepEqual([summary.issued,summary.admitted,summary.remaining],['3','2','1']);
+    assert.equal(reports.at(-2).rowCount,0);
+    const refunded=await purchase(live.id,[seats[4].id],null,staff);
+    const ticket=(await staff('GET','/orders/'+refunded+'/tickets',200)).items[0];
+    await db.query("UPDATE orders SET status='refunded' WHERE id=$1",[refunded]);
+    await owner('POST',gate,404,{code:ticket.code});
+    assert.equal((await owner('GET',gate,200)).total,3);
+    await db.query(`UPDATE performances SET starts_at=now()-interval '2 hours',ends_at=now()-interval '1 hour',
+      sales_open_at=now()-interval '4 hours',sales_close_at=now()-interval '2 hours' WHERE id=$1`,[live.id]);
+    assert.equal((await owner('POST',gate,409,{code:items[3].code})).error,'ENTRY_CLOSED');
   });
   if(process.env.HOST_BROWSER==='1') {
     const {review}=await import('../e2e/studio.cjs');

@@ -117,7 +117,7 @@ Duplicate events leave the original result intact. Conflicting or unmatched proo
 
 ## Optional Stripe test mode
 
-The local simulator is sufficient for every walkthrough step. To test the hosted integration yourself, use a Stripe test account, its own test API key and a test webhook signing secret. No live charges, production provider configuration, admission scanner or email delivery are included. The receipt outbox records work for a future delivery service.
+The local simulator is sufficient for every walkthrough step. To test the hosted integration yourself, use a Stripe test account, its own test API key and a test webhook signing secret. Use [Ticket check-in](admission.md) to scan confirmed tickets. Live charges, production provider configuration and email delivery remain outside the simulator. The receipt outbox records work for a future delivery service.
 
 1. Run local setup first. For local forwarding with an authenticated Stripe CLI in test mode, run the command below. Substitute your API port as needed.
 

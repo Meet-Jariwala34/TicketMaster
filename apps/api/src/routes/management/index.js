@@ -77,6 +77,16 @@ export function management(pool, auth) {
     res.json(result);
   });
 
+  const gate='/hosts/:hostId/performances/:performanceId/admission';
+  const scans=rateLimit({
+    windowMs:60000,limit:120,keyGenerator:req=>req.user.id,standardHeaders:'draft-8',legacyHeaders:false,
+    handler:()=>{throw new Problem(429,'RATE_LIMITED');}
+  });
+  const fresh=(req,res,next)=>{res.set('Cache-Control','private, no-store');next();};
+  router.get(gate,session,fresh,scans,handle((db,p)=>hosts.admission(db,p.hostId,p.performanceId)));
+  router.post(gate,session,fresh,scans,handle((db,p,req)=>
+    hosts.admission(db,p.hostId,p.performanceId,parse(schema.admission,req.body).code)));
+
   router.get('/hosts/:hostId/overview', session, handle((db,p) => hosts.overview(db,p.hostId)));
   router.get('/hosts/:hostId/events/:eventId/report', session, handle((db,p) =>
     hosts.eventReport(db,p.hostId,p.eventId)));

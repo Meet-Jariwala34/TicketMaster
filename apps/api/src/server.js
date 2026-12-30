@@ -27,6 +27,7 @@ const {rows:[permissions]}=await pool.query(`SELECT
     AND coalesce(has_function_privilege(to_regprocedure('ticketing.begin_payment(uuid,text,text,bytea)'),'EXECUTE'),false)
     AND coalesce(has_function_privilege(to_regprocedure('ticketing.checkout_progress(uuid)'),'EXECUTE'),false)
     AND coalesce(has_function_privilege(to_regprocedure('ticketing.host_booking_amounts(uuid,uuid,uuid,int)'),'EXECUTE'),false)
+    AND coalesce(has_function_privilege(to_regprocedure('ticketing.admission(uuid,uuid,bytea)'),'EXECUTE'),false)
     AND coalesce(has_function_privilege(to_regprocedure('ticketing.save_thumbnail(uuid,bigint,bytea)'),'EXECUTE'),false)
     AND coalesce(has_function_privilege(to_regprocedure('ticketing.staff_request(bytea,text,jsonb)'),'EXECUTE'),false)
     AND coalesce(has_function_privilege(to_regprocedure('ticketing.host_event_report(uuid,uuid)'),'EXECUTE'),false)

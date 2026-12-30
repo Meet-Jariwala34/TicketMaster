@@ -9,6 +9,7 @@ import { Overview, Sales } from './Reports';
 import { Events, EventDetail, Draft } from './Events';
 import { Venues, VenueForm } from './Venues';
 import './studio.css';
+const Admission=React.lazy(()=>import('./Admission'));
 
 const menu=[
   ['home','Overview',LayoutDashboard],['events','Events',CalendarDays],['venues','Venues',Landmark],
@@ -32,7 +33,7 @@ export default function Studio() {
   const owner=host?.role==='owner', edit=owner||host?.role==='editor', finance=owner||host?.role==='finance';
   const base=host && '/hosts/'+host.id;
   const [view,id]=route.split('/');
-  const invalidId=['event','edit','hall'].includes(view) && !/^[a-f0-9-]{36}$/i.test(id || '');
+  const invalidId=['event','edit','hall','entry'].includes(view) && !/^[a-f0-9-]{36}$/i.test(id || '');
   useEffect(()=>{
     document.title='Host studio · TicketMaster';
     function change(){navigate(current());warn('');notice('');window.scrollTo(0,0);}
@@ -75,9 +76,10 @@ export default function Studio() {
     });
   }
   const reload=()=>{warn('');notice('');refresh(v=>v+1);};
-  const permissions={sales:finance,team:owner,new:edit,edit,venue:edit,hall:edit};
-  const selected=({new:'events',edit:'events',event:'events',venue:'venues',hall:'venues'})[view]||view;
+  const permissions={entry:owner||host?.role==='gate',sales:finance,team:owner,new:edit,edit,venue:edit,hall:edit};
+  const selected=({entry:'events',new:'events',edit:'events',event:'events',venue:'venues',hall:'venues'})[view]||view;
   const pages={home:<Overview/>,sales:<Sales/>,team:<Team/>,settings:<Profile/>,events:<Events/>,
+    entry:<React.Suspense fallback={<Loading/>}><Admission id={id}/></React.Suspense>,
     event:<EventDetail id={id}/>,new:<Draft/>,edit:<Draft key={id} id={id}/>,venues:<Venues/>,venue:<VenueForm/>,hall:<VenueForm venueId={id}/>};
   return <StudioContext.Provider value={{host,account,owner,edit,finance,base,busy,revision,fail,run,send,mutate,reload}}>
     <div className="studio">
@@ -181,9 +183,9 @@ function Profile() {
 function Team() {
   const {base,mutate,busy}=useStudio();
   const path=base+'/members';
-  const roles=<><option value="viewer">Viewer</option><option value="editor">Editor</option><option value="finance">Finance</option></>;
+  const roles=<><option value="viewer">Viewer</option><option value="gate">Gate staff</option><option value="editor">Editor</option><option value="finance">Finance</option></>;
   return <><Heading title="Team members"/><section className="hs-box"><h2>Add a member</h2>
-    <p>Ask the member for their user ID from Host studio. Editors can manage drafts and venues. Finance members can view sales and bookings.</p>
+    <p>Ask the member for their user ID from Host studio. Gate staff can view events and check in tickets across this organization. Editors can manage drafts and venues. Finance members can view sales and bookings.</p>
     <form className="hs-inline" onSubmit={e=>{
       e.preventDefault(); const {id,role}=fields(e);
       mutate(path+'/'+id.trim(),{role},'PUT','Membership saved.',()=>e.target.reset());

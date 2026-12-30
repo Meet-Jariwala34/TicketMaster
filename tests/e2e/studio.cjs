@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
 exports.review=async function review({origin,staffId,buyer,purchase,reviewer,code,offline,drain}) {
   const browser=await chromium.launch(process.env.HOST_CHROME?{executablePath:process.env.HOST_CHROME}:{channel:'chrome'});
   try {
-    const page=await browser.newPage({viewport:{width:1366,height:960},colorScheme:'light',timezoneId:'UTC'});
+    let page=await browser.newPage({viewport:{width:1366,height:960},colorScheme:'light',timezoneId:'UTC'});
     page.setDefaultTimeout(6000);
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
@@ -87,6 +87,11 @@ exports.review=async function review({origin,staffId,buyer,purchase,reviewer,cod
     assert.equal(await page.getByLabel('Open sales (optional)').inputValue(),'');
     assert.equal(await page.getByLabel('Close sales (optional)').inputValue(),'');
     assert.equal(await page.getByLabel('Starts',{exact:true}).inputValue(),date+'T19:30');
+    // Exercise real admission time rules without a test-only bypass.
+    const start=Math.floor(Date.now()/60000)*60000+3600000;
+    const inSurat=ms=>new Date(ms+330*60000).toISOString().slice(0,16);
+    await fill('Starts',inSurat(start));
+    await fill('Ends',inSurat(start+7200000));
     await click('Add showtime');
     await visible('Seat inventory · 1 show');
     assert.equal(await button('Publish event').isDisabled(),true);
@@ -121,7 +126,7 @@ exports.review=async function review({origin,staffId,buyer,purchase,reviewer,cod
     const event=new URL(page.url()).hash.split('/')[1];
     assert.equal(await page.getByRole('link',{name:'View host on Discover'}).getAttribute('href'),'?hostId='+org);
     const {items:[show]}=await buyer('GET','/events/'+event+'/performances',200);
-    assert.equal(new Date(show.startsAt).toISOString(),date+'T14:00:00.000Z');
+    assert.equal(new Date(show.startsAt).toISOString(),new Date(start).toISOString());
     const {items}=await buyer('GET','/performances/'+show.id+'/seats',200);
     assert.equal(items.filter(s=>s.accessible).length,1);
     const seats=items.filter(s=>s.section==='Stalls').slice(0,3);
@@ -157,9 +162,12 @@ exports.review=async function review({origin,staffId,buyer,purchase,reviewer,cod
     await page.getByText('Midnight in Surat').click();
     await visible('3 of 30 sold · 10%');
     await capture('mobile-event');
-    await click('Sign out');
-    await visible('Welcome to Host studio');
-    await page.setViewportSize({width:1366,height:960});
+    const gate=page;
+    await link('Ticket check-in');
+    await visible('Entry open');
+    page=await browser.newPage({viewport:{width:1366,height:960},timezoneId:'UTC'});
+    page.on('pageerror',e=>errors.push(e.message));
+    page.setDefaultTimeout(8000);
     await page.goto(origin+'/local/discover/');
     await fill('Search events','Midnight in Surat');
     await fill('City','Surat');
@@ -243,6 +251,51 @@ exports.review=async function review({origin,staffId,buyer,purchase,reviewer,cod
       await staff.screenshot({path:'test-results/finance-'+width+'.png',fullPage:true,animations:'disabled'});
     }
     await staff.close();
+    const buyerPage=page;
+    const qr=await buyerPage.locator('.pass-stub svg').screenshot();
+    await buyerPage.getByText('Show entry code').click();
+    const fullCode=await buyerPage.getByLabel('Full entry code').inputValue();
+    page=gate;
+    await click('Refresh attendance');
+    await visible('4 remaining · Refreshes every 10 seconds');
+    await capture('entry-mobile');
+    // Supply a synthetic camera stream containing the buyer's real rendered QR.
+    await page.evaluate(async base64=>{
+      const image=new Image();
+      image.src='data:image/png;base64,'+base64;
+      await image.decode();
+      navigator.mediaDevices.getUserMedia=async()=>{
+        const canvas=document.createElement('canvas');
+        canvas.width=canvas.height=360;
+        const ctx=canvas.getContext('2d');
+        ctx.fillStyle='white';
+        ctx.fillRect(0,0,360,360);
+        ctx.drawImage(image,94,94);
+        window.testStream=canvas.captureStream(10);
+        return window.testStream;
+      };
+    },qr.toString('base64'));
+    await click('Start camera');
+    await visible('Entry confirmed');
+    await visible('3 remaining · Refreshes every 10 seconds');
+    assert.equal(await page.evaluate(()=>window.testStream.active),false);
+    await capture('entry-success');
+    await buyerPage.reload();
+    await buyerPage.locator('.pass-stub').getByText('USED').waitFor();
+    assert.equal(await buyerPage.locator('.pass-stub svg').count(),0);
+    await page.setViewportSize({width:1366,height:960});
+    await click('Switch theme');
+    await click('Next ticket');
+    await capture('entry');
+    await page.getByLabel('Ticket QR image').setInputFiles({name:'ticket.png',mimeType:'image/png',buffer:qr});
+    await visible('Already checked in');
+    await capture('entry-duplicate');
+    await click('Next ticket');
+    await fill('Full entry code',fullCode);
+    await click('Check in ticket');
+    await visible('Already checked in');
+    await click('Sign out');
+    await visible('Welcome to Host studio');
     assert.deepEqual(errors,[]);
   } finally {
     await browser.close();

@@ -20,7 +20,7 @@ export const host = z.strictObject({
 export const profile = z.strictObject({ bio: text(2000, 0), logoAssetId: asset })
   .partial().refine(nonEmpty, 'Provide a profile field');
 export const review = z.strictObject({ reason: text(500, 5) });
-export const member = z.strictObject({ role: z.enum(['viewer', 'editor', 'finance']) });
+export const member = z.strictObject({ role: z.enum(['viewer', 'editor', 'finance', 'gate']) });
 
 const row = z.strictObject({
   section: text(50), label: text(12), count: positive.max(200),
@@ -79,4 +79,8 @@ export const performance = version.extend({
 });
 export const seatList = list.extend({
   section: text(50).optional(), limit: numberParam.pipe(z.int().max(200)).default(100)
+});
+
+export const admission=z.strictObject({
+  code:z.string().trim().regex(/^tm1\.[a-f0-9-]{36}\.[A-Za-z0-9_-]{43}$/)
 });

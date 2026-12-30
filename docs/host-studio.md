@@ -56,7 +56,8 @@ npm run host:verify -- YOUR_HOST_ID
 
 | Organization role | Permissions |
 |---|---|
-| Owner | Manage profile, team, venues, drafts, publication, sales and bookings |
+| Owner | Manage profile, team, venues, drafts, publication, sales, bookings and ticket check-in |
+| Gate staff | View events and [check in tickets](admission.md) for the organization |
 | Editor | Manage venues, drafts and showtimes, view occupancy |
 | Finance | Read events, occupancy, sales and redacted booking records |
 | Viewer | Read venues, event details and occupancy |

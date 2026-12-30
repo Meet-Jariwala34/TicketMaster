@@ -30,6 +30,11 @@ export default function Passes({url,total,order}) {
         {item.code ? <QRCodeSVG value={item.code} title={'Entry code for '+item.row+item.label}
           size={172} marginSize={4} level="M"/> : <strong>{item.status.toUpperCase()}</strong>}
         <span>{item.id.slice(0,8).toUpperCase()}</span>
+        {item.code && <details className="entry-code">
+          <summary>Show entry code</summary>
+          <input readOnly aria-label="Full entry code" value={item.code} onFocus={e=>e.target.select()}/>
+          <small>Only share with gate staff.</small>
+        </details>}
       </div>
     </article>)}
     <p className="muted text-sm break-all">Order {order.id}</p>

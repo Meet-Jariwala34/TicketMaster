@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {ImagePlus,ArrowRight, CalendarDays, Plus} from 'lucide-react';
+import {ScanLine,ImagePlus,ArrowRight, CalendarDays, Plus} from 'lucide-react';
 import {amount,fields,useStudio,Heading,Page,Tag,Save,useData,Loading,localTime} from './shared';
 import {Schedule} from './Schedule';
 import {Balance} from './Reports';
@@ -139,11 +139,13 @@ export function EventDetail({id}) {
 }
 
 function Show({show,data,remove}) {
-  const {busy,base,finance}=useStudio();
+  const {busy,base,finance,owner,host}=useStudio();
   const [expanded,toggle]=useState(false);
   return <section className="hs-box">
     <div className="hs-line"><h2>{localTime(show.startsAt,show.timeZone)}</h2><Tag value={show.status}/></div>
     <p>{show.venue} · {show.hall} · {show.timeZone}</p>
+    {(owner || host.role==='gate') && show.status!=='draft' &&
+      <a className="hs-primary entry-link" href={'#entry/'+show.id}><ScanLine/>Ticket check-in</a>}
     <small>Sales from {localTime(show.salesOpenAt,show.timeZone)} until {localTime(show.salesCloseAt,show.timeZone)}</small>
     <p>{show.tiers.map(t=>t.section+' '+amount(show.currency,t.priceMinor)).join(' · ')}</p>
     {data && <>

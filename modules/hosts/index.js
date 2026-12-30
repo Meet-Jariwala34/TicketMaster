@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import { command, page } from '@ticketing/platform/postgres/index.js';
 
 export const createHost = (db, profile) =>
@@ -50,4 +51,10 @@ export async function overview(db, hostId) {
       SELECT FROM host_members WHERE host_id=$1 AND user_id=actor_id()
     )`,[hostId]);
   return totals;
+}
+
+// Compare the exact issued credential via the unique digest already stored at checkout.
+export function admission(db,hostId,performanceId,code) {
+  const proof=code===undefined?null:createHash('sha256').update(code).digest();
+  return command(db,'SELECT admission($1,$2,$3) AS result',[hostId,performanceId,proof]);
 }

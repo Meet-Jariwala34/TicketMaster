@@ -49,3 +49,4 @@ GRANT EXECUTE ON FUNCTION ticketing.customer_change(text,jsonb,bytea),
   ticketing.customer_sessions(bytea,uuid),ticketing.customer_close(text) TO :runtime;
 GRANT SELECT ON ticketing.event_thumbnails TO :runtime;
 GRANT EXECUTE ON FUNCTION ticketing.save_thumbnail(uuid,bigint,bytea) TO :runtime;
+GRANT EXECUTE ON FUNCTION ticketing.admission(uuid,uuid,bytea) TO :runtime;
