@@ -153,3 +153,4 @@
 .hs-art input::file-selector-button {cursor:pointer;font-weight:700;margin-right:12px;color:var(--accent)}
 .studio .hs-art button {margin-top:var(--s8);font-weight:700;text-decoration:underline}
 @media(max-width:680px){.hs-art {grid-template-columns:minmax(0,1fr);gap:var(--s8)}}
+.studio .entry-link {width:fit-content;padding:var(--s8) var(--s16);margin-bottom:var(--s16)}

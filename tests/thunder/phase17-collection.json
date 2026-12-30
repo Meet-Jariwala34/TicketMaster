@@ -1,0 +1,288 @@
+{
+  "client": "Thunder Client",
+  "collectionName": "TicketMaster Phase 17 Admission",
+  "collectionId": "b92199dd-b1f4-4e6e-9333-bfae89f3604a",
+  "dateExported": "2026-12-30T21:02:18.000Z",
+  "version": "1.2",
+  "folders": [],
+  "requests": [
+    {
+      "_id": "12ab025b-610b-4274-a66b-bfac06ffe6f3",
+      "colId": "b92199dd-b1f4-4e6e-9333-bfae89f3604a",
+      "containerId": "",
+      "name": "01  Save csrfToken  [200]",
+      "url": "{{baseUrl}}/api/v1/csrf",
+      "method": "GET",
+      "sortNum": 10000,
+      "created": "2026-12-30T21:02:18.000Z",
+      "modified": "2026-12-30T21:02:18.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "6aab1444-f9fb-4252-a2a8-01229d1e3b50",
+      "colId": "b92199dd-b1f4-4e6e-9333-bfae89f3604a",
+      "containerId": "",
+      "name": "02  Sign in as owner or gate staff and replace csrfToken  [200]",
+      "url": "{{baseUrl}}/api/v1/sessions",
+      "method": "POST",
+      "sortNum": 20000,
+      "created": "2026-12-30T21:02:18.000Z",
+      "modified": "2026-12-30T21:02:18.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "8fa09431-e056-4eb3-af76-0f1935a2b7d8",
+      "colId": "b92199dd-b1f4-4e6e-9333-bfae89f3604a",
+      "containerId": "",
+      "name": "03  Copy hostId  [200]",
+      "url": "{{baseUrl}}/api/v1/me/hosts",
+      "method": "GET",
+      "sortNum": 30000,
+      "created": "2026-12-30T21:02:18.000Z",
+      "modified": "2026-12-30T21:02:18.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "14b5a693-f593-4ccc-9fbe-92a01787a3c9",
+      "colId": "b92199dd-b1f4-4e6e-9333-bfae89f3604a",
+      "containerId": "",
+      "name": "04  Copy eventId  [200]",
+      "url": "{{baseUrl}}/api/v1/hosts/{{hostId}}/events",
+      "method": "GET",
+      "sortNum": 40000,
+      "created": "2026-12-30T21:02:18.000Z",
+      "modified": "2026-12-30T21:02:18.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "b9981a12-53b2-4fc7-90f4-6297d692167b",
+      "colId": "b92199dd-b1f4-4e6e-9333-bfae89f3604a",
+      "containerId": "",
+      "name": "05  Copy performanceId  [200]",
+      "url": "{{baseUrl}}/api/v1/hosts/{{hostId}}/events/{{eventId}}",
+      "method": "GET",
+      "sortNum": 50000,
+      "created": "2026-12-30T21:02:18.000Z",
+      "modified": "2026-12-30T21:02:18.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "ae149af6-924a-4778-b1d8-bb6bd7961112",
+      "colId": "b92199dd-b1f4-4e6e-9333-bfae89f3604a",
+      "containerId": "",
+      "name": "06  Check entry window and totals  [200]",
+      "url": "{{baseUrl}}/api/v1/hosts/{{hostId}}/performances/{{performanceId}}/admission",
+      "method": "GET",
+      "sortNum": 60000,
+      "created": "2026-12-30T21:02:18.000Z",
+      "modified": "2026-12-30T21:02:18.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "e07897b4-4e49-40a2-9ffb-45eedcece7e5",
+      "colId": "b92199dd-b1f4-4e6e-9333-bfae89f3604a",
+      "containerId": "",
+      "name": "07  Admit one test ticket  [200]",
+      "url": "{{baseUrl}}/api/v1/hosts/{{hostId}}/performances/{{performanceId}}/admission",
+      "method": "POST",
+      "sortNum": 70000,
+      "created": "2026-12-30T21:02:18.000Z",
+      "modified": "2026-12-30T21:02:18.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"code\": \"{{entryCode}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "fff69c60-0083-4939-8da3-6e28375e3760",
+      "colId": "b92199dd-b1f4-4e6e-9333-bfae89f3604a",
+      "containerId": "",
+      "name": "08  Reject duplicate  [409]",
+      "url": "{{baseUrl}}/api/v1/hosts/{{hostId}}/performances/{{performanceId}}/admission",
+      "method": "POST",
+      "sortNum": 80000,
+      "created": "2026-12-30T21:02:18.000Z",
+      "modified": "2026-12-30T21:02:18.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"code\": \"{{entryCode}}\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "c2e4c6e3-6e89-463c-8d78-bb334a6b8f96",
+      "colId": "b92199dd-b1f4-4e6e-9333-bfae89f3604a",
+      "containerId": "",
+      "name": "09  Verify attendance  [200]",
+      "url": "{{baseUrl}}/api/v1/hosts/{{hostId}}/performances/{{performanceId}}/admission",
+      "method": "GET",
+      "sortNum": 90000,
+      "created": "2026-12-30T21:02:18.000Z",
+      "modified": "2026-12-30T21:02:18.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "4ef4d51a-483e-4a9e-b63e-0d789537d51b",
+      "colId": "b92199dd-b1f4-4e6e-9333-bfae89f3604a",
+      "containerId": "",
+      "name": "10  Sign out  [204]",
+      "url": "{{baseUrl}}/api/v1/sessions/current",
+      "method": "DELETE",
+      "sortNum": 100000,
+      "created": "2026-12-30T21:02:18.000Z",
+      "modified": "2026-12-30T21:02:18.000Z",
+      "headers": [
+        {
+          "name": "X-CSRF-Token",
+          "value": "{{csrfToken}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "204"
+        }
+      ]
+    },
+    {
+      "_id": "248a2f61-9143-49e0-9d30-dc991f6de1c2",
+      "colId": "b92199dd-b1f4-4e6e-9333-bfae89f3604a",
+      "containerId": "",
+      "name": "11  Reject guest  [401]",
+      "url": "{{baseUrl}}/api/v1/hosts/{{hostId}}/performances/{{performanceId}}/admission",
+      "method": "GET",
+      "sortNum": 110000,
+      "created": "2026-12-30T21:02:18.000Z",
+      "modified": "2026-12-30T21:02:18.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "401"
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # Ticketing · Project structure
 
+**Phase 17 · Ticket check-in.** [Setup and walkthrough](docs/admission.md) · [Desktop](docs/entry.webp) · [Mobile](docs/entry-mobile.webp) · [Entry confirmed](docs/entry-success.webp) · [Duplicate ticket](docs/entry-duplicate.webp) · [SQL](db/postgres/inspect-admission.sql)
+
 **Phase 16 · Visual design.** [Setup and visual checks](docs/visual-design.md) · [Desktop](docs/visual-design-discover.webp) · [Mobile](docs/visual-design-mobile.webp) · [Dark mode](docs/visual-design-dark.webp)
 
 **Phase 15 · Event thumbnails.** [Setup and verification](docs/thumbnails.md) · [Upload](docs/event-thumbnail.webp) · [Mobile](docs/event-thumbnail-mobile.webp) · [Search](docs/event-public.webp)
