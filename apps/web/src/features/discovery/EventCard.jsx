@@ -48,18 +48,18 @@ export function Spotlight({events}) {
       <span className="spot-label"><Sparkles size={16}/>In the spotlight</span>
       <h2 className={event.title.length>22?'long-title':''} title={event.title}>{event.title}</h2>
       <div className="feature-meta">
-        <span><CalendarDays/>{date(event)} · {time(event)}</span>
-        <span><MapPin/>{event.venue}, {event.city}</span>
+        <span><CalendarDays/><b>{date(event)} · {time(event)}</b></span>
+        <span><MapPin/><b>{event.venue}, {event.city}</b></span>
       </div>
       <a className="book-link" href={link(event)}>Get tickets <ArrowRight size={18}/></a>
     </div>
-    {slides.length>1 && <>
-      <div className="slide-dots">{slides.map((item,i)=><button key={item.id} aria-label={'Show '+item.title}
-        aria-pressed={i===current} onClick={()=>select(i)}/>)}</div>
-      <div className="slide-controls">
+    {slides.length>1 &&
+      <div className="slide-nav" role="group" aria-label="Featured event controls">
         <button aria-label="Previous featured event" onClick={()=>select((current+slides.length-1)%slides.length)}><ChevronLeft/></button>
+        <div className="slide-dots">{slides.map((item,i)=><button key={item.id} aria-label={'Show '+item.title}
+        aria-pressed={i===current} onClick={()=>select(i)}/>)}</div>
         <button aria-label="Next featured event" onClick={()=>select((current+1)%slides.length)}><ChevronRight/></button>
       </div>
-    </>}
+    }
   </section>;
 }

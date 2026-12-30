@@ -26,6 +26,8 @@ exports.review=async function review(origin) {
     await cards.first().waitFor();
     await page.getByRole('button',{name:'Dark mode'}).click();
     await page.locator('html.dark').waitFor();
+    await page.waitForLoadState('networkidle');
+    await snap('dark');
     await page.emulateMedia({reducedMotion:'reduce'});
     // Capture the HTML fallback with a failed download. A screenshot waits for
     // font readiness, which can depend on deferred scripts finishing in Chrome.
@@ -56,6 +58,19 @@ exports.review=async function review(origin) {
     await page.locator('html:not(.dark)').waitFor();
     await page.waitForLoadState('networkidle');
     await snap('discover');
+    const verifyDesign=async expected=>{
+      const {sizes,overlap}=await page.evaluate(()=>{
+        const labels=[...document.querySelectorAll('.discover *')].filter(el=>
+          el.offsetWidth && [...el.childNodes].some(n=>n.nodeType===3 && n.textContent.trim()));
+        const sizes=[...new Set(labels.map(el=>parseFloat(getComputedStyle(el).fontSize)))].sort((a,b)=>a-b);
+        const panel=document.querySelector('.feature-copy').getBoundingClientRect();
+        const controls=document.querySelector('.slide-nav').getBoundingClientRect();
+        return {sizes,overlap:panel.right>controls.left && panel.top<controls.bottom && panel.bottom>controls.top};
+      });
+      assert.deepEqual(sizes,expected);
+      assert.equal(overlap,false);
+    };
+    await verifyDesign([13,16,22,48]);
     const headline=page.locator('.spotlight h2');
     const first=await headline.innerText();
     await page.getByLabel('Next featured event').click();
@@ -65,8 +80,9 @@ exports.review=async function review(origin) {
     await page.getByText('Night Rally',{exact:true}).waitFor();
     await page.getByRole('button',{name:'Clear filters'}).click();
     await headline.waitFor();
-    for(const width of [820,768,360,320]){
+    for(const width of [1024,820,768,721,720,390,360,320]){
       await page.setViewportSize({width,height:800});
+      await verifyDesign(width<=760?[13,16,20,32]:[13,16,22,48]);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'header at '+width);
     }
     await page.setViewportSize({width:390,height:844});

@@ -1,43 +1,43 @@
-.checkout {max-width:940px;margin:16px auto 48px}
-.checkout h1 {margin:8px 0 22px}
-.pay-grid {display:grid;grid-template-columns:1fr 1.12fr;gap:24px;align-items:start}
+.checkout {max-width:940px;margin:var(--s16) auto var(--s48)}
+.checkout h1 {margin:var(--s8) 0 var(--s24)}
+.pay-grid {display:grid;grid-template-columns:1fr 1.12fr;gap:var(--s24);align-items:start}
 .pay-grid h2,.pass,.pass dd {overflow-wrap:anywhere}
-.gateway,.protection,.pass-brand,.pass-main p,.pass-actions {display:flex;align-items:center;gap:10px}
-.gateway {background:var(--page);border:1px solid var(--line);padding:18px;border-radius:14px;margin-top:24px;align-items:flex-start;gap:15px}
+.gateway,.protection,.pass-brand,.pass-main p,.pass-actions {display:flex;align-items:center;gap:var(--s8)}
+.gateway {background:var(--page);border:1px solid var(--line);padding:var(--s16);border-radius:14px;margin-top:var(--s24);align-items:flex-start;gap:var(--s16)}
 .gateway svg,.protection svg {color:var(--accent);flex-shrink:0}
-.protection {font-size:13px;color:var(--muted);margin:22px 0;justify-content:center}
-.pass-actions {justify-content:space-between;margin-bottom:22px;flex-wrap:wrap}
-.pass-actions button {background:var(--surface);padding:10px 16px;border-radius:12px;border:1px solid var(--line)}
+.protection {font-size:var(--type-meta);color:var(--muted);margin:var(--s24) 0;justify-content:center}
+.pass-actions {justify-content:space-between;margin-bottom:var(--s24);flex-wrap:wrap}
+.pass-actions button {background:var(--surface);padding:var(--s8) var(--s16);border-radius:12px;border:1px solid var(--line)}
 .pass {display:grid;grid-template-columns:minmax(0,1fr) 230px;border-radius:22px;overflow:hidden;
-  margin-bottom:22px;box-shadow:0 5px 20px #24063c12;break-inside:avoid;print-color-adjust:exact}
-.pass-main {color:white;padding:26px 32px 24px;background:
+  margin-bottom:var(--s24);box-shadow:0 5px 20px #24063c12;break-inside:avoid;print-color-adjust:exact}
+.pass-main {color:white;padding:var(--s24) var(--s32) var(--s24);background:
   repeating-radial-gradient(circle at 112% 130%,transparent 0 13px,#fff1 14px 15px,transparent 16px 22px),
   radial-gradient(circle at 90% 95%,#d84935,transparent 49%),linear-gradient(114deg,#121823,#273041 70%,#2e3542)}
-.pass-brand {font-size:17px;font-weight:800;letter-spacing:-.4px}
-.pass-brand span {margin-left:auto;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700}
-.pass-main h2 {font-size:clamp(28px,4vw,40px);margin:22px 0 12px}
-.pass-main p {font-size:15px;margin:6px 0}
+.pass-brand {font-size:var(--type-body);font-weight:800;letter-spacing:-.4px}
+.pass-brand span {margin-left:auto;font-size:var(--type-meta);letter-spacing:1.2px;text-transform:uppercase;font-weight:700}
+.pass-main h2 {font-size:var(--type-display);margin:var(--s24) 0 var(--s16)}
+.pass-main p {font-size:var(--type-body);margin:var(--s8) 0}
 .pass-main p svg {width:18px;height:18px;flex-shrink:0}
-.pass-main dl {display:flex;gap:12%;margin-top:22px;border-top:1px solid #ffffff57;padding-top:16px}
-.pass-main dt {font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:650;color:#e3e7ed}
-.pass-main dd {font-size:23px;font-weight:750;line-height:1.22;margin-top:4px}
-.pass-stub {position:relative;display:grid;justify-items:center;align-content:center;gap:10px;background:white;color:#252c39;border-left:2px dashed #d8dde4}
+.pass-main dl {display:flex;gap:12%;margin-top:var(--s24);border-top:1px solid #ffffff57;padding-top:var(--s16)}
+.pass-main dt {font-size:var(--type-meta);letter-spacing:1.5px;text-transform:uppercase;font-weight:650;color:#e3e7ed}
+.pass-main dd {font-size:var(--type-title);font-weight:750;line-height:1.22;margin-top:var(--s4)}
+.pass-stub {position:relative;display:grid;justify-items:center;align-content:center;gap:var(--s8);background:white;color:#252c39;border-left:2px dashed #d8dde4}
 .pass-stub::before,.pass-stub::after {content:'';position:absolute;width:26px;height:26px;border-radius:50%;background:var(--page);left:-14px;top:-13px}
 .pass-stub::after {top:auto;bottom:-13px}
-.pass-stub span {letter-spacing:3px;font-size:13px;font-weight:700}
+.pass-stub span {letter-spacing:3px;font-size:var(--type-meta);font-weight:700}
 @media screen and (max-width:740px) {
   .pay-grid,.pass {grid-template-columns:minmax(0,1fr);gap:0}
-  .pay-grid {gap:14px}
-  .pay-grid .sheet {padding:21px}
-  .pass-main {padding:20px}
-  .pass-brand {font-size:15px;gap:5px}
-  .pass-brand span {font-size:10px;letter-spacing:.6px}
-  .pass-main p {font-size:14px}
-  .pass-stub {border:none;border-top:2px dashed #d8dde4;padding:18px}
+  .pay-grid {gap:var(--s16)}
+  .pay-grid .sheet {padding:var(--s24)}
+  .pass-main {padding:var(--s24)}
+  .pass-brand {font-size:var(--type-body);gap:var(--s4)}
+  .pass-brand span {font-size:var(--type-meta);letter-spacing:.6px}
+  .pass-main p {font-size:var(--type-meta)}
+  .pass-stub {border:none;border-top:2px dashed #d8dde4;padding:var(--s16)}
   .pass-stub::after {top:-13px;left:auto;right:-13px}
-  .checkout {margin:6px 0 36px}
-  .checkout h1 {margin:8px 0 14px}
-  .pass-actions {margin-bottom:16px}
+  .checkout {margin:var(--s8) 0 var(--s40)}
+  .checkout h1 {margin:var(--s8) 0 var(--s16)}
+  .pass-actions {margin-bottom:var(--s16)}
 }
 @media print {
   header,.booking a.back,.pass-actions button,.booking dialog {display:none}
@@ -49,6 +49,6 @@
   .pass-stub::before,.pass-stub::after {display:none}
 }
 
-.worker-notice {margin-top:18px;border:1px solid var(--line);border-left:4px solid #d38a15;border-radius:12px;padding:16px;font-size:14px}
-.worker-notice p {margin-top:8px;color:var(--muted)}
-.worker-notice code {display:block;background:var(--page);border-radius:6px;padding:9px;margin-top:10px;user-select:all;overflow-wrap:anywhere}
+.worker-notice {margin-top:var(--s16);border:1px solid var(--line);border-left:4px solid #d38a15;border-radius:12px;padding:var(--s16);font-size:var(--type-meta)}
+.worker-notice p {margin-top:var(--s8);color:var(--muted)}
+.worker-notice code {display:block;background:var(--page);border-radius:6px;padding:var(--s8);margin-top:var(--s8);user-select:all;overflow-wrap:anywhere}

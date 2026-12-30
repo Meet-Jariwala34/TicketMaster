@@ -1,7 +1,7 @@
 name: Ticketing integration and browser review
 on:
   push:
-    branches: [phase-8/admin, phase-8.5/host-portal, phase-9/observability, phase-9.5/checkout-and-discovery, phase-10/scaling, phase-11/performance, phase-12/account, phase-13/design, phase-13.5/payment-recovery, phase-14/settlements, phase-15/event-thumbnails, main]
+    branches: [phase-8/admin, phase-8.5/host-portal, phase-9/observability, phase-9.5/checkout-and-discovery, phase-10/scaling, phase-11/performance, phase-12/account, phase-13/design, phase-13.5/payment-recovery, phase-14/settlements, phase-15/event-thumbnails, phase-16/visual-design, main]
   workflow_dispatch:
 
 permissions:
