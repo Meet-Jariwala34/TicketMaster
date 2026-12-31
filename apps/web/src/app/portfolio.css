@@ -1,0 +1,10 @@
+.portfolio{background:#151923;color:#ebedf4;font-size:var(--type-meta);line-height:1.5}
+.portfolio>.wrap:first-child,.portfolio button{display:flex;align-items:center;gap:8px}
+.portfolio>.wrap:first-child{min-height:48px;justify-content:space-between;flex-wrap:wrap;padding-block:8px}
+.portfolio b{color:#ff9384}
+.portfolio button{color:white;font-weight:700;min-height:32px}
+.portfolio section{padding:16px 0 24px;border-top:1px solid #ffffff30}
+.portfolio dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:16px;margin-bottom:16px}
+.portfolio dd{color:white;font-size:var(--type-title);font-weight:700}
+.portfolio section p{color:#c6ccd8}
+@media print{.portfolio,.demo-scan{display:none}}

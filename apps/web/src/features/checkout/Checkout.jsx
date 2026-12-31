@@ -151,7 +151,7 @@ export default function Checkout({id,account,signIn}) {
         {error && <p className="warning" role="alert">{error}</p>}
         {active ? <>
           <div className="gateway"><CreditCard/>
-            <div><strong>{!payment.mode?'Setup required':!order.totalMinor?'Complimentary entry':local?'Local payment simulator':'Stripe Checkout · Test mode'}</strong>
+            <div><strong>{!payment.mode?'Setup required':!order.totalMinor?'Complimentary entry':local?(import.meta.env.VITE_PORTFOLIO==='1'?'Demo checkout · No card required':'Local payment simulator'):'Stripe Checkout · Test mode'}</strong>
               <p className="muted text-sm mt-1">{!payment.mode?'Run npm run setup:payments and restart the server.':
                 !order.totalMinor?'No charge is required.':local?'Test a successful or declined payment. No money moves.':'Use a Stripe test card on the hosted payment page.'}</p>
             </div>
@@ -164,7 +164,7 @@ export default function Checkout({id,account,signIn}) {
             <><button className="primary" disabled={pending || !seconds} onClick={()=>act('captured')}>Approve test payment · {total}</button>
               <button className="secondary" disabled={pending || !seconds} onClick={()=>act('failed')}>Simulate decline</button></>
             : <button className="primary" disabled={pending || !seconds || !payment.mode} onClick={()=>act('begin')}>
-                {!order.totalMinor?'Confirm free tickets':payment.status==='failed'?'Retry payment':'Start payment · '+total}</button>}
+                {!order.totalMinor?'Confirm free tickets':payment.status==='failed'?'Retry payment':(import.meta.env.VITE_PORTFOLIO==='1'?'Start test payment · ':'Start payment · ')+total}</button>}
           <p className="protection"><ShieldCheck size={18}/>Tickets appear after server confirmation.</p>
           <button className="link mx-auto mt-4" disabled={pending || (confirming && !payment.checkoutUrl)} onClick={()=>act('cancel')}>Cancel order and release seats</button>
         </> : <>

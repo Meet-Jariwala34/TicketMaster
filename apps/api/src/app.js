@@ -1,3 +1,4 @@
+import {portfolio} from './portfolio.js';
 import {account} from './routes/account.js';
 import { administration } from './routes/administration.js';
 import { configuration } from '@ticketing/payments';
@@ -46,7 +47,11 @@ export async function createApp({pool,origin,secret,deliver,localPreview=false,s
       next();
     });
   }
-  app.get('/metrics',ops.scrape);
+  const demo=monitorEnv.PORTFOLIO==='1';
+  if (demo) {
+    app.use((req,res,next)=>{res.set('X-Robots-Tag','noindex, nofollow');next();});
+    app.use(express.static(fileURLToPath(new URL('../../web/dist/',import.meta.url))));
+  } else app.get('/metrics',ops.scrape);
   if (localPreview && origin.startsWith('http://127.0.0.1:')) {
     const preview = fileURLToPath(new URL('../../../infra/local/preview/', import.meta.url));
     app.use('/local/preview', express.static(preview, {etag:false}));
@@ -58,8 +63,8 @@ export async function createApp({pool,origin,secret,deliver,localPreview=false,s
     res.json({status:'ready'});
   });
   const payments=configuration(paymentEnv,origin);
-  if (payments) app.use('/api/v1/webhooks',webhook(pool,payments));
-  app.use('/api/v1',cookieParser(),guard.middleware,express.json({limit:'16kb'}),routes(auth,guard,deliver,log),
+  if (payments && !demo) app.use('/api/v1/webhooks',webhook(pool,payments));
+  app.use('/api/v1',cookieParser(),guard.middleware,express.json({limit:'16kb'}),demo?portfolio(auth,guard,pool):[],routes(auth,guard,deliver,log),
     browse(search),administration(pool,auth,deliver),management(pool,auth),commerce(pool,auth,payments));
   app.post('/api/v1/telemetry/frontend',rateLimit({windowMs:60000,limit:15,legacyHeaders:false,
     handler:()=>{throw new Problem(429,'RATE_LIMITED');}}),(req,res)=>{

@@ -15,6 +15,14 @@ export function configuration(env,origin,worker=false) {
   const signing=env.TICKET_SIGNING_SECRET;
   const local=mode==='local';
   const webhook=local ? env.LOCAL_PAYMENT_WEBHOOK_SECRET : env.PAYMENT_WEBHOOK_SECRET;
+  if (env.PORTFOLIO==='1') {
+    const db=new URL(worker?env.PAYMENT_DATABASE_URL:env.DATABASE_URL);
+    if (!local || env.NODE_ENV!=='production' || !origin.startsWith('https://') ||
+        db.username!==(worker?'demo_worker':'demo_api') || !/^\/tmp\/portfolio-[a-zA-Z0-9]+$/.test(db.searchParams.get('host')) ||
+        !signing || signing.length<32 || !webhook || webhook.length<32 || signing===webhook)
+      throw Error('Expected isolated portfolio simulator');
+    return {mode,signing,webhook,origin};
+  }
   if (!['local','stripe'].includes(mode) || env.NODE_ENV==='production'
     || (local && !/^http:\/\/127\.0\.0\.1:\d+$/.test(origin)))
     throw Error('Phase 7 supports local simulation and Stripe test mode only');

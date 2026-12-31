@@ -39,7 +39,9 @@ const {rows:[permissions]}=await pool.query(`SELECT
   FROM pg_roles WHERE rolname=current_user AND NOT (rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb)`);
 if (!permissions?.ready || permissions.privileged) throw Error('Use a restricted runtime login and apply migrations and db:grant. Run npm run setup:design for local development.');
 
+const demo=env.PORTFOLIO==='1';
 function mailer() {
+  if (demo) return async()=>{};
   if (env.SMTP_URL && env.MAIL_FROM) {
     const smtp=nodemailer.createTransport(env.SMTP_URL,{requireTLS:true});
     return (to,key,purpose)=>smtp.sendMail({from:env.MAIL_FROM,to,
@@ -55,7 +57,7 @@ function mailer() {
 }
 const app=await createApp({pool,origin,secret:env.SESSION_SECRET,deliver:mailer(),localPreview:!production,searchEnv:env,paymentEnv:env,monitorEnv:env,telemetry});
 // Only the gateway publishes a host port on the isolated staging network.
-const host = staging?'0.0.0.0':'127.0.0.1';
+const host = staging||demo?'0.0.0.0':'127.0.0.1';
 // Express 5 also invokes this callback when binding the socket fails.
 const server = app.listen(port, host, error => {
   if (error) {

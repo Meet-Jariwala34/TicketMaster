@@ -21,3 +21,5 @@
 **/*.token
 **/*.pem
 **/*.key
+!infra/portfolio/
+!infra/portfolio/**

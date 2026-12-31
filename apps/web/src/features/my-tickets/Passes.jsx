@@ -5,6 +5,9 @@ import { QRCodeSVG } from 'qrcode.react';
 import { api, message, when } from '../seat-picker/api';
 
 export default function Passes({url,total,order}) {
+  const demo=import.meta.env.VITE_PORTFOLIO==='1';
+  const river=['00000000-0000-4000-8000-000000000030','00000000-0000-4000-8000-000000000060'].includes(order.eventId);
+  const org='00000000-0000-4000-8000-0000000000'+(river?'10':'15');
   const [items,set]=useState(null);
   const [error,fail]=useState('');
   useEffect(()=>{
@@ -17,6 +20,10 @@ export default function Passes({url,total,order}) {
       <span className="muted">{items.length} {items.length===1?'ticket':'tickets'} · {total} · Test booking</span>
       <button className="link" onClick={()=>window.print()}><Printer size={17}/>Print or save PDF</button>
     </div>
+    {demo && <div className="sheet demo-scan">
+      <a className="link" href={'?host=1&org='+org+'#entry/'+order.performanceId} target="_blank" rel="noopener">Open ticket scanner ↗</a>
+      <p>Copy the full code below or save a QR screenshot. Check in from the scanner tab, then open Live dashboard to see attendance. Demo gates open immediately.</p>
+    </div>}
     {items.map((item,i)=><article className="pass" key={item.id} aria-label={'Ticket '+(i+1)}>
       <div className="pass-main">
         <div className="pass-brand"><Ticket size={22}/>TicketMaster <span>Test ticket · {i+1} of {items.length}</span></div>
@@ -38,6 +45,6 @@ export default function Passes({url,total,order}) {
       </div>
     </article>)}
     <p className="muted text-sm break-all">Order {order.id}</p>
-    <p className="muted text-sm mt-2">Keep these codes private. Reopen them in My orders. Test tickets are for local review only.</p>
+    <p className="muted text-sm mt-2">Keep these codes private. Reopen them in My orders. Demo tickets cannot be used at real events.</p>
   </>;
 }

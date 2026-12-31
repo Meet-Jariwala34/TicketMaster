@@ -11,6 +11,8 @@ import '@fontsource-variable/dm-sans';
 import './style.css';
 import './discover.css';
 
+const demo=import.meta.env.VITE_PORTFOLIO==='1';
+const Portfolio=demo?React.lazy(()=>import('./Portfolio').then(m=>({default:m.Portfolio}))):null;
 const categories = [
   ['', 'All events', LayoutGrid],['concert','Concerts',Music2],['sports','Sports',Trophy],
   ['comedy','Comedy',Mic],['theatre','Theatre',Drama],['film','Films',Clapperboard]
@@ -83,7 +85,7 @@ function Discover() {
     <header>
       <div className="wrap topbar">
         <Brand/>
-        <a href="?host=1" className="host-link">Become a host</a>
+        <a href="?host=1" className="host-link">{demo?'Gate staff':'Become a host'}</a>
         <label className="search"><Search size={20}/>
           <input type="search" aria-label="Search events" maxLength={100} placeholder="Search events or artists"
             value={filters.q} onChange={e=>change({q:e.target.value})}/>
@@ -100,7 +102,7 @@ function Discover() {
         <div className="wrap">
           <div className="category-links" role="group" aria-label="Categories">{categories.map(([id,label,Icon])=>
             <button key={id} aria-pressed={filters.category===id} onClick={()=>change({category:id})}><Icon size={17}/>{label}</button>)}</div>
-          <a href="?host=1" className="host-link">Become a host <ArrowUpRight size={16}/></a>
+          <a href="?host=1" className="host-link">{demo?'Gate staff':'Become a host'} <ArrowUpRight size={16}/></a>
         </div>
       </div>
     </header>
@@ -142,7 +144,7 @@ function Discover() {
         <div className="chips">{personal.recent.slice(0,6).map(item=><a className="recent-link" key={item.id} href={'?event='+item.id}>{item.title}</a>)}</div>
       </>}
     </main>
-    <footer className="wrap"><Brand/><a href="?account=saved">Saved events</a><a href="?host=1">Host studio</a><a href="?admin=1">Staff sign in</a></footer>
+    <footer className="wrap"><Brand/><a href="?account=saved">Saved events</a><a href="?host=1">Host studio</a>{!demo && <a href="?admin=1">Staff sign in</a>}</footer>
   </div>;
 }
 class Boundary extends React.Component {
@@ -168,9 +170,10 @@ const Admin = React.lazy(()=>import('../features/admin/Admin'));
 const staff = new URLSearchParams(location.search).get('admin')==='1';
 const Booking = React.lazy(()=>import('../features/seat-picker/Booking'));
 const eventId = new URLSearchParams(location.search).get('event');
+const screen=hosting ? <Studio/> : staff && !demo ? <Admin/> : accountPage ? <Account initial={accountPage}/> :
+  eventId ? <Booking eventId={eventId}/> : <Discover/>;
 createRoot(document.getElementById('root')).render(<Boundary>
-  <React.Suspense fallback={null}>
-    {hosting ? <Studio/> : staff ? <Admin/> : accountPage ? <Account initial={accountPage}/> :
-      eventId ? <Booking eventId={eventId}/> : <Discover/>}
+  <React.Suspense fallback={<Skeleton label="Loading tickets"/>}>
+    {demo ? <Portfolio guest={!!(eventId||hosting||accountPage)}>{screen}</Portfolio> : screen}
   </React.Suspense>
 </Boundary>);
