@@ -166,11 +166,12 @@ const Account=React.lazy(()=>import('../features/account/Account'));
 const accountPage=new URLSearchParams(location.search).get('account');
 const Studio = React.lazy(()=>import('../features/host/Studio'));
 const hosting = new URLSearchParams(location.search).get('host')==='1';
+const DemoAdmin=demo?React.lazy(()=>import('../features/admin/DemoAdmin')):null;
 const Admin = React.lazy(()=>import('../features/admin/Admin'));
 const staff = new URLSearchParams(location.search).get('admin')==='1';
 const Booking = React.lazy(()=>import('../features/seat-picker/Booking'));
 const eventId = new URLSearchParams(location.search).get('event');
-const screen=hosting ? <Studio/> : staff && !demo ? <Admin/> : accountPage ? <Account initial={accountPage}/> :
+const screen=hosting ? <Studio/> : staff ? (demo?<DemoAdmin/>:<Admin/>) : accountPage ? <Account initial={accountPage}/> :
   eventId ? <Booking eventId={eventId}/> : <Discover/>;
 createRoot(document.getElementById('root')).render(<Boundary>
   <React.Suspense fallback={<Skeleton label="Loading tickets"/>}>

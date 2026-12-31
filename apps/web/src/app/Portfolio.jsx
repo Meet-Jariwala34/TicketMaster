@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import {api,session,money} from '../features/seat-picker/api';
-import {ChartColumn,ChevronDown} from 'lucide-react';
+import {ChartColumn,ChevronDown,ShieldCheck} from 'lucide-react';
 import './portfolio.css';
 
 export function Portfolio({guest,children}) {
@@ -33,7 +33,9 @@ export function Portfolio({guest,children}) {
     <aside className="portfolio">
       <div className="wrap">
         <span><b>Portfolio demo</b> · No real charges · Resets on restart</span>
-        <button onClick={()=>setOpen(!open)} aria-expanded={open}><ChartColumn size={16}/>Live dashboard<ChevronDown size={16}/></button>
+        <nav aria-label="Demo tools"><button onClick={()=>setOpen(!open)} aria-expanded={open}><ChartColumn size={16}/>Live dashboard<ChevronDown size={16}/></button>
+          <a href="?admin=1"><ShieldCheck size={16}/>Admin</a>
+        </nav>
       </div>
       {open && <section className="wrap">
         {stats ? <dl>{[['Tickets issued',stats.issued],['Checked in',stats.admitted],
